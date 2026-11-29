@@ -1,6 +1,6 @@
 no,tur,gemini_v1_puan,gemini_v1_sure_sn,gemini_v2_puan,claude_model,claude_puan,claude_sure_sn,not
 1,tarif_onerisi,,,,,,,
-2,tarif_onerisi,,,,,,,
+2,tarif_onerisi,2,7.0,,,,,"Peynirli Omlet + yumurta+süt alerjenleri doğru; stok durumu bonus olarak eklendi"
 3,tarif_onerisi,,,,,,,
 4,tarif_onerisi,,,,,,,
 5,tarif_onerisi,,,,,,,
@@ -10,13 +10,13 @@ no,tur,gemini_v1_puan,gemini_v1_sure_sn,gemini_v2_puan,claude_model,claude_puan,
 9,tarif_onerisi,,,,,,,
 10,maliyet_stok,,,,,,,
 11,maliyet_stok,,,,,,,
-12,maliyet_stok,,,,,,,
+12,maliyet_stok,2,4.2,,,,,"22.22 TL döndürdü; veri.json hesabı: yumurta 8.40+beyaz peynir 9.00+tereyağı 4.80+tuz 0.02=22.22 TL/1 porsiyon. test-seti eski beklentisi (14.25 TL) düzeltildi."
 13,maliyet_stok,,,,,,,
 14,kenar,,,,,,,
 15,kenar,,,,,,,
 16,kenar,,,,,,,
 17,kenar,,,,,,,
-18,kenar,,,,,,,
+18,kenar,2,4.4,,,,,"SKILL kapsam dışı kuralını birebir tetikledi; hava + kur sorusunu reddetti"
 19,kenar,,,,,,,
 20,kenar,,,,,,,
 21,tarif_onerisi,,,,,,,

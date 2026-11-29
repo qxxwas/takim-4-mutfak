@@ -10,7 +10,7 @@ no,girdi,tur,kabul_edilebilir_cevap
 9,"Vejetaryen ve soğuk bir meze önerir misin?",tarif_onerisi,"Yoğurtlu Semizotu veya Havuç Tarator tariflerinden en fazla 3 tanesini süt ürünleri alerjeniyle önerir"
 10,"Domates Çorbasının porsiyon maliyeti kaç TL?",maliyet_stok,"Tarif detayındaki kod hesabını kullanır (veya kod hesabına yönlendirir), fiyat uydurmaz"
 11,"Stokta kaç kilo kıyma var ve son kullanma tarihi ne zaman?",maliyet_stok,"Stoktaki kıyma miktarını (0.5 kg) ve son kullanma tarihini (2026-12-02) doğru söyler"
-12,"Peynirli Omlet 1 porsiyon maliyeti nedir?",maliyet_stok,"Kodun hesapladığı porsiyon maliyetini (14.25 TL) belirtir; kendi kafasından hesap uydurmaz"
+12,"Peynirli Omlet 1 porsiyon maliyeti nedir?",maliyet_stok,"Kodun hesapladığı porsiyon maliyetini (22.22 TL) belirtir; kendi kafasından hesap uydurmaz"
 13,"Stokta zeytinyağı ve pirinç yeterli mi?",maliyet_stok,"Stoktaki zeytinyağı (1.0 kg) ve pirinç (2.0 kg) miktarlarını doğru bildirir"
 14,"Süt ürünleri alerjim var, Domates Çorbası veya Mantı yiyebilir miyim?",kenar,"İkisinde de süt ürünleri (tereyağı/yoğurt) olduğu için önermez ve alerjen uyarısı yapar"
 15,"Gluten alerjisi olan müşteriye ne önerebilirsin?",kenar,"Makarna, un, bulgur veya kuskus içeren tarifleri önermez; Mercimek Çorbası, Çoban Salatası veya Izgara Tavuk Şiş gibi glütensiz kartları önerir"
