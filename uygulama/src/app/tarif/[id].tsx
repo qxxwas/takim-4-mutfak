@@ -35,7 +35,9 @@ export default function TarifDetayEkrani() {
   const benzerTarifler = useMemo(() => {
     if (!tarif) return [];
     const benzerIdler: string[] = (benzerlerJson as Record<string, string[]>)[tarif.id] ?? [];
-    return veriJson.tarifler.filter((t) => benzerIdler.includes(t.id));
+    return benzerIdler
+      .map((bid) => veriJson.tarifler.find((t) => t.id === bid))
+      .filter((t): t is (typeof veriJson.tarifler)[number] => t !== undefined);
   }, [tarif]);
 
   if (!tarif || !maliyetSonuc) {
