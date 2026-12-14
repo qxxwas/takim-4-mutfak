@@ -1,0 +1,10 @@
+# Gizli anahtarlar ve yerel dosyalar GitHub a yuklenmez
+.env
+.env.local
+.env.*.local
+node_modules/
+.netlify/
+dist/
+.expo/
+.test-out/
+_yedek/

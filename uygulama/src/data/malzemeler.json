@@ -1,0 +1,2409 @@
+{
+  "_aciklama": "Malzeme kataloğu. Tarif miktarları her zaman gram cinsindendir (kanonik). birim yalnızca gösterimdir: ml için yogunluk (g/ml), adet için adetGram ile çevrilir. Stok miktarı ve fiyat burada TUTULMAZ.",
+  "malzemeler": [
+    {
+      "id": "M001",
+      "ad": "domates",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M002",
+      "ad": "soğan",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M003",
+      "ad": "tereyağı",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M004",
+      "ad": "un",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M005",
+      "ad": "tuz",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M006",
+      "ad": "karabiber",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M007",
+      "ad": "kırmızı mercimek",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M008",
+      "ad": "havuç",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M009",
+      "ad": "zeytinyağı",
+      "kategori": "Yağ",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 0.915
+    },
+    {
+      "id": "M010",
+      "ad": "kimyon",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M011",
+      "ad": "yumurta",
+      "kategori": "Protein",
+      "birim": "adet",
+      "alerjenler": [
+        "yumurta"
+      ],
+      "adetGram": 60
+    },
+    {
+      "id": "M012",
+      "ad": "beyaz peynir",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M013",
+      "ad": "makarna",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M014",
+      "ad": "sarımsak",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M015",
+      "ad": "ıspanak",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M016",
+      "ad": "kıyma",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M017",
+      "ad": "pirinç",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M018",
+      "ad": "tavuk göğsü",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M019",
+      "ad": "biber",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M020",
+      "ad": "bulgur",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M021",
+      "ad": "salça",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M023",
+      "ad": "patlıcan",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M024",
+      "ad": "limon",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M025",
+      "ad": "yoğurt",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M026",
+      "ad": "kırmızı biber",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M027",
+      "ad": "salatalık",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M028",
+      "ad": "maydanoz",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M029",
+      "ad": "semizotu",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M030",
+      "ad": "barbunya fasulyesi",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M031",
+      "ad": "kabak",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M032",
+      "ad": "tavuk but",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M033",
+      "ad": "kuskus",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M034",
+      "ad": "levrek",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M035",
+      "ad": "nohut",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M036",
+      "ad": "mantar",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M037",
+      "ad": "bal kabağı",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M038",
+      "ad": "yeşil mercimek",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M039",
+      "ad": "tahin",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": [
+        "susam"
+      ]
+    },
+    {
+      "id": "M040",
+      "ad": "kırmızı lahana",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M042",
+      "ad": "enginar",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M043",
+      "ad": "patates",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M044",
+      "ad": "süt",
+      "kategori": "Süt Ürünleri",
+      "birim": "ml",
+      "alerjenler": [
+        "süt ürünleri"
+      ],
+      "yogunluk": 1.03
+    },
+    {
+      "id": "M045",
+      "ad": "toz şeker",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M046",
+      "ad": "kaşar peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M047",
+      "ad": "kuru nane",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M048",
+      "ad": "kekik",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M049",
+      "ad": "tarçın",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M050",
+      "ad": "ceviz içi",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "sert kabuklu yemiş"
+      ]
+    },
+    {
+      "id": "M051",
+      "ad": "irmik",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M052",
+      "ad": "mısır nişastası",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M053",
+      "ad": "kakao",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M054",
+      "ad": "kabartma tozu",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M055",
+      "ad": "üzüm sirkesi",
+      "kategori": "Sos",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 1.01
+    },
+    {
+      "id": "M056",
+      "ad": "soya sosu",
+      "kategori": "Sos",
+      "birim": "ml",
+      "alerjenler": [
+        "soya",
+        "gluten"
+      ],
+      "yogunluk": 1.15
+    },
+    {
+      "id": "M057",
+      "ad": "krema",
+      "kategori": "Süt Ürünleri",
+      "birim": "ml",
+      "alerjenler": [
+        "süt ürünleri"
+      ],
+      "yogunluk": 1.0
+    },
+    {
+      "id": "M058",
+      "ad": "yeşil soğan",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M059",
+      "ad": "dereotu",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M060",
+      "ad": "marul",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M061",
+      "ad": "sucuk",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M062",
+      "ad": "ton balığı",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M063",
+      "ad": "konserve mısır",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M064",
+      "ad": "kuru fasulye",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M065",
+      "ad": "lavaş",
+      "kategori": "Tahıl",
+      "birim": "adet",
+      "alerjenler": [
+        "gluten"
+      ],
+      "adetGram": 65
+    },
+    {
+      "id": "M066",
+      "ad": "bezelye",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M067",
+      "ad": "tel şehriye",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M068",
+      "ad": "köri",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M069",
+      "ad": "fesleğen",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M070",
+      "ad": "bal",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M071",
+      "ad": "kuzu eti",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M072",
+      "ad": "dana kuşbaşı",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M073",
+      "ad": "somon",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M074",
+      "ad": "karides",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "kabuklu deniz ürünü"
+      ]
+    },
+    {
+      "id": "M075",
+      "ad": "hamsi",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M076",
+      "ad": "kuru maya",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M077",
+      "ad": "yufka",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M078",
+      "ad": "galeta unu",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M079",
+      "ad": "mozzarella",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M080",
+      "ad": "parmesan",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M081",
+      "ad": "susam",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "susam"
+      ]
+    },
+    {
+      "id": "M082",
+      "ad": "taze zencefil",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M083",
+      "ad": "hindistan cevizi sütü",
+      "kategori": "Sos",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 1.0
+    },
+    {
+      "id": "M084",
+      "ad": "tofu",
+      "kategori": "Protein",
+      "birim": "g",
+      "alerjenler": [
+        "soya"
+      ]
+    },
+    {
+      "id": "M085",
+      "ad": "avokado",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M086",
+      "ad": "elma",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M087",
+      "ad": "muz",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M088",
+      "ad": "portakal",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M089",
+      "ad": "nar ekşisi",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M090",
+      "ad": "sumak",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M091",
+      "ad": "zerdeçal",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M092",
+      "ad": "mısır unu",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M093",
+      "ad": "pırasa",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M094",
+      "ad": "karnabahar",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M095",
+      "ad": "brokoli",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M096",
+      "ad": "beyaz lahana",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M097",
+      "ad": "taze fasulye",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M098",
+      "ad": "kereviz",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M099",
+      "ad": "fındık",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "sert kabuklu yemiş"
+      ]
+    },
+    {
+      "id": "M100",
+      "ad": "badem",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "sert kabuklu yemiş"
+      ]
+    },
+    {
+      "id": "M101",
+      "ad": "kuru üzüm",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M102",
+      "ad": "yulaf ezmesi",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M103",
+      "ad": "çilek",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M104",
+      "ad": "krem peynir",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M105",
+      "ad": "bitter çikolata",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M106",
+      "ad": "siyah zeytin",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M107",
+      "ad": "ayçiçek yağı",
+      "kategori": "Yağ",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 0.92
+    },
+    {
+      "id": "M108",
+      "ad": "pastırma",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M109",
+      "ad": "kinoa",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M110",
+      "ad": "ekmek",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M111",
+      "ad": "lor peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M112",
+      "ad": "üzüm pekmezi",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M113",
+      "ad": "yer fıstığı ezmesi",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "yer fıstığı"
+      ]
+    },
+    {
+      "id": "M114",
+      "ad": "roka",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M115",
+      "ad": "biberiye",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M116",
+      "ad": "çörek otu",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M117",
+      "ad": "pirinç eriştesi",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M118",
+      "ad": "hardal",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": [
+        "hardal"
+      ]
+    },
+    {
+      "id": "M119",
+      "ad": "mayonez",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": [
+        "yumurta"
+      ]
+    },
+    {
+      "id": "M120",
+      "ad": "bamya",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M121",
+      "ad": "kuşkonmaz",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M122",
+      "ad": "kırmızı pancar",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M123",
+      "ad": "kırmızı turp",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M124",
+      "ad": "şalgam",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M125",
+      "ad": "pazı",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M126",
+      "ad": "karalahana",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M127",
+      "ad": "tere",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M128",
+      "ad": "taze kişniş",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M129",
+      "ad": "arpacık soğan",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M130",
+      "ad": "mor soğan",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M131",
+      "ad": "tatlı patates",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M132",
+      "ad": "yer elması",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M133",
+      "ad": "taze bakla",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M134",
+      "ad": "kapya biber",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M135",
+      "ad": "sivri biber",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M136",
+      "ad": "çarliston biber",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M137",
+      "ad": "acı sivri biber",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M138",
+      "ad": "kiraz domates",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M139",
+      "ad": "kestane mantarı",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M140",
+      "ad": "istiridye mantarı",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M141",
+      "ad": "kurutulmuş domates",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M142",
+      "ad": "kornişon turşu",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M143",
+      "ad": "kapari",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M144",
+      "ad": "yeşil zeytin",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M145",
+      "ad": "mısır koçanı",
+      "kategori": "Sebze",
+      "birim": "adet",
+      "alerjenler": [],
+      "adetGram": 250
+    },
+    {
+      "id": "M146",
+      "ad": "frenk soğanı",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M147",
+      "ad": "taze nane",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M148",
+      "ad": "taze fesleğen",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M149",
+      "ad": "soya filizi",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M150",
+      "ad": "Çin lahanası",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M151",
+      "ad": "kıvırcık salata",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M152",
+      "ad": "rezene",
+      "kategori": "Sebze",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M153",
+      "ad": "armut",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M154",
+      "ad": "ayva",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M155",
+      "ad": "nar",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M156",
+      "ad": "taze incir",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M157",
+      "ad": "kayısı",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M158",
+      "ad": "şeftali",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M159",
+      "ad": "erik",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M160",
+      "ad": "vişne",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M161",
+      "ad": "kiraz",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M162",
+      "ad": "karpuz",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M163",
+      "ad": "kavun",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M164",
+      "ad": "ananas",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M165",
+      "ad": "mango",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M166",
+      "ad": "kivi",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M167",
+      "ad": "greyfurt",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M168",
+      "ad": "mandalina",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M169",
+      "ad": "yaban mersini",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M170",
+      "ad": "ahududu",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M171",
+      "ad": "böğürtlen",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M172",
+      "ad": "hurma",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M173",
+      "ad": "kuru kayısı",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M174",
+      "ad": "kuru incir",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M175",
+      "ad": "kuru erik",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M176",
+      "ad": "kuru dut",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M177",
+      "ad": "kuş üzümü",
+      "kategori": "Meyve",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M178",
+      "ad": "antep fıstığı",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "sert kabuklu yemiş"
+      ]
+    },
+    {
+      "id": "M179",
+      "ad": "çam fıstığı",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "sert kabuklu yemiş"
+      ]
+    },
+    {
+      "id": "M180",
+      "ad": "yer fıstığı",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "yer fıstığı"
+      ]
+    },
+    {
+      "id": "M181",
+      "ad": "kaju",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": [
+        "sert kabuklu yemiş"
+      ]
+    },
+    {
+      "id": "M182",
+      "ad": "hindistan cevizi rendesi",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M183",
+      "ad": "keten tohumu",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M184",
+      "ad": "chia tohumu",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M185",
+      "ad": "kabak çekirdeği içi",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M186",
+      "ad": "ayçiçeği çekirdeği içi",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M187",
+      "ad": "kestane",
+      "kategori": "Kuruyemiş",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M188",
+      "ad": "kaymak",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M189",
+      "ad": "labne",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M190",
+      "ad": "çökelek",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M191",
+      "ad": "tulum peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M192",
+      "ad": "hellim peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M193",
+      "ad": "gravyer peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M194",
+      "ad": "cheddar peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M195",
+      "ad": "ricotta",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M196",
+      "ad": "mascarpone",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M197",
+      "ad": "rokfor peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M198",
+      "ad": "keçi peyniri",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M199",
+      "ad": "süzme yoğurt",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M200",
+      "ad": "ayran",
+      "kategori": "Süt Ürünleri",
+      "birim": "ml",
+      "alerjenler": [
+        "süt ürünleri"
+      ],
+      "yogunluk": 1.03
+    },
+    {
+      "id": "M201",
+      "ad": "kefir",
+      "kategori": "Süt Ürünleri",
+      "birim": "ml",
+      "alerjenler": [
+        "süt ürünleri"
+      ],
+      "yogunluk": 1.03
+    },
+    {
+      "id": "M202",
+      "ad": "şekerli yoğunlaştırılmış süt",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M203",
+      "ad": "sade yağ",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M204",
+      "ad": "ekşi krema",
+      "kategori": "Süt Ürünleri",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M205",
+      "ad": "soya sütü",
+      "kategori": "Süt Ürünleri",
+      "birim": "ml",
+      "alerjenler": [
+        "soya"
+      ],
+      "yogunluk": 1.03
+    },
+    {
+      "id": "M206",
+      "ad": "badem sütü",
+      "kategori": "Süt Ürünleri",
+      "birim": "ml",
+      "alerjenler": [
+        "sert kabuklu yemiş"
+      ],
+      "yogunluk": 1.02
+    },
+    {
+      "id": "M207",
+      "ad": "yulaf sütü",
+      "kategori": "Süt Ürünleri",
+      "birim": "ml",
+      "alerjenler": [
+        "gluten"
+      ],
+      "yogunluk": 1.03
+    },
+    {
+      "id": "M208",
+      "ad": "kuzu kıyma",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M209",
+      "ad": "dana bonfile",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M210",
+      "ad": "dana antrikot",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M211",
+      "ad": "kuzu pirzola",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M212",
+      "ad": "kuzu incik",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M213",
+      "ad": "dana ciğer",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M214",
+      "ad": "hindi göğsü",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M215",
+      "ad": "hindi füme",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M216",
+      "ad": "piliç sosis",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M217",
+      "ad": "dana salam",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M218",
+      "ad": "kavurma",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M219",
+      "ad": "tavuk kanat",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M220",
+      "ad": "bütün piliç",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M221",
+      "ad": "dana incik",
+      "kategori": "Et",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M222",
+      "ad": "çipura",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M223",
+      "ad": "palamut",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M224",
+      "ad": "uskumru",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M225",
+      "ad": "sardalya",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M226",
+      "ad": "alabalık",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M227",
+      "ad": "morina fileto",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M228",
+      "ad": "kalamar",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "yumuşakça"
+      ]
+    },
+    {
+      "id": "M229",
+      "ad": "midye",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "yumuşakça"
+      ]
+    },
+    {
+      "id": "M230",
+      "ad": "ahtapot",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "yumuşakça"
+      ]
+    },
+    {
+      "id": "M231",
+      "ad": "ançüez",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M232",
+      "ad": "mezgit",
+      "kategori": "Balık",
+      "birim": "g",
+      "alerjenler": [
+        "balık"
+      ]
+    },
+    {
+      "id": "M233",
+      "ad": "siyah fasulye",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M234",
+      "ad": "kuru börülce",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M235",
+      "ad": "kuru bakla",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M236",
+      "ad": "maş fasulyesi",
+      "kategori": "Bakliyat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M237",
+      "ad": "firik",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M238",
+      "ad": "karabuğday",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M239",
+      "ad": "arpa",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M240",
+      "ad": "basmati pirinç",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M241",
+      "ad": "risotto pirinci",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M242",
+      "ad": "esmer pirinç",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M243",
+      "ad": "tam buğday unu",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M244",
+      "ad": "çavdar unu",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M245",
+      "ad": "nohut unu",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M246",
+      "ad": "pirinç unu",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M247",
+      "ad": "spagetti",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M248",
+      "ad": "penne makarna",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M249",
+      "ad": "lazanya yaprağı",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M250",
+      "ad": "arpa şehriye",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M251",
+      "ad": "yumurtalı erişte",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten",
+        "yumurta"
+      ]
+    },
+    {
+      "id": "M252",
+      "ad": "tortilla",
+      "kategori": "Tahıl",
+      "birim": "adet",
+      "alerjenler": [
+        "gluten"
+      ],
+      "adetGram": 40
+    },
+    {
+      "id": "M253",
+      "ad": "pide ekmeği",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M254",
+      "ad": "bazlama",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M255",
+      "ad": "milföy hamuru",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M256",
+      "ad": "tel kadayıf",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M257",
+      "ad": "baklavalık yufka",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M258",
+      "ad": "petibör bisküvi",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten",
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M259",
+      "ad": "kedi dili bisküvi",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten",
+        "yumurta"
+      ]
+    },
+    {
+      "id": "M260",
+      "ad": "aşurelik buğday",
+      "kategori": "Tahıl",
+      "birim": "g",
+      "alerjenler": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "M261",
+      "ad": "kişniş (toz)",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M262",
+      "ad": "kakule",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M263",
+      "ad": "karanfil",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M264",
+      "ad": "yenibahar",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M265",
+      "ad": "defne yaprağı",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M266",
+      "ad": "safran",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M267",
+      "ad": "muskat",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M268",
+      "ad": "adaçayı",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M269",
+      "ad": "tarhun",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M270",
+      "ad": "tatlı toz kırmızı biber",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M271",
+      "ad": "isot",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M272",
+      "ad": "rezene tohumu",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M273",
+      "ad": "anason",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M274",
+      "ad": "çemen",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M275",
+      "ad": "hardal tohumu",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": [
+        "hardal"
+      ]
+    },
+    {
+      "id": "M276",
+      "ad": "garam masala",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M277",
+      "ad": "yedi baharat",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M278",
+      "ad": "mahlep",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M279",
+      "ad": "sarımsak tozu",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M280",
+      "ad": "toz zencefil",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M281",
+      "ad": "damla sakızı",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M282",
+      "ad": "vanilya",
+      "kategori": "Baharat",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M283",
+      "ad": "toz jelatin",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M284",
+      "ad": "pudra şekeri",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M285",
+      "ad": "esmer şeker",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M286",
+      "ad": "akçaağaç şurubu",
+      "kategori": "Kuru Gıda",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 1.32
+    },
+    {
+      "id": "M287",
+      "ad": "keçiboynuzu pekmezi",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M288",
+      "ad": "dut pekmezi",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M289",
+      "ad": "karbonat",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M290",
+      "ad": "yaş maya",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M291",
+      "ad": "sütlü çikolata",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M292",
+      "ad": "beyaz çikolata",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri"
+      ]
+    },
+    {
+      "id": "M293",
+      "ad": "gül suyu",
+      "kategori": "Kuru Gıda",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 1.0
+    },
+    {
+      "id": "M294",
+      "ad": "salep",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M295",
+      "ad": "tavuk bulyon",
+      "kategori": "Kuru Gıda",
+      "birim": "adet",
+      "alerjenler": [
+        "kereviz"
+      ],
+      "adetGram": 10
+    },
+    {
+      "id": "M296",
+      "ad": "sade tahin helvası",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": [
+        "susam"
+      ]
+    },
+    {
+      "id": "M297",
+      "ad": "gül lokumu",
+      "kategori": "Kuru Gıda",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M298",
+      "ad": "domates püresi",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M299",
+      "ad": "ketçap",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M300",
+      "ad": "acı biber sosu",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M301",
+      "ad": "balzamik sirke",
+      "kategori": "Sos",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 1.06
+    },
+    {
+      "id": "M302",
+      "ad": "elma sirkesi",
+      "kategori": "Sos",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 1.01
+    },
+    {
+      "id": "M303",
+      "ad": "pirinç sirkesi",
+      "kategori": "Sos",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 1.01
+    },
+    {
+      "id": "M304",
+      "ad": "istiridye sosu",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": [
+        "kabuklu deniz ürünü",
+        "soya",
+        "gluten"
+      ]
+    },
+    {
+      "id": "M305",
+      "ad": "balık sosu",
+      "kategori": "Sos",
+      "birim": "ml",
+      "alerjenler": [
+        "balık"
+      ],
+      "yogunluk": 1.2
+    },
+    {
+      "id": "M306",
+      "ad": "acı biber salçası",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M307",
+      "ad": "miso ezmesi",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": [
+        "soya"
+      ]
+    },
+    {
+      "id": "M308",
+      "ad": "fesleğenli pesto sos",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": [
+        "süt ürünleri",
+        "sert kabuklu yemiş"
+      ]
+    },
+    {
+      "id": "M309",
+      "ad": "doğranmış domates konservesi",
+      "kategori": "Sos",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M310",
+      "ad": "susam yağı",
+      "kategori": "Yağ",
+      "birim": "ml",
+      "alerjenler": [
+        "susam"
+      ],
+      "yogunluk": 0.92
+    },
+    {
+      "id": "M311",
+      "ad": "hindistan cevizi yağı",
+      "kategori": "Yağ",
+      "birim": "g",
+      "alerjenler": []
+    },
+    {
+      "id": "M312",
+      "ad": "mısırözü yağı",
+      "kategori": "Yağ",
+      "birim": "ml",
+      "alerjenler": [],
+      "yogunluk": 0.92
+    }
+  ]
+}

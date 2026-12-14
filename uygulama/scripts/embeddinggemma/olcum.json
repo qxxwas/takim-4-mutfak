@@ -1,0 +1,111 @@
+{
+ "tarih": "2026-12-14 19:28",
+ "tarif_sayisi": 1000,
+ "model_yukleme_sn": 6.63,
+ "kodlama_sn": 51.7,
+ "tarif_basina_ms": 51.7,
+ "ortalama_en_yakin_kosinus": 0.8811,
+ "ayni_tur_orani_embeddinggemma": 0.7943,
+ "ayni_tur_orani_jaccard": 0.944,
+ "jaccard_ile_ortak_ortalama_3te": 0.958,
+ "jaccard_ile_hic_ortak_olmayan": 298,
+ "ornekler": {
+  "t01": {
+   "ad": "Domates Çorbası",
+   "embeddinggemma": [
+    "Domatesli Bulgur Çorbası",
+    "Çin Usulü Domatesli Yumurta Çorbası",
+    "Şehriye Çorbası"
+   ],
+   "jaccard": [
+    "Bamya Çorbası",
+    "Kesme Çorbası",
+    "Bal Kabaklı Çorba"
+   ]
+  },
+  "t05": {
+   "ad": "Kıymalı Ispanak",
+   "embeddinggemma": [
+    "Ispanaklı Yumurta Kavurma",
+    "Kıymalı Bamya",
+    "Kıymalı Spagetti"
+   ],
+   "jaccard": [
+    "Patlıcan Musakka",
+    "Patates Musakka",
+    "Kıymalı Patates Oturtma"
+   ]
+  },
+  "t10": {
+   "ad": "Mantı",
+   "embeddinggemma": [
+    "Fırın Mantı",
+    "Köfte",
+    "Menemen"
+   ],
+   "jaccard": [
+    "Fırın Mantı",
+    "Elbasan Tava",
+    "Kıymalı Gözleme"
+   ]
+  },
+  "t121": {
+   "ad": "Kıymalı Patates Oturtma",
+   "embeddinggemma": [
+    "Kavurmalı Patates Oturtması",
+    "Patlıcan Oturtma",
+    "Patates Musakka"
+   ],
+   "jaccard": [
+    "Patates Musakka",
+    "İzmir Köfte",
+    "Karnıyarık"
+   ]
+  },
+  "t502": {
+   "ad": "Fırında Kuzu İncik",
+   "embeddinggemma": [
+    "Fırında Dana İncik",
+    "Kuzu Pirzola Izgara",
+    "Fırında Biberiyeli Kuzu"
+   ],
+   "jaccard": [
+    "Akdeniz Usulü Fırında Tavuk ve Zeytin",
+    "Kuzu Pirzola Izgara",
+    "Ratatouille"
+   ]
+  },
+  "t701": {
+   "ad": "Baccalà Usulü Domatesli Morina",
+   "embeddinggemma": [
+    "Akdeniz Usulü Fırında Morina",
+    "Fırında Levrek Akdeniz Usulü",
+    "Caponata"
+   ],
+   "jaccard": [
+    "Akdeniz Usulü Fırında Morina",
+    "Caponata",
+    "Fırında Levrek Plaki"
+   ]
+  },
+  "t1000": {
+   "ad": "Meksika Frijoles Refritos",
+   "embeddinggemma": [
+    "Meksika Siyah Fasulye Mango Salatası",
+    "Meksika Domatesli Pirinci (Arroz Rojo)",
+    "Meksika Carnitas Usulü Dana"
+   ],
+   "jaccard": [
+    "Siyah Fasulye Çorbası",
+    "Fırında Falafel",
+    "Patatas a lo Pobre"
+   ]
+  }
+ },
+ "ortam": {
+  "python": "3.14.6",
+  "torch": "2.15.0+cpu",
+  "cihaz": "cpu",
+  "dtype": "torch.float32"
+ }
+}

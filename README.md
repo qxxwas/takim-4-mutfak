@@ -24,73 +24,73 @@ Alanya’daki küçük restoranlarda şefler ve işletmeciler gün içinde depod
 
 ## Benimseme Planı
 
-Bu uygulamayı Alanya’daki küçük lokanta ve kafe işletmecileri ile şefleri sabah hazırlık (mise en place) veya gün sonu stok sayımı sırasında kullanır. Kurulum gerektirmeden tarayıcıdan veya Android APK olarak açılabilmesi ve stok verisinin sunucuya gönderilmeden cihazda kalması benimsemeyi kolaylaştırır. Öte yandan, başlangıçta 40 malzemelik stoğun elle güncellenmesi gerektiği için yoğun servis saatlerinde giriş zahmetli görünebilir; bu yüzden hızlı arama ve sade düzenleme akışı tercih edilmiştir.
+Bu uygulamayı Alanya’daki küçük lokanta ve kafe işletmecileri ile şefleri sabah hazırlık (mise en place) veya gün sonu stok sayımı sırasında kullanır. Kurulum gerektirmeden tarayıcıdan veya Android APK olarak açılabilmesi ve stok verisinin sunucuya gönderilmeden cihazda kalması benimsemeyi kolaylaştırır. Öte yandan, başlangıçta örnek stoğun (40 kalem) elle güncellenmesi gerektiği için yoğun servis saatlerinde giriş zahmetli görünebilir; bu yüzden hızlı arama ve sade düzenleme akışı tercih edilmiştir.
 
 ## Canlı Linkler
 
-> Not: Aşağıdaki dış yayınlar henüz ilgili hesaplarda (GitHub, EAS, YouTube) yayımlanmadığı için yer tutucu olarak bırakılmıştır; yayınlandıkça gerçek adreslerle güncellenecektir.
+| Bağlantı | Durum (14.12.2026) |
+|---|---|
+| Web uygulaması: https://mutfaktanevar.netlify.app | Arayüz yayında. Yapay zekâ (`/api/sor`) ve fiyat (`/api/fiyat`) işlevleri 404 veriyor, çünkü site sunucu işlevleri olmadan yayınlanmış. Düzeltme: `uygulama` klasöründen `netlify deploy --build` (bkz. `uygulama/TEST-DAGITIMI.md`). |
+| Tanıtım sayfası: `docs/index.html` (GitHub Pages) | Hazır. Yayın için: GitHub → Settings → Pages → Branch `main`, klasör `/docs`. |
+| GitHub: https://github.com/qxxwas/takim-4-mutfak | Depo adresi git ayarından alındı. |
+| YouTube tanıtım videosu | **Henüz yok.** Video yüklenince tanıtım sayfasındaki "YouTube · yakında" düğmesi güncellenmeli. |
+| Android APK (EAS) | **Henüz derlenmedi.** |
 
-- **Web uygulaması (EAS Hosting):** *(EAS deploy sonrası eklenecek — `app.json` origin: `https://mutfakta-ne-var.expo.app/`)*
-- **Android APK (EAS Build `preview`):** *(EAS Build sonrası eklenecek)*
-- **iPhone (Safari PWA):** Web adresi Safari’de açılıp **Paylaş > Ana Ekrana Ekle** adımlarıyla ana ekrana eklenir.
-- **Tanıtım sayfası (`takim-4-site`):** *(GitHub Pages sonrası eklenecek)*
-- **YouTube kanalı:** *(Kanal ve videolar yüklendikten sonra eklenecek)*
+## Kurulum ve Çalıştırma (Windows)
 
-## Kurulum ve Çalıştırma
+Expo SDK 52 (React Native 0.76.5, expo-router 4), Netlify (barındırma ve sunucu işlevleri) ve Gemini API (ücretsiz katman) kullanılır.
 
-Kılavuzdaki `npx create-expo-app@latest uygulama --template default@sdk-58` örneği yerine, mevcut ortamda kararlı çalışan Expo SDK 52 (`expo ~52.0.0`, React 18.3.1, React Native 0.76.5, `expo-router ~4.0.9`) ve resmi `@google/genai` SDK (`gemini-2.5-flash`) kullanılmıştır. `app.json` içinde `"web": { "output": "server" }` ayarı aktiftir.
-
-```bash
+```
 cd uygulama
 npm install
-cp .env.example .env
-# .env içine kendi GEMINI_API_KEY değerinizi yazın
-npx expo start
-```
-
-Web derlemesi ve tip kontrolü için:
-```bash
+copy .env.example .env      (sonra notepad .env ile GEMINI_API_KEY=... yazın; .env GitHub'a yüklenmez)
+npm test                    (birim, öneri ve Gemini hata/güvenlik testleri)
 npm run type-check
-npx expo export --platform web
+npm run gemini:test         (gerçek Gemini bağlantı testi; anahtar ekrana yazılmaz)
+npx netlify-cli dev         (ya da localhost-baslat.cmd → http://localhost:8888)
+npm run build:web
 ```
 
-EAS Hosting ve Android APK için:
-```bash
-eas env:create --name GEMINI_API_KEY --value <ANAHTAR> --environment production
-npx expo export -p web
-eas deploy --prod
-eas build -p android --profile preview
-```
+Yayın (yalnızca takım onayıyla): `netlify deploy --build` önce taslak (draft) adres verir; canlı için `--prod` eklenir. Anahtar Netlify → Site configuration → Environment variables içinde `GEMINI_API_KEY` olarak tanımlanır. Ayrıntılar: `uygulama/TEST-DAGITIMI.md`, güvenlik: `uygulama/GUVENLIK.md`.
 
 ## Mimari
 
-- **İstemci (Expo Router):** `src/app/(tabs)/` altında `Ana Sayfa`, `Tarifler`, `Elimdekiler`, `Stok`, `Sor` ve `src/app/tarif/[id].tsx` detay ekranı.
-- **Yerel Depolama:** `AsyncStorage` (`mutfak_stok_v1` anahtarı) ile stok yalnızca kullanıcının cihazında/tarayıcısında saklanır; sunucuya otomatik aktarılmaz.
-- **Maliyet Hesabı (`src/lib/maliyet.ts`):** `(gram / 1000) * kg_fiyat` formülüyle TypeScript’te hesaplanır ve porsiyon sayısına bölünür. Fiyatı eksik veya `0` olan malzeme sıfır kabul edilmez, kullanıcıya uyarı verilir. Gemini maliyet hesaplamaz.
-- **Sunucu API Rotası (`src/app/api/sor+api.ts`):** `GEMINI_API_KEY` yalnızca sunucuda okunur. Boş / >2.000 karakter girdi, eksik anahtar, kota (429), bağlantı hatası ve 20 sn zaman aşımı durumlarını yönetir.
+- **İstemci (Expo Router, web):** `uygulama/src/app/` altında Ana Sayfa (tarif stüdyosu), Tarifler, Tarif Detayı, Elimdekiler, Alışveriş, Stok, Sor, Fiyatlar.
+- **Veri:** 1000 tarif (`src/data/tarifler.json`, ayrıntılar `public/tarif-detay/` içinde isteğe bağlı yüklenir), 310 malzeme (`src/data/malzemeler.json`), 78 Migros eşleşmesi.
+- **Yerel depolama:** Stok, alışveriş listesi ve tercihler `AsyncStorage` ile yalnızca cihazda.
+- **Sunucu işlevleri (`uygulama/netlify/functions/`):** `sor.ts` (yapay zekâ), `fiyat.ts` ve `fiyat-yenile.ts` (Migros fiyatları, Netlify Blobs önbelleği). `GEMINI_API_KEY` yalnızca burada okunur.
+- **Hesaplar kodla yapılır:** malzeme uyumu, stok, son kullanma tarihi, porsiyon maliyeti. Yapay zekâ yalnızca kodun seçtiği adaylardan seçim yapar ve açıklar; yanıtındaki tarif kimlikleri ve TL tutarları kodla denetlenir.
 
-## AI Bileşenleri ve Kaynaklar
+## AI Bileşenleri ve Ölçüm
 
-- **Gemini (`gemini-2.5-flash`):** `@google/genai` SDK üzerinden `sor+api.ts` rotasıyla çağrılır. Yalnızca `veri.json` ve kodun hesapladığı maliyet bağlamını kullanır.
-- **Agent Skill (`skills/mutfak-asistani/SKILL.md` & `src/ai/skill.ts`):** Alerjen kuralları, eksik malzeme işaretleme, fiyat uydurmama, en fazla 5 cümle / 3 tarif sınırı ve prompt injection reddi kurallarını belirler. Claude’a yüklemek için `skills/mutfak-asistani.zip` hazırdır.
-- **EmbeddingGemma 2 (`notebooks/embeddinggemma.ipynb`):** `google/embeddinggemma-2` modeli `torch.float32` ile yalnızca tariflerin `id` ve `metin` alanlarını kodlar, tarifin kendisini hariç tutup en yakın 3 tarifi `src/data/benzerler.json` dosyasına yazar.
+Ayrıntılı açıklama, model doğrulamaları ve gerçek ölçümler: **`uygulama/YAPAY-ZEKA.md`**.
 
-## Ölçüm ve Model Karşılaştırması
+- **Gemini:** `gemini-3.5-flash-lite` (ana), `gemini-3.1-flash-lite` (yedek). İkisi de ücretsiz katmanda; 14.12.2026'da ekip anahtarıyla bağlantı doğrulandı.
+- **Agent Skill:** `skills/mutfak-asistani/SKILL.md` (sürüm 2; sürüm 1 `SKILL-v1.md`), uygulamadaki kopyası `uygulama/src/ai/skill.ts`.
+- **EmbeddingGemma 2:** `google/embeddinggemma-2`, float32. `uygulama/scripts/embeddinggemma/benzerler_uret.py` ile 1000 tarifin benzerleri üretildi (CPU'da 51,7 sn). Not defteri: `notebooks/embeddinggemma.ipynb`.
+- **Ölçüm:** Takımın 25 vakalık `docs/test-seti.csv` dosyası, `npm run olcum -- --gemini` ile otomatik kontrollerden geçirilir. 14.12.2026 sonuçları:
 
-25 vakalık test seti `docs/test-seti.csv` dosyasında hazırdır (10 tarif önerisi, 5 maliyet/stok, 10 kenar durum). Karşılaştırma tabloları `docs/karsilastirma.csv` ve `docs/karsilastirma.md` dosyalarında açılmıştır; canlı ölçüm yapıldıkça doldurulacaktır.
+  | | Yerel sistem | Gemini |
+  |---|---|---|
+  | Bütün kontrollerini geçen | 17/25 | 24/25 |
+  | Beklenen tarif ilk 3'te | 10/11 | 10/11 |
+  | Medyan süre | 45 ms | 1,6 sn |
+
+  Önceki elle yapılan ölçüm `docs/karsilastirma.md` dosyasında; yeni ölçüm `docs/olcum-2026-12-14.md` dosyasında.
 
 ## Sınırlılıklar
 
-- Tüm tarifler, gramajlar ve fiyatlar sentetiktir (`veri.json`).
-- **Gastronomi kontrolü:** Gramaj ve alerjen doğrulamaları Ürün Sahibi (Muhammet Emir Çirişoğlu) tarafından onaylanmayı beklemektedir.
-- **İşletme kontrolü:** Kilogram fiyatları örnek sentetik değerlerdir; İşletme üyesi (Ahmet Furkan Sezen) tarafından güncellenmelidir.
-- `Sor` ekranı gizlilik gereği cihazdaki düzenlenmiş stoğu sunucuya göndermez; yalnızca varsayılan `veri.json` stok listesini görür.
-- `benzerler.json` dosyası henüz Colab üzerinde EmbeddingGemma 2 çalıştırılmadığı için boştur; detay ekranında boş durum mesajı gösterilir.
-- Gerçek EAS yayını, Android APK derlemesi, telefon testi, YouTube yüklemesi ve 3 kişilik kullanıcı testi dış hesap işlemleri tamamlandığında güncellenecektir.
+- Tarifler, gramajlar ve örnek stok sentetiktir. Gastronomi (gramaj/alerjen) ve işletme (fiyat) kontrolleri ilgili takım üyelerinin onayını bekliyor.
+- Fiyatlar Migros ürün sayfalarından okunur; okunamayan fiyat "Fiyat bilgisi alınamadı" olarak gösterilir, uydurulmaz.
+- 5.000 tarif / 1.000 malzeme hedefinin şu an 1000 tarif / 310 malzemesi tamam.
+- Otomatik ölçüm insan değerlendirmesinin yerini tutmaz; 0–2 ölçeğinde elle puanlama ve 3 kişilik kullanıcı testi henüz yapılmadı.
+- YouTube videosu ve Android APK henüz yok.
 
 ## Katkı Beyanı
 
-*(Her takım üyesi kendi commit ve PR’larını tamamladıktan sonra bu bölümü imzalayıp onaylayacaktır.)*
+Doğrulanabilen katkılar, yapay zekâ araçlarıyla yapılan işler ve üye onay tablosu: **`docs/KATKILAR.md`**. Final raporu: `docs/final-teslim-raporu.md`.
+
+*(Her takım üyesi kendi katkısını onaylayacaktır. Depodaki commit'ler ortak "Takim 4" hesabıyla yapıldığı için kişi bazında katkı git geçmişinden doğrulanamıyor. Yapay zekâ araçlarıyla yapılan işler `docs/ai-log.md` dosyasında kayıtlı.)*
 - Muhammet Emir Çirişoğlu — Ürün sahibi
 - Ahmet Furkan Sezen — İçerik ve yayın sorumlusu
 - Tuğberk Başar Gök — Teknik lider

@@ -1,0 +1,9 @@
+{
+ "yontem": "EmbeddingGemma 2 anlamsal benzerlik",
+ "model": "google/embeddinggemma-2",
+ "dtype": "float32",
+ "uretildi": "2026-12-14 19:28",
+ "tarif_sayisi": 1000,
+ "metin": "title: ad | text: tür, mutfak, malzemeler (tuz/karabiber hariç), açıklama",
+ "betik": "scripts/embeddinggemma/benzerler_uret.py"
+}

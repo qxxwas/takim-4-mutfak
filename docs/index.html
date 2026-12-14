@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutfakta Ne Var? — Eldeki malzemeyle doğru tarif</title>
+<meta name="description" content="Mutfakta Ne Var?: elindeki malzemelere, stoğa ve son kullanma tarihlerine göre 1000 tarif arasından öneri yapan, maliyeti kodla hesaplayan yapay zekâ destekli mutfak uygulaması.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--zemin:#F6F2EA;--yuzey:#fff;--yuzey2:#EFE8DC;--murekkep:#17130E;--metin:#3A332A;--soluk:#6E6457;--biber:#E2552B;--biberBg:#FCE3D8;--safran:#E9A21F;--safranBg:#FCEFCB;--ot:#3E8A5B;--otBg:#E1EFE2;--cizgi:#E2D9CB;--koyu:#1F1B16}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--zemin);color:var(--metin);font:16px/1.6 Manrope,system-ui,sans-serif}
+a{color:inherit}
+.kap{max-width:1160px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;color:var(--murekkep);letter-spacing:-.03em;margin:0}
+h1{font-size:clamp(40px,7vw,76px);line-height:1;font-weight:800}
+h2{font-size:clamp(30px,4.5vw,46px);line-height:1.05;font-weight:800;margin-bottom:14px}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+em.v{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;color:var(--ot)}
+.ust{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--biber);margin-bottom:10px}
+nav{position:sticky;top:0;z-index:5;background:rgba(246,242,234,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--cizgi)}
+nav .kap{display:flex;align-items:center;gap:20px;height:64px}
+.marka{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:19px;color:var(--murekkep);text-decoration:none}
+nav .bag{margin-left:auto;display:flex;gap:18px;font-size:14px;font-weight:600}
+nav .bag a{text-decoration:none;color:var(--soluk)}nav .bag a:hover{color:var(--murekkep)}
+.dugme{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--murekkep);transition:transform .15s}
+.dugme:hover{transform:translateY(-2px)}
+.dugme.ana{background:var(--murekkep);color:#F7F1E7}.dugme.ikincil{background:transparent;color:var(--murekkep)}
+.dugme.pasif{border-style:dashed;color:var(--soluk);border-color:var(--soluk);cursor:not-allowed}.dugme.pasif:hover{transform:none}
+header.hero{padding:80px 0 56px}
+.hero-izgara{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero p.giris{font-size:18px;color:var(--soluk);max-width:540px;margin:20px 0 28px}
+.dugmeler{display:flex;flex-wrap:wrap;gap:12px}
+.rozet{display:inline-flex;gap:8px;align-items:center;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;margin-bottom:22px}
+.rozet i{width:8px;height:8px;border-radius:50%;background:var(--ot)}
+.hero-gorsel{border-radius:28px;overflow:hidden;border:1px solid var(--cizgi);box-shadow:0 30px 60px -30px rgba(23,19,14,.35);background:var(--yuzey)}
+.hero-gorsel img{display:block;width:100%}
+.sayilar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--koyu);color:#F7F1E7;border-radius:999px;padding:22px 36px;margin-top:56px}
+.sayilar div{border-left:1px solid rgba(247,241,231,.12);padding-left:20px}.sayilar div:first-child{border:0;padding:0}
+.sayilar b{display:block;font-family:"Bricolage Grotesque";font-size:28px;color:#F7B733}.sayilar div:nth-child(2) b{color:#7CCB92}.sayilar div:nth-child(3) b{color:#F7936C}.sayilar div:nth-child(4) b{color:#C9A2DD}
+.sayilar span{font-size:12px;color:rgba(247,241,231,.65)}
+section{padding:72px 0}
+.alt{color:var(--soluk);max-width:640px;margin:0 0 36px}
+.kartlar{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kart{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:24px;padding:26px}
+.kart p{margin:8px 0 0;color:var(--soluk);font-size:15px}
+.kart .ik{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+.s1{background:var(--biberBg)}.s2{background:var(--safranBg)}.s3{background:var(--otBg)}.s4{background:#EEE3F4}
+.sorun{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sorun .kart h3{font-size:18px}
+.adimlar{counter-reset:a;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.adim{background:var(--yuzey);border-radius:24px;padding:24px;border:1px solid var(--cizgi);position:relative}
+.adim::before{counter-increment:a;content:"0" counter(a);font-family:"Bricolage Grotesque";font-weight:800;font-size:34px;color:var(--biber);display:block;margin-bottom:8px}
+.adim p{margin:6px 0 0;font-size:14.5px;color:var(--soluk)}
+.galeri{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.galeri figure{margin:0;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:22px;overflow:hidden}
+.galeri img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.galeri figure.mobil img{aspect-ratio:auto;max-height:520px;object-fit:contain;background:var(--yuzey2)}
+.galeri figcaption{padding:12px 16px;font-size:13.5px;font-weight:600;color:var(--metin)}
+.koyu-bolum{background:var(--koyu);color:#E9E2D6;border-radius:36px;padding:56px 48px}
+.koyu-bolum h2,.koyu-bolum h3{color:#F7F1E7}.koyu-bolum .alt{color:rgba(247,241,231,.7)}
+.akis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:32px}
+.akis div{background:rgba(247,241,231,.06);border:1px solid rgba(247,241,231,.12);border-radius:18px;padding:18px;font-size:14px}
+.akis b{display:block;color:#F7B733;font-family:"Bricolage Grotesque";font-size:16px;margin-bottom:6px}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.koyu-bolum .kart{background:rgba(247,241,231,.06);border-color:rgba(247,241,231,.12)}.koyu-bolum .kart p{color:rgba(247,241,231,.72)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(247,241,231,.12)}th{color:#F7B733;font-weight:700}
+.etiketler{display:flex;flex-wrap:wrap;gap:10px}
+.etiketler span{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+.ekip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ekip .kart b{display:block;color:var(--murekkep);font-size:16.5px}.ekip .kart small{color:var(--biber);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.not{font-size:13px;color:var(--soluk);margin-top:16px}
+footer{background:var(--koyu);color:rgba(247,241,231,.7);padding:40px 0;margin-top:40px;font-size:14px}
+footer .kap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+footer a{color:#F7F1E7}
+@media (max-width:900px){.hero-izgara,.sorun,.iki{grid-template-columns:1fr}.kartlar,.galeri,.ekip{grid-template-columns:1fr 1fr}.adimlar{grid-template-columns:1fr 1fr}.akis{grid-template-columns:1fr}.sayilar{grid-template-columns:1fr 1fr;border-radius:28px;gap:16px}.sayilar div{border:0;padding:0}nav .bag{display:none}.koyu-bolum{padding:36px 22px;border-radius:28px}}
+@media (max-width:560px){.kartlar,.galeri,.ekip,.adimlar{grid-template-columns:1fr}header.hero{padding-top:44px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dugme{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="kap">
+  <a class="marka" href="#"><img src="logo.svg" width="30" height="30" alt="">Mutfakta Ne Var?</a>
+  <div class="bag"><a href="#ozellikler">Özellikler</a><a href="#kullanim">Kullanım</a><a href="#ekranlar">Ekranlar</a><a href="#yapay-zeka">Yapay zekâ</a><a href="#ekip">Ekip</a></div>
+  <a class="dugme ana" style="padding:10px 18px;font-size:14px" href="https://mutfaktanevar.netlify.app/">Uygulamaya git</a>
+</div></nav>
+
+<header class="hero"><div class="kap">
+  <div class="hero-izgara">
+    <div>
+      <div class="rozet"><i></i>Alanya Üniversitesi · Bilgisayar Programcılığı · Yapay Zekâ dersi</div>
+      <h1>Mutfağındakilerle <em class="v">harikalar</em> yarat.</h1>
+      <p class="giris">Mutfakta Ne Var?, elindeki malzemeleri, stoğunu ve son kullanma tarihlerini dikkate alarak 1000 tarif arasından sana uygun olanları bulur. Porsiyon maliyetini kod hesaplar; yapay zekâ yalnızca seçer ve açıklar.</p>
+      <div class="dugmeler">
+        <a class="dugme ana" href="https://mutfaktanevar.netlify.app/">Uygulamaya git →</a>
+        <a class="dugme ikincil" href="https://github.com/qxxwas/takim-4-mutfak">GitHub</a>
+        <span class="dugme pasif" title="Tanıtım videosu henüz yayınlanmadı">YouTube · yakında</span>
+      </div>
+    </div>
+    <div class="hero-gorsel"><img src="img/ana-masaustu.jpg" alt="Mutfakta Ne Var? ana sayfası: malzeme kileri ve tarif stüdyosu" loading="eager"></div>
+  </div>
+  <div class="sayilar">
+    <div><b>1000</b><span>tarif (10 tür, 7 mutfak grubu)</span></div>
+    <div><b>310</b><span>malzeme, alerjen bilgisiyle</span></div>
+    <div><b>78</b><span>malzeme Migros ürün sayfasıyla eşleşik</span></div>
+    <div><b>0 TL</b><span>ücretli servis yok</span></div>
+  </div>
+</div></header>
+
+<section id="sorun"><div class="kap">
+  <div class="ust">Amaç</div>
+  <h2>Hangi yemek, hangi maliyetle, <em class="v">şimdi</em> çıkar?</h2>
+  <p class="alt">Küçük restoranlarda ve evlerde stok çoğu zaman kâğıt kalemle ya da tahminle izlenir. Bu, son kullanma tarihi geçen malzemelerin çöpe gitmesine ve porsiyon fiyatının yanlış belirlenmesine yol açar.</p>
+  <div class="sorun">
+    <div class="kart"><div class="ik s1">🥬</div><h3>İsraf</h3><p>Son kullanma tarihi yaklaşan malzemeler fark edilmeden bozuluyor. Uygulama bu malzemeleri kullanan tarifleri öne çıkarır.</p></div>
+    <div class="kart"><div class="ik s2">🧾</div><h3>Yanlış maliyet</h3><p>Porsiyon maliyeti tahminle hesaplanıyor. Uygulama gramaj ve doğrulanmış fiyatla kodla hesaplar; fiyatı bilinmeyen malzemede "Fiyat bilgisi alınamadı" yazar, uydurmaz.</p></div>
+    <div class="kart"><div class="ik s3">🤔</div><h3>"Ne pişirsem?"</h3><p>Eldeki malzemeyle hangi yemeğin çıkacağını bulmak zaman alıyor. Seçtiğin malzemelerle uyum puanına göre sıralı öneriler gelir.</p></div>
+    <div class="kart"><div class="ik s4">⚠️</div><h3>Alerjen riski</h3><p>Her tarifte alerjenler listelenir; "süt ürünleri alerjim var" gibi bir ifadede ilgili tarifler önerilmez.</p></div>
+  </div>
+</div></section>
+
+<section id="ozellikler" style="padding-top:0"><div class="kap">
+  <div class="ust">Özellikler</div>
+  <h2>Mutfağın bugünü tek ekranda</h2>
+  <p class="alt">Uygulama tarayıcıda çalışır, kurulum gerektirmez. Stok ve tercihler yalnızca senin cihazında saklanır.</p>
+  <div class="kartlar">
+    <div class="kart"><div class="ik s1">🥣</div><h3>Tarif stüdyosu</h3><p>Malzemeleri kaseye at, süre, porsiyon, tür ve bütçe seç; uyum puanına göre sıralı öneriler al.</p></div>
+    <div class="kart"><div class="ik s3">✨</div><h3>Yapay zekâ yorumu</h3><p>Gemini 3.5 Flash-Lite önerilen tarifleri seçip kısaca açıklar. Çalışmazsa yerel sistem devreye girer ve bu açıkça yazılır.</p></div>
+    <div class="kart"><div class="ik s2">⏳</div><h3>Bugün ne pişirsen?</h3><p>Stoğa ve son kullanma tarihine göre her gün değişen üç öneri; tarihi yaklaşanı kurtaran tarifler önce.</p></div>
+    <div class="kart"><div class="ik s4">📦</div><h3>Stok ve hareketler</h3><p>Giriş, çıkış, kritik seviye ve son kullanma tarihi; "Pişirdim" deyince malzemeler stoktan düşer.</p></div>
+    <div class="kart"><div class="ik s1">🛒</div><h3>Alışveriş listesi</h3><p>Eksikleri listeye ekle, CSV ya da PDF olarak al, "Satın aldım" ile stoğa işle.</p></div>
+    <div class="kart"><div class="ik s3">💬</div><h3>Sor</h3><p>Tarif, stok, alerjen ve maliyet sorularını yaz. Sayılar her zaman kodla hesaplanır.</p></div>
+  </div>
+</div></section>
+
+<section id="kullanim" style="padding-top:0"><div class="kap">
+  <div class="ust">Kullanım kılavuzu</div>
+  <h2>Dört adımda tarif</h2>
+  <div class="adimlar">
+    <div class="adim"><h3>Malzemeni seç</h3><p>Kilerdeki malzemelere dokun ya da arama kutusuna yaz; seçtiklerin kaseye uçar.</p></div>
+    <div class="adim"><h3>İsteğe bağlı seçimler</h3><p>Süre, porsiyon, yemek türü ve bütçe sınırı belirle.</p></div>
+    <div class="adim"><h3>Tarifleri oluştur</h3><p>"Yapay zekâ ile tarif oluştur"a bas; kartlarda uyum puanı, stok durumu ve eksikler görünür.</p></div>
+    <div class="adim"><h3>Pişir ve takip et</h3><p>Tarif detayında porsiyonu ayarla, maliyeti gör, "Pişirdim" ile stoğu güncelle.</p></div>
+  </div>
+</div></section>
+
+<section id="ekranlar" style="padding-top:0"><div class="kap">
+  <div class="ust">Ekran görüntüleri</div>
+  <h2>Gerçek uygulamadan</h2>
+  <p class="alt">Görüntüler 14 Aralık 2026'da yayındaki siteden (mutfaktanevar.netlify.app) alındı. O tarihte fiyat ve yapay zekâ sunucu işlevleri yayında olmadığı için ekranlarda "Fiyat bilgisi alınamadı" uyarısı görünüyor.</p>
+  <div class="galeri">
+    <figure><img src="img/ana-masaustu.jpg" alt="Ana sayfa: kiler ve tarif stüdyosu" loading="lazy"><figcaption>Ana sayfa: kiler ve tarif stüdyosu</figcaption></figure>
+    <figure><img src="img/tarifler-masaustu.jpg" alt="Tarifler: 1000 tarif, tür ve süre filtreleri" loading="lazy"><figcaption>Tarifler: 1000 tarif, tür ve süre filtreleri</figcaption></figure>
+    <figure><img src="img/tarif-detay-masaustu.jpg" alt="Tarif detayı: hazırlanış, püf noktaları, porsiyon" loading="lazy"><figcaption>Tarif detayı: hazırlanış, püf noktaları, porsiyon</figcaption></figure>
+    <figure><img src="img/stok-masaustu.jpg" alt="Stok: miktar, kritik seviye, son kullanma tarihi" loading="lazy"><figcaption>Stok: miktar, kritik seviye, son kullanma tarihi</figcaption></figure>
+    <figure><img src="img/sor-masaustu.jpg" alt="Sor: tarif, stok ve maliyet soruları" loading="lazy"><figcaption>Sor: tarif, stok ve maliyet soruları</figcaption></figure>
+    <figure><img src="img/alisveris-masaustu.jpg" alt="Alışveriş listesi" loading="lazy"><figcaption>Alışveriş listesi</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="yapay-zeka" style="padding-top:0"><div class="kap"><div class="koyu-bolum">
+  <div class="ust" style="color:#F7936C">Yapay zekâ sistemi</div>
+  <h2>Kod hesaplar, yapay zekâ seçer ve açıklar</h2>
+  <p class="alt">Yapay zekâ fiyat, gramaj ya da tarif uyduramaz: yalnızca kodun hazırladığı aday kartlar arasından seçim yapabilir ve kod her yanıtı denetler.</p>
+  <div class="akis">
+    <div><b>1 · Seçim</b>Kasedeki malzemeler, stok, son kullanma tarihleri ve tercihler.</div>
+    <div><b>2 · Uyum puanı</b>1000 tarif kodla puanlanır; seçtiğin malzemeyi hiç kullanmayan tarif elenir.</div>
+    <div><b>3 · 24 aday</b>En uyumlu adaylar maliyet ve stok bilgisiyle sunucuya gider.</div>
+    <div><b>4 · Gemini</b>Netlify sunucu işlevi, anahtarı gizli tutarak gemini-3.5-flash-lite'a sorar.</div>
+    <div><b>5 · Denetim</b>Yanıttaki tarif kimlikleri ve TL tutarları kodla doğrulanır; uymayan yanıt reddedilir.</div>
+  </div>
+  <div class="iki">
+    <div class="kart"><h3>Gemini çalışmazsa</h3><p>Anahtar yoksa, kota dolarsa ya da bağlantı kesilirse öneriler aynı uyum puanıyla cihazda sıralanır. Kartlarda "Algoritmik öneri" yazar; yapay zekâ yorumu taklit edilmez.</p></div>
+    <div class="kart"><h3>Benzer tarifler</h3><p>Tarif detayındaki benzer tarifler EmbeddingGemma 2 (google/embeddinggemma-2, float32) ile 1000 tarifin adı, türü, malzemeleri ve açıklamasından üretildi. Ekip bilgisayarında, yalnızca işlemciyle 51,7 saniyede tamamlandı.</p></div>
+  </div>
+  <h3 style="margin:32px 0 12px">Ölçüm: 25 vakalık test seti</h3>
+  <table>
+<tr><th>25 vakalık test</th><th>Yerel sistem (kod)</th><th>Gemini + kod</th></tr>
+<tr><td>Bütün otomatik kontrolleri geçen</td><td>17/25</td><td>24/25</td></tr>
+<tr><td>Beklenen tarif ilk 3 öneride</td><td>10/11</td><td>10/11</td></tr>
+<tr><td>Medyan yanıt süresi</td><td>45 ms</td><td>1,6 sn</td></tr>
+<tr><td>Hata / zaman aşımı</td><td>0</td><td>0</td></tr>
+</table>
+<p class="not" style="color:rgba(247,241,231,.6)">14 Aralık 2026'da gemini-3.5-flash-lite ile yapılan gerçek ölçüm. Puanlama, takımın test setinden türetilen otomatik kontrollerle yapıldı; insan değerlendirmesi değildir. Ayrıntılar: depodaki YAPAY-ZEKA.md.</p>
+</div></div></section>
+
+<section id="teknoloji" style="padding-top:0"><div class="kap">
+  <div class="ust">Teknolojiler</div>
+  <h2>Ücretsiz araçlarla</h2>
+  <div class="etiketler">
+    <span>Expo SDK 52</span><span>React Native 0.76 + React Native Web</span><span>expo-router 4</span><span>TypeScript</span><span>Reanimated 3</span><span>react-native-svg (çizimler)</span><span>Netlify (barındırma + sunucu işlevleri + Blobs)</span><span>Gemini API · gemini-3.5-flash-lite (ücretsiz katman)</span><span>EmbeddingGemma 2 (google/embeddinggemma-2)</span><span>Migros ürün sayfaları (fiyat)</span><span>AsyncStorage (cihazda veri)</span>
+  </div>
+</div></section>
+
+<section id="ekip" style="padding-top:0"><div class="kap">
+  <div class="ust">Ekip · Takım 4</div>
+  <h2>Kim ne yaptı?</h2>
+  <div class="ekip">
+    <div class="kart"><small>Ürün sahibi</small><b>Muhammet Emir Çirişoğlu</b><p>Problem ve kullanıcı tanımı, tarif ve alerjen/gramaj kontrolü, 25 vakalık test seti, kullanıcı testi.</p></div>
+    <div class="kart"><small>İçerik ve yayın</small><b>Ahmet Furkan Sezen</b><p>Maliyet ve fiyatlama mantığı, YouTube videoları, benimseme planı, final sunumu.</p></div>
+    <div class="kart"><small>Teknik lider</small><b>Tuğberk Başar Gök</b><p>Mimari, repo düzeni, PR onayı, yayın.</p></div>
+    <div class="kart"><small>Uygulama geliştirme</small><b>Kumsal Tuana Aygün</b><p>Ekranlar, API rotası, Gemini bağlantısı, onay pencereleri.</p></div>
+    <div class="kart"><small>Yapay zekâ ve ölçüm</small><b>Sirac Kara</b><p>SKILL.md, EmbeddingGemma 2, model karşılaştırması, yapay zekâ günlüğü.</p></div>
+    <div class="kart"><small>Web sayfası</small><b>Sadık Kaya</b><p>GitHub Pages tanıtım sayfası, ekran görüntüleri, bağlantılar.</p></div>
+  </div>
+  <p class="not">Roller ve sorumluluklar takımın README dosyasındaki görev dağılımından alınmıştır. Depodaki commit'ler ortak "Takim 4" hesabıyla yapıldığı için kişi bazında katkı git geçmişinden doğrulanamamaktadır.</p>
+</div></section>
+
+<footer><div class="kap">
+  <span>© 2026 Takım 4 · Alanya Üniversitesi</span>
+  <span><a href="https://mutfaktanevar.netlify.app/">Uygulama</a> · <a href="https://github.com/qxxwas/takim-4-mutfak">GitHub</a> · YouTube (yakında)</span>
+</div></footer>
+</body>
+</html>

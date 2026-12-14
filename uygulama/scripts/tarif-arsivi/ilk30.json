@@ -1,0 +1,1512 @@
+[
+ {
+  "id": "t01",
+  "ad": "Domates Çorbası",
+  "kategori": "Çorba",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 25,
+  "metin": "Domates çorbası soğan tereyağı ile kavurulur, un eklenir, taze domates eklenerek pişirilir. Malzeme: domates 600g, soğan 100g, tereyağı 40g, un 30g, tuz 10g, karabiber 3g. Alerjen: gluten, süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "domates",
+    "gram": 600,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 40,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "un",
+    "gram": 30,
+    "malzemeId": "M004"
+   },
+   {
+    "ad": "tuz",
+    "gram": 10,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 3,
+    "malzemeId": "M006"
+   }
+  ],
+  "alerjenler": [
+   "gluten",
+   "süt ürünleri"
+  ],
+  "aciklama": "Taze domatesle yapılan klasik Türk çorbası.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "vejetaryen",
+   "çorba",
+   "domates"
+  ]
+ },
+ {
+  "id": "t02",
+  "ad": "Mercimek Çorbası",
+  "kategori": "Çorba",
+  "porsiyonSayisi": 6,
+  "hazirlamaSuresi": 35,
+  "metin": "Kırmızı mercimek havuç soğan ile pişirilir, kimyon ile tatlandırılır. Malzeme: kırmızı mercimek 300g, soğan 150g, havuç 100g, zeytinyağı 50g, kimyon 5g, tuz 10g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "kırmızı mercimek",
+    "gram": 300,
+    "malzemeId": "M007"
+   },
+   {
+    "ad": "soğan",
+    "gram": 150,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "havuç",
+    "gram": 100,
+    "malzemeId": "M008"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 50,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "kimyon",
+    "gram": 5,
+    "malzemeId": "M010"
+   },
+   {
+    "ad": "tuz",
+    "gram": 10,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Türk mutfağının vazgeçilmez mercimek çorbası.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "vegan",
+   "çorba",
+   "mercimek",
+   "glütensiz",
+   "vejetaryen"
+  ]
+ },
+ {
+  "id": "t03",
+  "ad": "Peynirli Omlet",
+  "kategori": "Kahvaltı",
+  "porsiyonSayisi": 1,
+  "hazirlamaSuresi": 10,
+  "metin": "Yumurta çırpılır beyaz peynir eklenir tereyağında pişirilir. Malzeme: yumurta 120g, beyaz peynir 50g, tereyağı 15g, tuz 2g. Alerjen: yumurta, süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "yumurta",
+    "gram": 120,
+    "malzemeId": "M011"
+   },
+   {
+    "ad": "beyaz peynir",
+    "gram": 50,
+    "malzemeId": "M012"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 15,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "tuz",
+    "gram": 2,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "yumurta",
+   "süt ürünleri"
+  ],
+  "aciklama": "Hızlı ve doyurucu peynirli sabah omleti.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "kahvaltı",
+   "vejetaryen",
+   "hızlı",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t04",
+  "ad": "Domates Peynirli Makarna",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 2,
+  "hazirlamaSuresi": 20,
+  "metin": "Makarna haşlanır domates sarımsak ile sos yapılır beyaz peynir ufalanır üzerine eklenir. Malzeme: makarna 200g, domates 300g, beyaz peynir 60g, zeytinyağı 30g, sarımsak 10g, tuz 5g. Alerjen: gluten, süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "makarna",
+    "gram": 200,
+    "malzemeId": "M013"
+   },
+   {
+    "ad": "domates",
+    "gram": 300,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "beyaz peynir",
+    "gram": 60,
+    "malzemeId": "M012"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 30,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "sarımsak",
+    "gram": 10,
+    "malzemeId": "M014"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "gluten",
+   "süt ürünleri"
+  ],
+  "aciklama": "Taze domates ve beyaz peynirle kolay bir ana yemek.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "vejetaryen",
+   "makarna",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t05",
+  "ad": "Kıymalı Ispanak",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 30,
+  "metin": "Kıyma soğan ile kavrulur ıspanak domates eklenerek pişirilir. Malzeme: ıspanak 500g, kıyma 200g, soğan 100g, domates 150g, zeytinyağı 30g, tuz 8g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "ıspanak",
+    "gram": 500,
+    "malzemeId": "M015"
+   },
+   {
+    "ad": "kıyma",
+    "gram": 200,
+    "malzemeId": "M016"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "domates",
+    "gram": 150,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 30,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 8,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Kıymalı ıspanak Türk evlerinin klasiği.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "sebze",
+   "ıspanak",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t06",
+  "ad": "Havuçlu Pilav",
+  "kategori": "Pilav",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 30,
+  "metin": "Pirinç yıkanır havuç tereyağında kavrulur pirinç eklenir su ile pişirilir. Malzeme: pirinç 300g, havuç 150g, tereyağı 40g, tuz 8g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "pirinç",
+    "gram": 300,
+    "malzemeId": "M017"
+   },
+   {
+    "ad": "havuç",
+    "gram": 150,
+    "malzemeId": "M008"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 40,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "tuz",
+    "gram": 8,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Havuçlu nefis pilav.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "pilav",
+   "vejetaryen",
+   "havuç",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t07",
+  "ad": "Tavuklu Sebze Sote",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 3,
+  "hazirlamaSuresi": 25,
+  "metin": "Tavuk küp doğranır zeytinyağında kavrulur sebzeler eklenerek pişirilir. Malzeme: tavuk göğsü 400g, biber 150g, domates 200g, soğan 100g, zeytinyağı 40g, tuz 8g, karabiber 3g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "tavuk göğsü",
+    "gram": 400,
+    "malzemeId": "M018"
+   },
+   {
+    "ad": "biber",
+    "gram": 150,
+    "malzemeId": "M019"
+   },
+   {
+    "ad": "domates",
+    "gram": 200,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 40,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 8,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 3,
+    "malzemeId": "M006"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Renkli sebzelerle tavuklu sote.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "tavuk",
+   "sebze",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t08",
+  "ad": "Ezogelin Çorbası",
+  "kategori": "Çorba",
+  "porsiyonSayisi": 6,
+  "hazirlamaSuresi": 40,
+  "metin": "Mercimek bulgur soğan salça ile pişirilir kırmızı biber tereyağı ile tatlandırılır. Malzeme: kırmızı mercimek 200g, bulgur 100g, soğan 100g, tereyağı 40g, salça 30g, kimyon 5g, kırmızı biber 5g, tuz 10g. Alerjen: gluten, süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "kırmızı mercimek",
+    "gram": 200,
+    "malzemeId": "M007"
+   },
+   {
+    "ad": "bulgur",
+    "gram": 100,
+    "malzemeId": "M020"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 40,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "salça",
+    "gram": 30,
+    "malzemeId": "M021"
+   },
+   {
+    "ad": "kimyon",
+    "gram": 5,
+    "malzemeId": "M010"
+   },
+   {
+    "ad": "kırmızı biber",
+    "gram": 5,
+    "malzemeId": "M026"
+   },
+   {
+    "ad": "tuz",
+    "gram": 10,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "gluten",
+   "süt ürünleri"
+  ],
+  "aciklama": "Anadolu'nun geleneksel ezogelin çorbası.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "çorba",
+   "geleneksel",
+   "mercimek",
+   "vejetaryen"
+  ]
+ },
+ {
+  "id": "t09",
+  "ad": "Közlenmiş Patlıcan Salatası",
+  "kategori": "Salata",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 30,
+  "metin": "Patlıcan közde pişirilir kabukları soyulur sarımsak zeytinyağı limon ile karıştırılır peynir ufalanır. Malzeme: patlıcan 500g, beyaz peynir 60g, zeytinyağı 40g, sarımsak 10g, limon 30g, tuz 5g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "patlıcan",
+    "gram": 500,
+    "malzemeId": "M023"
+   },
+   {
+    "ad": "beyaz peynir",
+    "gram": 60,
+    "malzemeId": "M012"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 40,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "sarımsak",
+    "gram": 10,
+    "malzemeId": "M014"
+   },
+   {
+    "ad": "limon",
+    "gram": 30,
+    "malzemeId": "M024"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Közde pişirilmiş patlıcan salatası.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "salata",
+   "vejetaryen",
+   "patlıcan",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t10",
+  "ad": "Mantı",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 90,
+  "metin": "Hamur açılır küçük kareler kesilir kıyma ile doldurulur haşlanır yoğurt tereyağı ile servis edilir. Malzeme: un 400g, yumurta 60g, kıyma 250g, soğan 100g, yoğurt 300g, tereyağı 60g, kırmızı biber 10g, tuz 10g. Alerjen: gluten, yumurta, süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "un",
+    "gram": 400,
+    "malzemeId": "M004"
+   },
+   {
+    "ad": "yumurta",
+    "gram": 60,
+    "malzemeId": "M011"
+   },
+   {
+    "ad": "kıyma",
+    "gram": 250,
+    "malzemeId": "M016"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "yoğurt",
+    "gram": 300,
+    "malzemeId": "M025"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 60,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "kırmızı biber",
+    "gram": 10,
+    "malzemeId": "M026"
+   },
+   {
+    "ad": "tuz",
+    "gram": 10,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "gluten",
+   "yumurta",
+   "süt ürünleri"
+  ],
+  "aciklama": "Türk mutfağının sembolü, el yapımı mantı.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "geleneksel",
+   "mantı"
+  ]
+ },
+ {
+  "id": "t11",
+  "ad": "Çoban Salatası",
+  "kategori": "Salata",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 10,
+  "metin": "Domates salatalık biber maydanoz doğranır zeytinyağı limon ile tatlandırılır. Malzeme: domates 300g, salatalık 200g, biber 100g, maydanoz 20g, zeytinyağı 30g, limon 20g, tuz 5g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "domates",
+    "gram": 300,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "salatalık",
+    "gram": 200,
+    "malzemeId": "M027"
+   },
+   {
+    "ad": "biber",
+    "gram": 100,
+    "malzemeId": "M019"
+   },
+   {
+    "ad": "maydanoz",
+    "gram": 20,
+    "malzemeId": "M028"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 30,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "limon",
+    "gram": 20,
+    "malzemeId": "M024"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Taze ve hafif çoban salatası.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "salata",
+   "vegan",
+   "taze",
+   "glütensiz",
+   "vejetaryen",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t12",
+  "ad": "Yoğurtlu Semizotu",
+  "kategori": "Meze",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 10,
+  "metin": "Semizotu haşlanır sıkılır yoğurt sarımsak ile karıştırılır. Malzeme: semizotu 300g, yoğurt 250g, sarımsak 10g, zeytinyağı 20g, tuz 5g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "semizotu",
+    "gram": 300,
+    "malzemeId": "M029"
+   },
+   {
+    "ad": "yoğurt",
+    "gram": 250,
+    "malzemeId": "M025"
+   },
+   {
+    "ad": "sarımsak",
+    "gram": 10,
+    "malzemeId": "M014"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 20,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Serin ve lezzetli yoğurtlu semizotu mezesi.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "meze",
+   "vejetaryen",
+   "semizotu",
+   "glütensiz",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t13",
+  "ad": "Patlıcan Musakka",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 6,
+  "hazirlamaSuresi": 60,
+  "metin": "Patlıcan dilimler halinde kızartılır kıyma soğan ile pişirilir katlanır fırında pişirilir. Malzeme: patlıcan 700g, kıyma 300g, domates 300g, soğan 150g, zeytinyağı 60g, salça 30g, tuz 10g, karabiber 3g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "patlıcan",
+    "gram": 700,
+    "malzemeId": "M023"
+   },
+   {
+    "ad": "kıyma",
+    "gram": 300,
+    "malzemeId": "M016"
+   },
+   {
+    "ad": "domates",
+    "gram": 300,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "soğan",
+    "gram": 150,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 60,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "salça",
+    "gram": 30,
+    "malzemeId": "M021"
+   },
+   {
+    "ad": "tuz",
+    "gram": 10,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 3,
+    "malzemeId": "M006"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Fırında patlıcan musakka.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "fırın",
+   "patlıcan",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t14",
+  "ad": "Izgara Tavuk Şiş",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 2,
+  "hazirlamaSuresi": 40,
+  "metin": "Tavuk yoğurt baharatlarla marine edilir şişe dizilir ızgarada pişirilir. Malzeme: tavuk göğsü 400g, yoğurt 100g, zeytinyağı 30g, kırmızı biber 8g, kimyon 3g, tuz 5g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "tavuk göğsü",
+    "gram": 400,
+    "malzemeId": "M018"
+   },
+   {
+    "ad": "yoğurt",
+    "gram": 100,
+    "malzemeId": "M025"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 30,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "kırmızı biber",
+    "gram": 8,
+    "malzemeId": "M026"
+   },
+   {
+    "ad": "kimyon",
+    "gram": 3,
+    "malzemeId": "M010"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Marine edilmiş ızgara tavuk şiş.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "tavuk",
+   "ızgara",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t15",
+  "ad": "Zeytinyağlı Fasulye",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 50,
+  "metin": "Fasulye ıslatılır haşlanır soğan domates salça ile pişirilir. Malzeme: barbunya fasulyesi 400g, domates 200g, soğan 100g, salça 20g, zeytinyağı 40g, tuz 8g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "barbunya fasulyesi",
+    "gram": 400,
+    "malzemeId": "M030"
+   },
+   {
+    "ad": "domates",
+    "gram": 200,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "salça",
+    "gram": 20,
+    "malzemeId": "M021"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 40,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 8,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Zeytinyağlı barbunya fasulyesi.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "vegan",
+   "fasulye",
+   "glütensiz",
+   "vejetaryen"
+  ]
+ },
+ {
+  "id": "t16",
+  "ad": "Kabak Mücveri",
+  "kategori": "Meze",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 25,
+  "metin": "Kabak rendelenir suyu sıkılır peynir yumurta un maydanoz ile karıştırılır kızartılır. Malzeme: kabak 400g, beyaz peynir 100g, yumurta 120g, un 60g, maydanoz 20g, tuz 5g. Alerjen: gluten, yumurta, süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "kabak",
+    "gram": 400,
+    "malzemeId": "M031"
+   },
+   {
+    "ad": "beyaz peynir",
+    "gram": 100,
+    "malzemeId": "M012"
+   },
+   {
+    "ad": "yumurta",
+    "gram": 120,
+    "malzemeId": "M011"
+   },
+   {
+    "ad": "un",
+    "gram": 60,
+    "malzemeId": "M004"
+   },
+   {
+    "ad": "maydanoz",
+    "gram": 20,
+    "malzemeId": "M028"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "gluten",
+   "yumurta",
+   "süt ürünleri"
+  ],
+  "aciklama": "Rendelenmiş kabaktan yapılan çıtır mücver.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "meze",
+   "vejetaryen",
+   "kabak"
+  ]
+ },
+ {
+  "id": "t17",
+  "ad": "Tavuk Suyu Çorba",
+  "kategori": "Çorba",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 45,
+  "metin": "Tavuk haşlanır sebzelerle pişirilir makarna eklenir. Malzeme: tavuk but 300g, havuç 100g, soğan 80g, makarna 80g, tuz 8g, karabiber 3g. Alerjen: gluten.",
+  "malzemeler": [
+   {
+    "ad": "tavuk but",
+    "gram": 300,
+    "malzemeId": "M032"
+   },
+   {
+    "ad": "havuç",
+    "gram": 100,
+    "malzemeId": "M008"
+   },
+   {
+    "ad": "soğan",
+    "gram": 80,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "makarna",
+    "gram": 80,
+    "malzemeId": "M013"
+   },
+   {
+    "ad": "tuz",
+    "gram": 8,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 3,
+    "malzemeId": "M006"
+   }
+  ],
+  "alerjenler": [
+   "gluten"
+  ],
+  "aciklama": "Şifalı tavuk suyu çorba.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "çorba",
+   "tavuk",
+   "şifalı"
+  ]
+ },
+ {
+  "id": "t18",
+  "ad": "Sebzeli Kuskus",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 3,
+  "hazirlamaSuresi": 20,
+  "metin": "Sebzeler sote edilir kuskus sıcak suyla demlenir birlikte servis edilir. Malzeme: kuskus 250g, biber 100g, kabak 150g, domates 150g, zeytinyağı 40g, tuz 6g. Alerjen: gluten.",
+  "malzemeler": [
+   {
+    "ad": "kuskus",
+    "gram": 250,
+    "malzemeId": "M033"
+   },
+   {
+    "ad": "biber",
+    "gram": 100,
+    "malzemeId": "M019"
+   },
+   {
+    "ad": "kabak",
+    "gram": 150,
+    "malzemeId": "M031"
+   },
+   {
+    "ad": "domates",
+    "gram": 150,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 40,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 6,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "gluten"
+  ],
+  "aciklama": "Renkli sebzelerle kuskus.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "vegan",
+   "kuskus",
+   "vejetaryen",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t19",
+  "ad": "Havuç Tarator",
+  "kategori": "Meze",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 10,
+  "metin": "Havuç rendelenir yoğurt sarımsak zeytinyağı ile karıştırılır. Malzeme: havuç 300g, yoğurt 200g, sarımsak 10g, zeytinyağı 20g, tuz 5g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "havuç",
+    "gram": 300,
+    "malzemeId": "M008"
+   },
+   {
+    "ad": "yoğurt",
+    "gram": 200,
+    "malzemeId": "M025"
+   },
+   {
+    "ad": "sarımsak",
+    "gram": 10,
+    "malzemeId": "M014"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 20,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Rendelenmiş havuç ve yoğurtlu soğuk meze.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "meze",
+   "vejetaryen",
+   "havuç",
+   "glütensiz",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t20",
+  "ad": "Izgara Balık",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 2,
+  "hazirlamaSuresi": 25,
+  "metin": "Levrek temizlenir zeytinyağı limon tuz ile marine edilir ızgarada pişirilir. Malzeme: levrek 500g, zeytinyağı 30g, limon 50g, tuz 5g, karabiber 2g, maydanoz 15g. Alerjen: balık.",
+  "malzemeler": [
+   {
+    "ad": "levrek",
+    "gram": 500,
+    "malzemeId": "M034"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 30,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "limon",
+    "gram": 50,
+    "malzemeId": "M024"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 2,
+    "malzemeId": "M006"
+   },
+   {
+    "ad": "maydanoz",
+    "gram": 15,
+    "malzemeId": "M028"
+   }
+  ],
+  "alerjenler": [
+   "balık"
+  ],
+  "aciklama": "Izgarada pişirilmiş levrek.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "balık",
+   "ızgara",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t21",
+  "ad": "Nohutlu Pilav",
+  "kategori": "Pilav",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 35,
+  "metin": "Nohut haşlanır pirinç tereyağında kavrulur nohut ile pişirilir. Malzeme: pirinç 300g, nohut 150g, tereyağı 40g, tuz 8g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "pirinç",
+    "gram": 300,
+    "malzemeId": "M017"
+   },
+   {
+    "ad": "nohut",
+    "gram": 150,
+    "malzemeId": "M035"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 40,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "tuz",
+    "gram": 8,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Nohutlu pilav Türkiye'nin gözde yan yemeği.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "pilav",
+   "vejetaryen",
+   "nohut",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t22",
+  "ad": "Sarımsaklı Mantar Sote",
+  "kategori": "Meze",
+  "porsiyonSayisi": 2,
+  "hazirlamaSuresi": 15,
+  "metin": "Mantar dilimler tereyağı sarımsak ile soteli edilir maydanoz ile servis edilir. Malzeme: mantar 300g, tereyağı 30g, sarımsak 15g, maydanoz 15g, tuz 3g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "mantar",
+    "gram": 300,
+    "malzemeId": "M036"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 30,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "sarımsak",
+    "gram": 15,
+    "malzemeId": "M014"
+   },
+   {
+    "ad": "maydanoz",
+    "gram": 15,
+    "malzemeId": "M028"
+   },
+   {
+    "ad": "tuz",
+    "gram": 3,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Sarımsaklı tereyağlı mantar sote.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "meze",
+   "vejetaryen",
+   "mantar",
+   "glütensiz",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t23",
+  "ad": "Bal Kabaklı Çorba",
+  "kategori": "Çorba",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 30,
+  "metin": "Bal kabağı soğan tereyağında kavrulur su ile pişirilip blenderden geçirilir. Malzeme: bal kabağı 500g, soğan 100g, tereyağı 30g, tuz 6g, karabiber 2g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "bal kabağı",
+    "gram": 500,
+    "malzemeId": "M037"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 30,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "tuz",
+    "gram": 6,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 2,
+    "malzemeId": "M006"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Kremamsı bal kabağı çorbası.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "çorba",
+   "vejetaryen",
+   "kabak",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t24",
+  "ad": "Patlıcanlı Makarna",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 3,
+  "hazirlamaSuresi": 30,
+  "metin": "Patlıcan küp doğranır kızartılır domates sos yapılır makarna ile karıştırılır. Malzeme: makarna 300g, patlıcan 300g, domates 200g, sarımsak 10g, zeytinyağı 40g, tuz 6g. Alerjen: gluten.",
+  "malzemeler": [
+   {
+    "ad": "makarna",
+    "gram": 300,
+    "malzemeId": "M013"
+   },
+   {
+    "ad": "patlıcan",
+    "gram": 300,
+    "malzemeId": "M023"
+   },
+   {
+    "ad": "domates",
+    "gram": 200,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "sarımsak",
+    "gram": 10,
+    "malzemeId": "M014"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 40,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 6,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "gluten"
+  ],
+  "aciklama": "Domatesli patlıcanlı makarna.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "vegan",
+   "makarna",
+   "patlıcan",
+   "vejetaryen"
+  ]
+ },
+ {
+  "id": "t25",
+  "ad": "Yeşil Mercimek Salatası",
+  "kategori": "Salata",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 30,
+  "metin": "Yeşil mercimek haşlanır domates maydanoz ile karıştırılır zeytinyağı limon ile tatlandırılır. Malzeme: yeşil mercimek 250g, domates 150g, maydanoz 30g, zeytinyağı 40g, limon 30g, tuz 5g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "yeşil mercimek",
+    "gram": 250,
+    "malzemeId": "M038"
+   },
+   {
+    "ad": "domates",
+    "gram": 150,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "maydanoz",
+    "gram": 30,
+    "malzemeId": "M028"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 40,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "limon",
+    "gram": 30,
+    "malzemeId": "M024"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Protein dolu yeşil mercimek salatası.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "salata",
+   "vegan",
+   "mercimek",
+   "glütensiz",
+   "vejetaryen"
+  ]
+ },
+ {
+  "id": "t26",
+  "ad": "Tavuk Sulu Yemek",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 50,
+  "metin": "Tavuk parçalanır soğan salça ile kavrulur domates eklenerek pişirilir. Malzeme: tavuk but 600g, domates 200g, soğan 150g, salça 20g, tereyağı 30g, tuz 10g, karabiber 3g. Alerjen: süt ürünleri.",
+  "malzemeler": [
+   {
+    "ad": "tavuk but",
+    "gram": 600,
+    "malzemeId": "M032"
+   },
+   {
+    "ad": "domates",
+    "gram": 200,
+    "malzemeId": "M001"
+   },
+   {
+    "ad": "soğan",
+    "gram": 150,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "salça",
+    "gram": 20,
+    "malzemeId": "M021"
+   },
+   {
+    "ad": "tereyağı",
+    "gram": 30,
+    "malzemeId": "M003"
+   },
+   {
+    "ad": "tuz",
+    "gram": 10,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 3,
+    "malzemeId": "M006"
+   }
+  ],
+  "alerjenler": [
+   "süt ürünleri"
+  ],
+  "aciklama": "Sulu tavuk yemeği.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "tavuk",
+   "glütensiz"
+  ]
+ },
+ {
+  "id": "t27",
+  "ad": "Hummus",
+  "kategori": "Meze",
+  "porsiyonSayisi": 6,
+  "hazirlamaSuresi": 15,
+  "metin": "Nohut haşlanır tahin sarımsak limon ile blenderden geçirilir zeytinyağı ile servis edilir. Malzeme: nohut 400g, tahin 60g, limon 50g, sarımsak 10g, zeytinyağı 30g, tuz 5g. Alerjen: susam.",
+  "malzemeler": [
+   {
+    "ad": "nohut",
+    "gram": 400,
+    "malzemeId": "M035"
+   },
+   {
+    "ad": "tahin",
+    "gram": 60,
+    "malzemeId": "M039"
+   },
+   {
+    "ad": "limon",
+    "gram": 50,
+    "malzemeId": "M024"
+   },
+   {
+    "ad": "sarımsak",
+    "gram": 10,
+    "malzemeId": "M014"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 30,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "susam"
+  ],
+  "aciklama": "Nohut ve tahinle Levant usulü hummus.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "meze",
+   "vegan",
+   "nohut",
+   "glütensiz",
+   "vejetaryen",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t28",
+  "ad": "Lahana Turşusu",
+  "kategori": "Meze",
+  "porsiyonSayisi": 8,
+  "hazirlamaSuresi": 20,
+  "metin": "Lahana ince doğranır tuz ile ovulur limon eklenerek kavanoza basılır. Malzeme: kırmızı lahana 500g, tuz 20g, limon 100g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "kırmızı lahana",
+    "gram": 500,
+    "malzemeId": "M040"
+   },
+   {
+    "ad": "tuz",
+    "gram": 20,
+    "malzemeId": "M005"
+   },
+   {
+    "ad": "limon",
+    "gram": 100,
+    "malzemeId": "M024"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Ev yapımı kırmızı lahana turşusu.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "meze",
+   "vegan",
+   "turşu",
+   "glütensiz",
+   "vejetaryen",
+   "hızlı"
+  ]
+ },
+ {
+  "id": "t29",
+  "ad": "Köfte",
+  "kategori": "Ana Yemek",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 30,
+  "metin": "Kıyma soğan baharatlar un ile yoğrulur şekil verilip ızgarada pişirilir. Malzeme: kıyma 500g, soğan 150g, un 30g, karabiber 5g, kimyon 5g, tuz 10g. Alerjen: gluten.",
+  "malzemeler": [
+   {
+    "ad": "kıyma",
+    "gram": 500,
+    "malzemeId": "M016"
+   },
+   {
+    "ad": "soğan",
+    "gram": 150,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "un",
+    "gram": 30,
+    "malzemeId": "M004"
+   },
+   {
+    "ad": "karabiber",
+    "gram": 5,
+    "malzemeId": "M006"
+   },
+   {
+    "ad": "kimyon",
+    "gram": 5,
+    "malzemeId": "M010"
+   },
+   {
+    "ad": "tuz",
+    "gram": 10,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [
+   "gluten"
+  ],
+  "aciklama": "Türk köftesi, ızgarada veya tavada.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "ana yemek",
+   "et",
+   "köfte"
+  ]
+ },
+ {
+  "id": "t30",
+  "ad": "Zeytinyağlı Enginar",
+  "kategori": "Meze",
+  "porsiyonSayisi": 4,
+  "hazirlamaSuresi": 50,
+  "metin": "Enginar temizlenir limonlu suda bekletilir nohut soğan ile zeytinyağında pişirilir. Malzeme: enginar 4 adet (~800g), zeytinyağı 60g, limon 50g, soğan 100g, nohut 100g, tuz 5g. Alerjen: yok.",
+  "malzemeler": [
+   {
+    "ad": "enginar",
+    "gram": 800,
+    "malzemeId": "M042"
+   },
+   {
+    "ad": "zeytinyağı",
+    "gram": 60,
+    "malzemeId": "M009"
+   },
+   {
+    "ad": "limon",
+    "gram": 50,
+    "malzemeId": "M024"
+   },
+   {
+    "ad": "soğan",
+    "gram": 100,
+    "malzemeId": "M002"
+   },
+   {
+    "ad": "nohut",
+    "gram": 100,
+    "malzemeId": "M035"
+   },
+   {
+    "ad": "tuz",
+    "gram": 5,
+    "malzemeId": "M005"
+   }
+  ],
+  "alerjenler": [],
+  "aciklama": "Zeytinyağlı enginar, Ege mutfağının incisi.",
+  "kaynak": "Türk Mutfağı Temel Tarifleri (sentetik veri — gramaj Gastronomi)",
+  "etiketler": [
+   "meze",
+   "vegan",
+   "enginar",
+   "glütensiz",
+   "Ege",
+   "vejetaryen"
+  ]
+ }
+]

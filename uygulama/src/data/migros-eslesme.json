@@ -1,0 +1,324 @@
+{
+  "_aciklama": "Malzeme -> Migros ürün sayfası eşleşmeleri. Yalnızca gerçek, doğrulanmış www.migros.com.tr ürün bağlantıları eklenmelidir (…-p-<kod>). Fiyat uydurulmaz: eşleşmesi olmayan malzemede 'Fiyat bilgisi alınamadı' görünür. yogunluk (g/ml) ve adetGram yalnızca hacim/adet ürünler içindir.",
+  "urunler": [
+    {
+      "malzemeId": "M001",
+      "url": "https://www.migros.com.tr/domates-kg-p-1ac7780"
+    },
+    {
+      "malzemeId": "M002",
+      "url": "https://www.migros.com.tr/sogan-kuru-dokme-kg-p-1b1a7a0"
+    },
+    {
+      "malzemeId": "M003",
+      "url": "https://www.migros.com.tr/migros-tereyagi-250-g-p-b75d83"
+    },
+    {
+      "malzemeId": "M004",
+      "url": "https://www.migros.com.tr/soke-un-2-kg-p-4c73e2"
+    },
+    {
+      "malzemeId": "M005",
+      "url": "https://www.migros.com.tr/billur-tuz-rafine-iyotlu-sofra-tuzu-750-g-p-5bdfee"
+    },
+    {
+      "malzemeId": "M006",
+      "url": "https://www.migros.com.tr/karabiber-kg-p-7b526a"
+    },
+    {
+      "malzemeId": "M007",
+      "url": "https://www.migros.com.tr/migros-yerli-kirmizi-mercimek-1-kg-p-102cb6"
+    },
+    {
+      "malzemeId": "M008",
+      "url": "https://www.migros.com.tr/havuc-beypazari-paket-kg-p-1ad36f9"
+    },
+    {
+      "malzemeId": "M009",
+      "url": "https://www.migros.com.tr/komili-lezzetlik-yumusak-naturel-sizma-zeytinyagi-1-l-p-3f1231",
+      "yogunluk": 0.915
+    },
+    {
+      "malzemeId": "M010",
+      "url": "https://www.migros.com.tr/arifoglu-kimyon-70-g-p-5bc028"
+    },
+    {
+      "malzemeId": "M011",
+      "url": "https://www.migros.com.tr/dogalim-m-orta-boy-yumurta-15li-53-62-g-p-1312e1f",
+      "adetGram": 57.5
+    },
+    {
+      "malzemeId": "M012",
+      "url": "https://www.migros.com.tr/icim-tam-yagli-beyaz-peynir-500-g-p-98d502"
+    },
+    {
+      "malzemeId": "M013",
+      "url": "https://www.migros.com.tr/makaroma-spaghetti-makarna-500-g-p-4cc189"
+    },
+    {
+      "malzemeId": "M014",
+      "url": "https://www.migros.com.tr/sarimsak-kuru-firinlik-kg-p-1b09630"
+    },
+    {
+      "malzemeId": "M015",
+      "url": "https://www.migros.com.tr/ispanak-kg-p-1ad61e0"
+    },
+    {
+      "malzemeId": "M016",
+      "url": "https://www.migros.com.tr/uzman-kasap-dana-kiyma-400-g-p-17deed0"
+    },
+    {
+      "malzemeId": "M017",
+      "url": "https://www.migros.com.tr/migros-baldo-pirinc-1-kg-p-f6deb"
+    },
+    {
+      "malzemeId": "M018",
+      "url": "https://www.migros.com.tr/banvit-pilic-bonfile-kg-p-2be844b"
+    },
+    {
+      "malzemeId": "M019",
+      "url": "https://www.migros.com.tr/biber-carliston-500-g-p-1ac2667"
+    },
+    {
+      "malzemeId": "M020",
+      "url": "https://www.migros.com.tr/migros-pilavlik-bulgur-1-kg-p-1053c5"
+    },
+    {
+      "malzemeId": "M021",
+      "url": "https://www.migros.com.tr/migros-domates-salca-830-g-p-897ba5"
+    },
+    {
+      "malzemeId": "M023",
+      "url": "https://www.migros.com.tr/patlican-kemer-kg-p-1afde98"
+    },
+    {
+      "malzemeId": "M024",
+      "url": "https://www.migros.com.tr/limon-ekstra-kg-p-1a013ce"
+    },
+    {
+      "malzemeId": "M025",
+      "url": "https://www.migros.com.tr/migros-tam-yagli-homojenize-yogurt-1500-g-p-bec3c4"
+    },
+    {
+      "malzemeId": "M026",
+      "url": "https://www.migros.com.tr/arifoglu-pul-biber-50-g-cam-p-5bb50e"
+    },
+    {
+      "malzemeId": "M027",
+      "url": "https://www.migros.com.tr/hiyar-badem-paket-kg-p-1ad3add"
+    },
+    {
+      "malzemeId": "M030",
+      "url": "https://www.migros.com.tr/migros-barbunya-fasulye-1-kg-p-fc47f"
+    },
+    {
+      "malzemeId": "M031",
+      "url": "https://www.migros.com.tr/kabak-sakiz-kg-p-1adb000"
+    },
+    {
+      "malzemeId": "M032",
+      "url": "https://www.migros.com.tr/uzman-kasap-pilic-kalcali-but-kg-p-c65e45"
+    },
+    {
+      "malzemeId": "M033",
+      "url": "https://www.migros.com.tr/pastavilla-kuskus-makarna-500-g-p-4cc338"
+    },
+    {
+      "malzemeId": "M034",
+      "url": "https://www.migros.com.tr/levrek-400600-kg-p-121c590"
+    },
+    {
+      "malzemeId": "M035",
+      "url": "https://www.migros.com.tr/yayla-kocbasi-nohut-1-kg-p-fe268"
+    },
+    {
+      "malzemeId": "M036",
+      "url": "https://www.migros.com.tr/kultur-mantari-400-g-paket-p-1aeea13"
+    },
+    {
+      "malzemeId": "M037",
+      "url": "https://www.migros.com.tr/kabak-helvaci-paket-kg-p-1ad88f1"
+    },
+    {
+      "malzemeId": "M038",
+      "url": "https://www.migros.com.tr/migros-yesil-mercimek-1-kg-p-102c78"
+    },
+    {
+      "malzemeId": "M039",
+      "url": "https://www.migros.com.tr/migros-tahin-600-gr-p-6c08e7"
+    },
+    {
+      "malzemeId": "M040",
+      "url": "https://www.migros.com.tr/lahana-kirmizi-kg-p-1aec170"
+    },
+    {
+      "malzemeId": "M043",
+      "url": "https://www.migros.com.tr/patates-yeni-mahsul-kg-p-1afb90b"
+    },
+    {
+      "malzemeId": "M044",
+      "url": "https://www.migros.com.tr/migros-yarim-yagli-uht-sut-1000-ml-p-a805ad",
+      "yogunluk": 1.03
+    },
+    {
+      "malzemeId": "M045",
+      "url": "https://www.migros.com.tr/migros-toz-seker-1-kg-p-328964"
+    },
+    {
+      "malzemeId": "M046",
+      "url": "https://www.migros.com.tr/migros-taze-kasar-peyniri-400-g-p-9a210e"
+    },
+    {
+      "malzemeId": "M047",
+      "url": "https://www.migros.com.tr/bagdat-nane-eko-70-g-p-5bb98a"
+    },
+    {
+      "malzemeId": "M048",
+      "url": "https://www.migros.com.tr/migros-kekik-30-g-p-5bb57c"
+    },
+    {
+      "malzemeId": "M049",
+      "url": "https://www.migros.com.tr/bagdat-tarcin-45-g-p-5bb94c"
+    },
+    {
+      "malzemeId": "M050",
+      "url": "https://www.migros.com.tr/migros-ic-ceviz-150-g-p-7b49d3"
+    },
+    {
+      "malzemeId": "M051",
+      "url": "https://www.migros.com.tr/ankara-irmik-500-g-p-4ce91a"
+    },
+    {
+      "malzemeId": "M052",
+      "url": "https://www.migros.com.tr/droetker-misir-nisastasi-400-g-p-4d0045"
+    },
+    {
+      "malzemeId": "M053",
+      "url": "https://www.migros.com.tr/pakmaya-naturel-kakao-50-g-p-4d0028"
+    },
+    {
+      "malzemeId": "M054",
+      "url": "https://www.migros.com.tr/dr-oetker-hamur-kabartma-tozu-100-g-p-5c7d69"
+    },
+    {
+      "malzemeId": "M055",
+      "url": "https://www.migros.com.tr/migros-uzum-sirkesi-750-ml-p-5c02ca",
+      "yogunluk": 1.01
+    },
+    {
+      "malzemeId": "M056",
+      "url": "https://www.migros.com.tr/migros-soya-sosu-250-ml-p-fa3ebb",
+      "yogunluk": 1.15
+    },
+    {
+      "malzemeId": "M061",
+      "url": "https://www.migros.com.tr/migros-dana-sucuk-250-g-p-d8ad5e"
+    },
+    {
+      "malzemeId": "M062",
+      "url": "https://www.migros.com.tr/migros-iri-parca-ton-baligi-2x160-g-p-8a17d8"
+    },
+    {
+      "malzemeId": "M063",
+      "url": "https://www.migros.com.tr/migros-misir-konservesi-340-g-p-89c9c7"
+    },
+    {
+      "malzemeId": "M064",
+      "url": "https://www.migros.com.tr/migros-dermason-kuru-fasulye-1-kg-p-f9061"
+    },
+    {
+      "malzemeId": "M065",
+      "url": "https://www.migros.com.tr/uno-geleneksel-lavas-8-adet-25-cm-520-g-p-4d157d"
+    },
+    {
+      "malzemeId": "M066",
+      "url": "https://www.migros.com.tr/migros-hizli-dondurulmus-bezelye-450-g-p-1038d8a"
+    },
+    {
+      "malzemeId": "M067",
+      "url": "https://www.migros.com.tr/migros-tel-sehriye-500-g-p-4cc198"
+    },
+    {
+      "malzemeId": "M068",
+      "url": "https://www.migros.com.tr/bagdat-kori-40-g-p-5bb951"
+    },
+    {
+      "malzemeId": "M069",
+      "url": "https://www.migros.com.tr/arifoglu-feslegen-15-g-p-5bc034"
+    },
+    {
+      "malzemeId": "M070",
+      "url": "https://www.migros.com.tr/balparmak-yayla-ve-ova-cicek-bali-850-g-p-6c070c"
+    },
+    {
+      "malzemeId": "M076",
+      "url": "https://www.migros.com.tr/droetker-instant-maya-30-g-p-4cebeb"
+    },
+    {
+      "malzemeId": "M078",
+      "url": "https://www.migros.com.tr/migros-galeta-un-250-g-p-4c7276"
+    },
+    {
+      "malzemeId": "M081",
+      "url": "https://www.migros.com.tr/migros-susam-75-g-p-5bb57e"
+    },
+    {
+      "malzemeId": "M092",
+      "url": "https://www.migros.com.tr/migros-misir-unu-250-g-p-4c7275"
+    },
+    {
+      "malzemeId": "M102",
+      "url": "https://www.migros.com.tr/m-life-yulaf-ezmesi-500-g-p-4dcecb"
+    },
+    {
+      "malzemeId": "M107",
+      "url": "https://www.migros.com.tr/komili-aycicek-yagi-1-l-p-3ebaf9",
+      "yogunluk": 0.92
+    },
+    {
+      "malzemeId": "M057",
+      "url": "https://www.migros.com.tr/sek-18-yagli-krema-200-ml-p-b03d4f",
+      "yogunluk": 1.0
+    },
+    {
+      "malzemeId": "M079",
+      "url": "https://www.migros.com.tr/teksut-rende-mozzarella-peynir-200-g-p-9d2a8b"
+    },
+    {
+      "malzemeId": "M080",
+      "url": "https://www.migros.com.tr/lente-parmesan-peyniri-200-g-p-9ebe02"
+    },
+    {
+      "malzemeId": "M089",
+      "url": "https://www.migros.com.tr/hemen/fersan-100-nar-eksisi-330-g-p-89e026"
+    },
+    {
+      "malzemeId": "M090",
+      "url": "https://www.migros.com.tr/knorr-baharat-serisi-sumak-70-g-p-5bb4df"
+    },
+    {
+      "malzemeId": "M091",
+      "url": "https://www.migros.com.tr/siha-zerdecal-100-g-p-1b3077f"
+    },
+    {
+      "malzemeId": "M100",
+      "url": "https://www.migros.com.tr/migros-cig-ic-badem-150-g-p-7b4baa"
+    },
+    {
+      "malzemeId": "M106",
+      "url": "https://www.migros.com.tr/migros-gemlik-tipi-zeytin-261-290-adkg-450-g-p-f452ab"
+    },
+    {
+      "malzemeId": "M285",
+      "url": "https://www.migros.com.tr/migros-esmer-toz-seker-500-g-p-3281f2"
+    },
+    {
+      "malzemeId": "M298",
+      "url": "https://www.migros.com.tr/migros-domates-puresi-700-g-p-898089"
+    },
+    {
+      "malzemeId": "M309",
+      "url": "https://www.migros.com.tr/tat-dogranmis-domates-400-g-p-89851e"
+    }
+  ]
+}

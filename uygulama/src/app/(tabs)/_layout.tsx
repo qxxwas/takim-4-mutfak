@@ -1,60 +1,22 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Gezinme, NavSaglayici } from '../../lib/gezinme';
+import { useUygulama } from '../../lib/uygulama';
 
 export default function TabLayout() {
+  const { R } = useUygulama();
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: '#F97316',
-        tabBarInactiveTintColor: '#888',
-        tabBarStyle: { paddingBottom: 4 },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Ana Sayfa',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="tarifler"
-        options={{
-          title: 'Tarifler',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="restaurant-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="elindekiler"
-        options={{
-          title: 'Elimdekiler',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="checkmark-circle-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="stok"
-        options={{
-          title: 'Stok',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="cube-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="sor"
-        options={{
-          title: 'Sor',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubble-outline" size={size} color={color} />
-          ),
-        }}
-      />
-    </Tabs>
+    <NavSaglayici>
+      <Tabs
+        tabBar={(props) => <Gezinme {...(props as unknown as Parameters<typeof Gezinme>[0])} />}
+        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: R.arkaplan } }}
+      >
+        <Tabs.Screen name="index" options={{ title: 'Ana Sayfa' }} />
+        <Tabs.Screen name="tarifler" options={{ title: 'Tarifler' }} />
+        <Tabs.Screen name="elindekiler" options={{ title: 'Elimdekiler' }} />
+        <Tabs.Screen name="alisveris" options={{ title: 'Alışveriş' }} />
+        <Tabs.Screen name="stok" options={{ title: 'Stok' }} />
+        <Tabs.Screen name="sor" options={{ title: 'Sor' }} />
+      </Tabs>
+    </NavSaglayici>
   );
 }

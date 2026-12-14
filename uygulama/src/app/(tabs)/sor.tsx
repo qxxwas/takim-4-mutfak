@@ -1,190 +1,508 @@
-import { useState } from 'react';
+import { onayIste } from '../../lib/onay';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator
+  View, Text, TextInput, Pressable, ScrollView,
+  StyleSheet, Animated, Platform, KeyboardAvoidingView,
 } from 'react-native';
+import { Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useUygulama, useRenkler } from '../../lib/uygulama';
+import { useFab } from '../../lib/ui';
+import type { Renkler } from '../../lib/tema';
+import { tarifBul } from '../../lib/tarifVeri';
+import { GOLGE, MAX_GENISLIK, KATEGORI_RENK_ACIK, ND, YARICAP, YAZI } from '../../lib/tema';
+import { kullanilabilirStok } from '../../lib/stokIslem';
+import { API_TABANI, BICIMSIZ_YANIT, sorYanitiGecerli, sunucuHataMesaji } from '../../lib/apiIstemci';
+import { algoritmikYanit } from '../../ai/asistan';
+import { LogoIsareti, SayfaGecisi, useSahneBosluk } from '../../lib/gezinme';
+import { KategoriTabagi } from '../../gorsel/parcalar';
+import { KelimeKelime } from '../../lib/hareket';
+import { useReduceMotion, useBasmaAnim } from '../../lib/animasyon';
 
 const MAX_KARAKTER = 2000;
+const KAPSAM_DISI_NOTU = 'Yerel öneri sistemi bu soruyu tarif, stok, alerjen veya maliyet sorusu olarak anlayamadı; alakasız tarif gösterilmedi. Malzeme ya da yemek türü yazarak tekrar deneyebilirsin.';
+
+const HAZIR_SORULAR = [
+  { metin: 'En ucuz 5 yemek', kisalt: 'En ucuz 5 yemek hangisi?' },
+  { metin: '5000 TL bütçeyle ne yapılır?', kisalt: '5000 TL bütçem var, hangi yemekleri yapabilirim?' },
+  { metin: '20 kişilik mercimek çorbası', kisalt: '20 kişilik mercimek çorbası için ne kadar malzeme gerekir?' },
+  { metin: 'Eksik malzemeler', kisalt: 'Stoğumdaki eksik malzemeler neler?' },
+  { metin: 'SKT yaklaşanlar', kisalt: 'Son kullanma tarihi yaklaşan malzemelerle ne pişirebilirim?' },
+  { metin: 'En kârlı yemek', kisalt: 'En kârlı yemek hangisi?' },
+  { metin: 'Haftalık menü', kisalt: 'Stoğuma göre haftalık menü önerir misin?' },
+  { metin: 'Maliyeti nasıl düşürürüm?', kisalt: 'Menü maliyetini nasıl düşürebilirim?' },
+];
+
+type Mesaj = {
+  id: string;
+  tur: 'kullanici' | 'asistan';
+  metin: string;
+  tarifIdleri?: string[];
+};
+
+type ApiYanit = { cevap?: string; hata?: string; tarifIdleri?: string[]; kaynak?: string; yzHatasi?: string | null; kapsamDisi?: boolean };
+
+const ALGORITMA_NOTU = 'Aşağıdaki tarifler yalnızca stok, son kullanma tarihi, süre ve maliyete göre algoritmik olarak sıralandı (yapay zekâ yorumu değildir).';
+
+// ── 3-nokta yükleniyor animasyonu ──────────────────────────────────────────
+
+function YukleniyorNoktalari({ skip }: { skip: boolean }) {
+  const styles = useFab(stilFab);
+  const RENKLER = useRenkler();
+  const d1 = useRef(new Animated.Value(0)).current;
+  const d2 = useRef(new Animated.Value(0)).current;
+  const d3 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (skip) return;
+    const anim = (d: Animated.Value, delay: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(delay),
+          Animated.timing(d, { toValue: -5, duration: 260, useNativeDriver: ND }),
+          Animated.timing(d, { toValue: 0, duration: 260, useNativeDriver: ND }),
+          Animated.delay(Math.max(0, 700 - delay)),
+        ])
+      );
+    const a1 = anim(d1, 0); a1.start();
+    const a2 = anim(d2, 150); a2.start();
+    const a3 = anim(d3, 300); a3.start();
+    return () => { a1.stop(); a2.stop(); a3.stop(); };
+  }, [skip]);
+
+  return (
+    <View style={[styles.asistanBalon, { paddingVertical: 16 }]}>
+      <View style={{ flexDirection: 'row', gap: 5 }}>
+        {[d1, d2, d3].map((d, i) => (
+          <Animated.View
+            key={i}
+            style={{
+              width: 8, height: 8, borderRadius: 4,
+              backgroundColor: RENKLER.soluk,
+              transform: [{ translateY: d }],
+            }}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+// ── Mini tarif kartı (sohbette açılabilir) ──────────────────────────────────
+
+function MiniTarifKarti({ tarifId }: { tarifId: string }) {
+  const miniStyles = useFab(miniFab);
+  const RENKLER = useRenkler();
+  const { koyu } = useUygulama();
+  const { skala, basIni, basSon } = useBasmaAnim();
+  const tarif = tarifBul(tarifId);
+  if (!tarif) return null;
+
+  return (
+    <Link href={`/tarif/${tarifId}`} asChild>
+      <Pressable onPressIn={basIni} onPressOut={basSon}>
+        <Animated.View style={[miniStyles.kart, { transform: [{ scale: skala }] }]}>
+          <View style={[miniStyles.ikon, { backgroundColor: koyu ? RENKLER.yuzey2 : KATEGORI_RENK_ACIK[tarif.kategori] ?? RENKLER.yuzey2 }]}>
+            <KategoriTabagi kategori={tarif.kategori} boyut={34} koyu={koyu} />
+          </View>
+          <View style={miniStyles.bilgi}>
+            <Text style={miniStyles.ad} numberOfLines={1}>{tarif.ad}</Text>
+            <Text style={miniStyles.alt}>{tarif.kategori} · {tarif.hazirlamaSuresi} dk</Text>
+          </View>
+          <Ionicons name="arrow-forward-circle-outline" size={18} color={RENKLER.terracotta} />
+        </Animated.View>
+      </Pressable>
+    </Link>
+  );
+}
+const miniFab = (RENKLER: Renkler) => StyleSheet.create({
+  kart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: RENKLER.yuzey,
+    borderRadius: YARICAP.m,
+    padding: 10,
+    gap: 12,
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: RENKLER.tan,
+  },
+  ikon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  bilgi: { flex: 1 },
+  ad: { fontSize: 15, fontWeight: '700', color: RENKLER.murekkep, fontFamily: YAZI.baslik },
+  alt: { fontSize: 12, color: RENKLER.soluk, fontFamily: YAZI.govde },
+});
+
+// ── Mesaj balonu ──────────────────────────────────────────────────────────────
+
+function MesajBalonu({ mesaj, skip }: { mesaj: Mesaj; skip: boolean }) {
+  const styles = useFab(stilFab);
+  const RENKLER = useRenkler();
+  const opacity = useRef(new Animated.Value(skip ? 1 : 0)).current;
+  const translateY = useRef(new Animated.Value(skip ? 0 : 12)).current;
+
+  useEffect(() => {
+    if (skip) return;
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 240, useNativeDriver: ND }),
+      Animated.timing(translateY, { toValue: 0, duration: 240, useNativeDriver: ND }),
+    ]).start();
+  }, []);
+
+  const kullanici = mesaj.tur === 'kullanici';
+
+  return (
+    <Animated.View style={[styles.mesajSatir, kullanici ? styles.mesajSatirSag : styles.mesajSatirSol, { opacity, transform: [{ translateY }] }]}>
+      {!kullanici && (
+        <View style={styles.asistanIkon}>
+          <LogoIsareti boyut={18} renk={RENKLER.ters} vurgu={RENKLER.terracottaAcik} />
+        </View>
+      )}
+      <View style={kullanici ? styles.kullaniciGovde : styles.asistanGovde}>
+        <View style={kullanici ? styles.kullaniciBalon : styles.asistanBalon}>
+          <Text style={kullanici ? styles.kullaniciMetin : styles.asistanMetin}>
+            {mesaj.metin}
+          </Text>
+        </View>
+        {/* Mini tarif kartları */}
+        {!kullanici && mesaj.tarifIdleri && mesaj.tarifIdleri.length > 0 && (
+          <View style={styles.miniKartlar}>
+            {mesaj.tarifIdleri.map((tid) => (
+              <MiniTarifKarti key={tid} tarifId={tid} />
+            ))}
+          </View>
+        )}
+      </View>
+    </Animated.View>
+  );
+}
+
+// ── Ana ekran ─────────────────────────────────────────────────────────────────
 
 export default function SorEkrani() {
+  const styles = useFab(stilFab);
+  const RENKLER = useRenkler();
+  const { stok: uygStok, manuel, satisFiyatlari, bildir, fiyatlar } = useUygulama();
+  const [mesajlar, setMesajlar] = useState<Mesaj[]>([]);
   const [soru, setSoru] = useState('');
-  const [cevap, setCevap] = useState('');
-  const [hata, setHata] = useState('');
   const [bekliyor, setBekliyor] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const yuklendi = useRef(false);
+  const skip = useReduceMotion();
+  const bosluk = useSahneBosluk();
 
-  async function gonder() {
-    if (bekliyor) return;
 
-    const temizSoru = soru.trim();
-    if (!temizSoru) {
-      setHata('Lütfen boş olmayan bir soru yazın.');
-      setCevap('');
-      return;
-    }
+  useEffect(() => {
+    AsyncStorage.getItem('mutfak_sohbet_v1')
+      .then((v) => {
+        if (v) {
+          try {
+            const a = JSON.parse(v);
+            if (Array.isArray(a)) setMesajlar(a.slice(-50));
+          } catch { /* bozuk kayıt yok sayılır */ }
+        }
+      })
+      .finally(() => { yuklendi.current = true; });
+  }, []);
+  useEffect(() => {
+    if (yuklendi.current) AsyncStorage.setItem('mutfak_sohbet_v1', JSON.stringify(mesajlar.slice(-50))).catch(() => {});
+  }, [mesajlar]);
 
-    if (temizSoru.length > MAX_KARAKTER) {
-      setHata(`Sorunuz ${MAX_KARAKTER} karakter sınırını aşıyor (${temizSoru.length} karakter).`);
-      setCevap('');
-      return;
-    }
+  useEffect(() => {
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: !skip }), 80);
+  }, [mesajlar, bekliyor]);
 
+  async function gonder(metin?: string) {
+    const temiz = (metin ?? soru).trim();
+    if (!temiz || bekliyor) return;
+
+    const kullaniciMesaji: Mesaj = { id: Date.now().toString(), tur: 'kullanici', metin: temiz };
+    setMesajlar((m) => [...m, kullaniciMesaji]);
+    setSoru('');
     setBekliyor(true);
-    setHata('');
-    setCevap('');
 
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 22000);
+      const timer = setTimeout(() => controller.abort(), 95000);
 
-      const res = await fetch('/api/sor', {
+      // Gerçek stok, elle girilen fiyatlar ve satış fiyatları asistana bağlam olarak gönderilir; asistan fiyat/maliyet uydurmaz.
+      const stok = kullanilabilirStok(uygStok).map((x) => ({ malzemeId: x.malzemeId, malzeme: x.malzeme, miktar_kg: x.miktar_kg, son_kullanma: x.son_kullanma }));
+
+      const res = await fetch(`${API_TABANI}/api/sor`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ soru: temizSoru }),
+        body: JSON.stringify({ soru: temiz, stok, manuel, satis: satisFiyatlari }),
         signal: controller.signal,
       });
-
       clearTimeout(timer);
 
-      let veri: { cevap?: string; hata?: string } = {};
-      try {
-        veri = await res.json();
-      } catch {
-        setHata('Sunucudan okunabilir bir yanıt alınamadı.');
-        setBekliyor(false);
-        return;
+      let veri: ApiYanit = {};
+      try { veri = await res.json(); } catch { /* JSON değil: aşağıda durum koduna göre */ }
+      // Girdi hatası (400) kullanıcıya olduğu gibi gösterilir. Diğer tüm sunucu/yapay zekâ hatalarında (404, 429, 5xx,
+      // biçimsiz yanıt) öneriler cihazda aynı yerel algoritmayla sıralanır ve bu açıkça belirtilir.
+      const sunucuHatasi = !res.ok ? sunucuHataMesaji(res.status, veri.hata) : !sorYanitiGecerli(veri) ? BICIMSIZ_YANIT : null;
+      if (sunucuHatasi && res.status !== 400) {
+        const yerel = algoritmikYanit({ soru: temiz, fiyatlar, stok, satisFiyatlari });
+        veri = { kaynak: 'algoritma', yzHatasi: sunucuHatasi, tarifIdleri: yerel.tarifIdleri, cevap: '', kapsamDisi: yerel.kapsamDisi };
+      } else if (sunucuHatasi) {
+        veri = { hata: sunucuHatasi };
       }
 
-      if (!res.ok || veri.hata) {
-        setHata(veri.hata || 'Model yanıtı alınamadı.');
-      } else if (veri.cevap) {
-        setCevap(veri.cevap);
-      } else {
-        setHata('Modelden boş yanıt döndü. Lütfen tekrar deneyin.');
-      }
+      const yanit: Mesaj = {
+        id: (Date.now() + 1).toString(),
+        tur: 'asistan',
+        metin: veri.hata
+          ? veri.hata
+          : veri.kaynak === 'algoritma'
+            ? veri.tarifIdleri?.length
+              ? `Yapay zekâya şu an ulaşılamadı${veri.yzHatasi ? ` (${veri.yzHatasi})` : ''}. ${ALGORITMA_NOTU}`
+              : `Yapay zekâya şu an ulaşılamadı${veri.yzHatasi ? ` (${veri.yzHatasi})` : ''}. ${veri.kapsamDisi ? KAPSAM_DISI_NOTU : 'Yerel öneri sistemi de sorunla eşleşen kayıtlı tarif bulamadı.'}`
+            : (veri.cevap ?? 'Modelden boş yanıt döndü.'),
+        tarifIdleri: veri.tarifIdleri,
+      };
+      setMesajlar((m) => [...m, yanit]);
     } catch (err: unknown) {
       const mesaj = err instanceof Error ? err.message : '';
-      if (mesaj.includes('AbortError') || mesaj.includes('aborted')) {
-        setHata('Bağlantı zaman aşımına uğradı. Lütfen tekrar deneyin.');
-      } else {
-        setHata('Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin.');
-      }
+      const hata = mesaj.includes('abort') || mesaj.includes('Abort')
+        ? 'Bağlantı zaman aşımına uğradı.'
+        : 'Sunucuya bağlanılamadı.';
+      // Bağlantı yoksa öneriler cihazda, aynı algoritmayla sıralanır (yapay zekâ yorumu üretilmez).
+      const yerel = algoritmikYanit({ soru: temiz, fiyatlar, stok: kullanilabilirStok(uygStok).map((x) => ({ malzemeId: x.malzemeId, malzeme: x.malzeme, miktar_kg: x.miktar_kg, son_kullanma: x.son_kullanma })) });
+      setMesajlar((m) => [...m, { id: (Date.now() + 1).toString(), tur: 'asistan', metin: yerel.tarifIdleri?.length ? `${hata} ${ALGORITMA_NOTU}` : `${hata} ${yerel.kapsamDisi ? KAPSAM_DISI_NOTU : 'Lütfen bağlantını kontrol edip tekrar dene.'}`, tarifIdleri: yerel.tarifIdleri }]);
     } finally {
       setBekliyor(false);
     }
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.icerik}>
-      <View style={styles.bilgiKart}>
-        <Ionicons name="information-circle-outline" size={18} color="#4338CA" />
-        <Text style={styles.bilgiMetin}>
-          Asistan yalnızca uygulamadaki temel 30 tarif ve varsayılan 40 stok kaydını kullanır. Cihazınızda düzenlediğiniz stok listesi gizlilik nedeniyle sunucuya otomatik gönderilmez.
-        </Text>
-      </View>
+    <SayfaGecisi>
+    <KeyboardAvoidingView
+      style={styles.konteyner}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={90}
+    >
+      <View style={[styles.icerikAlani, { paddingTop: bosluk.ust, paddingBottom: bosluk.alt - 20 }]}>
 
-      <Text style={styles.etiket}>Sorunuz (en fazla {MAX_KARAKTER} karakter)</Text>
-      <TextInput
-        value={soru}
-        onChangeText={setSoru}
-        placeholder="Örn: Domates ve peynirle ne yapabilirim?"
-        multiline
-        numberOfLines={4}
-        style={styles.input}
-        editable={!bekliyor}
-      />
-      <Text style={[styles.sayac, soru.length > MAX_KARAKTER && { color: '#DC2626' }]}>
-        {soru.length} / {MAX_KARAKTER}
-      </Text>
+        {/* Sohbet alanı */}
+        <ScrollView
+          ref={scrollRef}
+          style={styles.sohbet}
+          contentContainerStyle={styles.sohbetIcerik}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Boş durum: hazır sorular */}
+          {mesajlar.length === 0 && !bekliyor && (
+            <View style={styles.bosBaslangic}>
+              <LogoIsareti boyut={56} renk={RENKLER.olive} vurgu={RENKLER.terracotta} />
+              <KelimeKelime metin="Ne sormak istersiniz?" hemen stil={styles.bosBaslik} />
+              <Text style={styles.bosAlt}>Tarif, stok veya maliyet hakkında sorun</Text>
+              <View style={styles.hazirlar}>
+                {HAZIR_SORULAR.map((s) => (
+                  <Pressable key={s.kisalt} style={styles.hazirPil} onPress={() => gonder(s.kisalt)}>
+                    <Text style={styles.hazirPilMetin}>{s.metin}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
 
-      <Pressable
-        onPress={gonder}
-        disabled={bekliyor}
-        style={[styles.gonderBtn, bekliyor && styles.gonderBtnPasif]}
-      >
-        {bekliyor ? (
-          <View style={styles.yukleniyor}>
-            <ActivityIndicator color="#fff" size="small" />
-            <Text style={styles.gonderBtnMetin}>Yanıt bekleniyor…</Text>
-          </View>
-        ) : (
-          <Text style={styles.gonderBtnMetin}>Gönder</Text>
+          {/* Mesajlar */}
+          {mesajlar.map((m) => (
+            <MesajBalonu key={m.id} mesaj={m} skip={skip} />
+          ))}
+
+          {/* Yükleniyor */}
+          {bekliyor && (
+            <View style={[styles.mesajSatir, styles.mesajSatirSol]}>
+              <View style={styles.asistanIkon}>
+                <LogoIsareti boyut={18} renk={RENKLER.ters} vurgu={RENKLER.terracottaAcik} />
+              </View>
+              <YukleniyorNoktalari skip={skip} />
+            </View>
+          )}
+        </ScrollView>
+
+        {/* Hazır sorular (sohbet devam ederken) */}
+        {mesajlar.length > 0 && !bekliyor && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.oncekiHazirlar}
+            contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}
+          >
+            <Pressable style={styles.kucukPil} onPress={() => onayIste('Sohbet geçmişi silinsin mi?', () => { setMesajlar([]); bildir('Sohbet temizlendi.'); })} accessibilityRole="button">
+              <Text style={styles.kucukPilMetin}>Sohbeti temizle</Text>
+            </Pressable>
+            {HAZIR_SORULAR.map((s) => (
+              <Pressable key={s.kisalt} style={styles.kucukPil} onPress={() => gonder(s.kisalt)}>
+                <Text style={styles.kucukPilMetin}>{s.metin}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
         )}
-      </Pressable>
 
-      {hata ? (
-        <View style={styles.hataKutu}>
-          <Ionicons name="alert-circle-outline" size={18} color="#B91C1C" />
-          <Text style={styles.hataMetin}>{hata}</Text>
+        {/* Giriş alanı */}
+        <View style={styles.girisKutu}>
+          <TextInput
+            style={styles.girisInput}
+            value={soru}
+            onChangeText={setSoru}
+            placeholder="Bir soru yazın…"
+            placeholderTextColor={RENKLER.soluk}
+            multiline
+            maxLength={MAX_KARAKTER}
+            editable={!bekliyor}
+            returnKeyType="send"
+            blurOnSubmit={false}
+            onSubmitEditing={() => { if (!soru.trim().includes('\n')) gonder(); }}
+          />
+          <Pressable
+            onPress={() => gonder()}
+            disabled={bekliyor || !soru.trim()}
+            style={[styles.gonderBtn, (bekliyor || !soru.trim()) && styles.gonderBtnPasif]}
+          >
+            <Ionicons name="send" size={18} color={RENKLER.beyaz} />
+          </Pressable>
         </View>
-      ) : null}
 
-      {cevap ? (
-        <View style={styles.cevapKutu}>
-          <Text style={styles.cevapBaslik}>Asistan Yanıtı</Text>
-          <Text style={styles.cevapMetin}>{cevap}</Text>
-        </View>
-      ) : null}
-    </ScrollView>
+        {soru.length > MAX_KARAKTER * 0.8 && (
+          <Text style={styles.sayac}>
+            {soru.length} / {MAX_KARAKTER}
+          </Text>
+        )}
+      </View>
+    </KeyboardAvoidingView>
+    </SayfaGecisi>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA' },
-  icerik: { padding: 16, paddingBottom: 40, gap: 10 },
-  bilgiKart: {
-    flexDirection: 'row',
-    backgroundColor: '#EEF2FF',
-    borderRadius: 10,
-    padding: 12,
-    gap: 8,
-    alignItems: 'flex-start',
+const stilFab = (RENKLER: Renkler) => StyleSheet.create({
+  konteyner: { flex: 1, backgroundColor: RENKLER.arkaplan },
+  icerikAlani: {
+    flex: 1,
+    maxWidth: MAX_GENISLIK,
+    alignSelf: 'center' as const,
+    width: '100%',
   },
-  bilgiMetin: { flex: 1, fontSize: 12, color: '#3730A3', lineHeight: 18 },
-  etiket: { fontSize: 14, fontWeight: '600', color: '#1A1A1A', marginTop: 4 },
-  input: {
-    backgroundColor: '#fff',
+
+  sohbet: { flex: 1 },
+  sohbetIcerik: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 },
+
+  // Boş durum
+  bosBaslangic: { alignItems: 'center', paddingTop: 24, gap: 12 },
+  bosBaslik: { fontSize: 36, lineHeight: 42, fontWeight: '700', color: RENKLER.murekkep, fontFamily: YAZI.baslik, letterSpacing: -1 },
+  bosAlt: { fontSize: 15, color: RENKLER.soluk, textAlign: 'center', fontFamily: YAZI.govde },
+  hazirlar: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 },
+  hazirPil: {
+    backgroundColor: RENKLER.yuzey,
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 15,
-    minHeight: 100,
-    textAlignVertical: 'top',
-    color: '#1A1A1A',
+    borderColor: RENKLER.tan,
   },
-  sayac: { fontSize: 12, color: '#6B7280', textAlign: 'right' },
-  gonderBtn: {
-    backgroundColor: '#F97316',
-    borderRadius: 10,
-    padding: 14,
-    alignItems: 'center',
+  hazirPilMetin: { fontSize: 14, color: RENKLER.metin, fontWeight: '600', fontFamily: YAZI.govde },
+
+  // Mesaj satırları
+  mesajSatir: { flexDirection: 'row', marginBottom: 12, gap: 8 },
+  mesajSatirSol: { justifyContent: 'flex-start' },
+  mesajSatirSag: { justifyContent: 'flex-end' },
+
+  asistanIkon: {
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: RENKLER.olive,
+    alignItems: 'center', justifyContent: 'center',
+    flexShrink: 0, marginTop: 2,
   },
-  gonderBtnPasif: { backgroundColor: '#FDBA74' },
-  yukleniyor: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  gonderBtnMetin: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  hataKutu: {
+  asistanGovde: { flex: 1, maxWidth: '82%' },
+  kullaniciGovde: { maxWidth: '82%' },
+
+  // Balonlar
+  asistanBalon: {
+    backgroundColor: RENKLER.yuzey,
+    borderRadius: 22,
+    borderTopLeftRadius: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: RENKLER.tan,
+  },
+  asistanMetin: { fontSize: 15, color: RENKLER.metin, lineHeight: 23, fontFamily: YAZI.govde },
+
+  kullaniciBalon: {
+    backgroundColor: RENKLER.olive,
+    borderRadius: 22,
+    borderTopRightRadius: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  kullaniciMetin: { fontSize: 15, color: RENKLER.ters, lineHeight: 23, fontFamily: YAZI.govde },
+
+  miniKartlar: { gap: 4, marginTop: 4 },
+
+  // Üstteki hazır sorular (sohbet devamında)
+  oncekiHazirlar: { flexGrow: 0, flexShrink: 0, paddingVertical: 8 },
+  kucukPil: {
+    backgroundColor: RENKLER.yuzey,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: RENKLER.tan,
+  },
+  kucukPilMetin: { fontSize: 13, color: RENKLER.olive, fontWeight: '700', fontFamily: YAZI.govde },
+
+  // Giriş
+  girisKutu: {
     flexDirection: 'row',
-    backgroundColor: '#FEF2F2',
-    borderRadius: 10,
-    padding: 12,
+    alignItems: 'flex-end',
+    padding: 8,
+    marginHorizontal: 12,
+    marginBottom: 8,
+    backgroundColor: RENKLER.yuzey,
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: RENKLER.tan,
+    gap: 10,
+    ...GOLGE.orta,
+  },
+  girisInput: {
+    flex: 1,
+    backgroundColor: 'transparent',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: RENKLER.metin,
+    maxHeight: 120,
+    fontFamily: YAZI.govde,
+  },
+  gonderBtn: {
+    width: 42, height: 42, borderRadius: 21,
+    backgroundColor: RENKLER.terracotta,
+    alignItems: 'center', justifyContent: 'center',
+    ...GOLGE.kucuk,
+  },
+  gonderBtnPasif: { backgroundColor: RENKLER.tan },
+  demoBanner: {
+    flexDirection: 'row' as const,
+    alignItems: 'flex-start' as const,
+    backgroundColor: RENKLER.uyariBg,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     gap: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: '#DC2626',
+    borderBottomWidth: 1,
+    borderBottomColor: RENKLER.tan,
   },
-  hataMetin: { flex: 1, fontSize: 13, color: '#991B1B', lineHeight: 19 },
-  cevapKutu: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    gap: 6,
-    borderLeftWidth: 4,
-    borderLeftColor: '#10B981',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+  demoBannerMetin: { flex: 1, fontSize: 12, color: RENKLER.uyariMetin, lineHeight: 17 },
+
+  sayac: {
+    textAlign: 'right',
+    fontSize: 11,
+    color: RENKLER.soluk,
+    paddingHorizontal: 16,
+    paddingBottom: 4,
   },
-  cevapBaslik: { fontSize: 13, fontWeight: '700', color: '#065F46' },
-  cevapMetin: { fontSize: 15, color: '#1A1A1A', lineHeight: 22 },
 });

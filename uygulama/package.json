@@ -8,11 +8,20 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build:web": "expo export --platform web",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node tests/mantik.test.js && node tests/oneri.test.js && node tests/faz3.test.js",
+    "netlify:dev": "netlify dev",
+    "fiyat:test": "npx tsx scripts/fiyat-test.ts",
+    "gemini:test": "npx tsx scripts/gemini-test.ts",
+    "olcum": "npx tsx scripts/olcum/olc.ts",
+    "benzer:uret": "python scripts/embeddinggemma/benzerler_uret.py",
+    "guvenlik": "npm audit --omit=dev",
+    "guvenlik:ozet": "node scripts/audit-ozet.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.4",
-    "@google/genai": "^1.0.0",
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^2.8.2",
     "@react-native-async-storage/async-storage": "2.1.2",
     "expo": "~52.0.0",
     "expo-asset": "~11.0.5",
@@ -25,7 +34,7 @@
     "expo-status-bar": "~2.0.0",
     "expo-system-ui": "~4.0.6",
     "expo-web-browser": "~14.0.1",
-    "query-string": "^7.1.3",
+    "query-string": "7.1.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-native": "0.76.5",
@@ -33,6 +42,7 @@
     "react-native-reanimated": "~3.16.1",
     "react-native-safe-area-context": "4.12.0",
     "react-native-screens": "~4.3.0",
+    "react-native-svg": "15.8.0",
     "react-native-web": "~0.19.13"
   },
   "devDependencies": {
@@ -40,5 +50,17 @@
     "@types/react": "~18.3.12",
     "typescript": "~5.3.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "cross-spawn": "^7.0.6",
+    "braces": "^3.0.3",
+    "micromatch": "^4.0.8",
+    "send": "^0.19.0",
+    "@babel/runtime": "^7.26.10",
+    "@babel/helpers": "^7.26.10",
+    "@expo/plist": {
+      "@xmldom/xmldom": "^0.8.15"
+    },
+    "postcss": "^8.5.18"
+  }
 }

@@ -1,5 +1,11 @@
 # Sürüm Notları
 
+## 2026-12-14 — Final geliştirme (Faz 1–8)
+- Uygulama 1000 tarif / 310 malzeme sürümüne güncellendi (`uygulama/`); ayrıntılı değişiklik günlüğü `uygulama/CHANGELOG.md`.
+- Gemini `gemini-3.5-flash-lite` ile çalışıyor (ekip anahtarıyla doğrulandı); Netlify sunucu işlevleri; yerel yedek öneri sistemi.
+- SKILL.md sürüm 2, EmbeddingGemma 2 ile 1000 tarifin benzerleri, 25 vakalık otomatik ölçüm (`docs/olcum-2026-12-14.md`).
+- GitHub Pages tanıtım sayfası: `docs/index.html`.
+
 ## 14. hafta (v1.0) — Taslak / Yayın Öncesi Hazırlık
 - Tüm dokümantasyon, sunum planı, kullanıcı testi formu ve `takim-4-site` final şablonu hazırlandı.
 - Canlı yayın, `v1.0` Git etiketi ve son kontroller takım onayı bekliyor.

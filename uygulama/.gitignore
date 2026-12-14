@@ -18,3 +18,11 @@ web-build/
 
 expo-env.d.ts
 # @end expo-cli
+.test-out
+
+# Local Netlify folder
+.netlify
+
+# Yerel gizli anahtar dosyalari (asla GitHub a yuklenmez)
+.env.local
+.env.*.local

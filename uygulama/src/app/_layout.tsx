@@ -1,19 +1,48 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DefaultTheme, DarkTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { UygulamaSaglayici, useUygulama } from '../lib/uygulama';
+import { YAZI } from '../lib/tema';
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
+function Kok() {
+  const { R, koyu } = useUygulama();
+  const temel = koyu ? DarkTheme : DefaultTheme;
+  const tema = {
+    ...temel,
+    colors: {
+      ...temel.colors,
+      background: R.arkaplan,
+      card: R.arkaplan,
+      text: R.murekkep,
+      border: R.tan,
+      primary: R.terracotta,
+      notification: R.terracotta,
+    },
+  };
+  const baslik = {
+    headerStyle: { backgroundColor: R.arkaplan },
+    headerShadowVisible: false,
+    headerTintColor: R.olive,
+    headerTitleStyle: { color: R.murekkep, fontWeight: '700' as const, fontFamily: YAZI.baslik, fontSize: 20 },
+    contentStyle: { backgroundColor: R.arkaplan },
+  };
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={tema}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="tarif/[id]" options={{ title: 'Tarif Detayı', headerBackTitle: 'Geri' }} />
-        <Stack.Screen name="+not-found" options={{ title: 'Sayfa Bulunamadı' }} />
+        <Stack.Screen name="tarif/[id]" options={{ title: 'Tarif Detayı', headerBackTitle: 'Geri', ...baslik }} />
+        <Stack.Screen name="fiyatlar" options={{ title: 'Malzeme Fiyatları', headerBackTitle: 'Geri', ...baslik }} />
+        <Stack.Screen name="+not-found" options={{ title: 'Sayfa Bulunamadı', ...baslik }} />
       </Stack>
-      <StatusBar style="auto" />
+      <StatusBar style={koyu ? 'light' : 'dark'} backgroundColor={R.arkaplan} />
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <UygulamaSaglayici>
+      <Kok />
+    </UygulamaSaglayici>
   );
 }
