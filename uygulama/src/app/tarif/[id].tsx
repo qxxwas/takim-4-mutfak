@@ -242,7 +242,7 @@ export default function TarifDetayEkrani() {
                 Fiyatı bilinen kalemlerin toplamı: {tl(m.kismiToplam)}.
               </Text>
             </View>
-            <Dugme metin="Manuel fiyat gir" ikon="create-outline" tur="ikincil" onPress={() => router.push('/fiyatlar')} />
+            <Dugme metin="Manuel fiyat gir" ikon="create-outline" tur="ikincil" onPress={() => router.push('/fiyatlar' as never)} />
           </View>
         )}
         {fiyatDurum.hata ? <HataBandi metin={fiyatDurum.hata} /> : null}

@@ -32,6 +32,8 @@ function Kok() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="tarif/[id]" options={{ title: 'Tarif Detayı', headerBackTitle: 'Geri', ...baslik }} />
         <Stack.Screen name="fiyatlar" options={{ title: 'Malzeme Fiyatları', headerBackTitle: 'Geri', ...baslik }} />
+        <Stack.Screen name="paralel" options={{ title: 'Paralel Pişirme', headerBackTitle: 'Geri', ...baslik }} />
+        <Stack.Screen name="zaman-makinesi" options={{ title: 'Zaman Makinesi', headerBackTitle: 'Geri', ...baslik }} />
         <Stack.Screen name="+not-found" options={{ title: 'Sayfa Bulunamadı', ...baslik }} />
       </Stack>
       <StatusBar style={koyu ? 'light' : 'dark'} backgroundColor={R.arkaplan} />

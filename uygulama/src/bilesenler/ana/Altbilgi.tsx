@@ -13,6 +13,8 @@ const BAGLANTILAR: { href: string; ad: string }[] = [
   { href: '/alisveris', ad: 'Alışveriş' },
   { href: '/stok', ad: 'Stok' },
   { href: '/fiyatlar', ad: 'Fiyatlar' },
+  { href: '/paralel', ad: 'Paralel pişirme' },
+  { href: '/zaman-makinesi', ad: 'Zaman makinesi' },
   { href: '/sor', ad: 'Asistana sor' },
 ];
 
