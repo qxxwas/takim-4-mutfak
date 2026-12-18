@@ -14,6 +14,8 @@ export interface TarifBilgi extends TarifGirdi {
   hazirlamaSuresi: number;
   alerjenler?: string[];
   etiketler?: string[];
+  mutfak?: string;
+  zorluk?: string;
 }
 
 export interface EslesmeSonucu {
