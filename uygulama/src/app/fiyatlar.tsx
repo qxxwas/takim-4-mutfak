@@ -2,20 +2,23 @@
 import { onayIste } from '../lib/onay';
 import { useMemo, useState } from 'react';
 import { View, Text, FlatList, Pressable, TextInput, Linking } from 'react-native';
-import { MAX_GENISLIK, GOLGE, type Renkler } from '../lib/tema';
+import { GENIS_ALAN, MAX_GENISLIK, GOLGE, YAZI, type Renkler } from '../lib/tema';
+import { useWindowDimensions } from '../lib/pencere';
 import { MALZEME_ADLARI, useUygulama } from '../lib/uygulama';
 import { kayitSec, manuelNormalize, type FiyatKaydi, type ManuelBirim, type ManuelFiyat } from '../lib/fiyatMotoru';
 import { KATALOG_BY_ID } from '../lib/tarifVeri';
 import { kgFiyati } from '../lib/fiyatYardim';
 import { sayiOku, sayiTR, tarihSaatTR, tl } from '../lib/bicim';
-import { AramaKutusu, BosDurum, Cip, CubukGrafik, Dugme, FiyatRozeti, HataBandi, Iskelet, useStil } from '../lib/ui';
+import { AramaKutusu, BosDurum, Cip, CubukGrafik, Dugme, FiyatRozeti, HataBandi, Iskelet, SayfaBasligi, useStil } from '../lib/ui';
+import { MalzemeGlif } from '../gorsel/sahneler';
+import { KATEGORI_BY_ID } from '../lib/uygulama';
 
 const API = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '');
 
 const stiller = (R: Renkler) => ({
   kok: { flex: 1, backgroundColor: R.arkaplan },
-  icerik: { padding: 16, gap: 10, maxWidth: MAX_GENISLIK, alignSelf: 'center' as const, width: '100%' as const, paddingBottom: 48 },
-  satir: { backgroundColor: R.yuzey, borderRadius: 14, padding: 14, gap: 5, ...GOLGE.kucuk },
+  icerik: { padding: 16, gap: 12, alignSelf: 'center' as const, width: '100%' as const, paddingBottom: 48 },
+  satir: { flex: 1, backgroundColor: R.yuzey, borderRadius: 20, padding: 16, gap: 6, borderWidth: 1, borderColor: R.tan, marginBottom: 2 },
   ad: { fontSize: 15, fontWeight: '700' as const, color: R.metin },
   alt: { fontSize: 12, color: R.soluk },
   link: { fontSize: 12, color: R.terracotta, fontWeight: '600' as const },
@@ -30,6 +33,8 @@ export default function FiyatlarEkrani() {
   const { R, fiyatlar, manuel, manuelKaydet, manuelSil, fiyatDurum, fiyatYenile, bildir, hazir } = useUygulama();
   const [arama, setArama] = useState('');
   const [filtre, setFiltre] = useState<Filtre>('tumu');
+  const [uc, setUc] = useState<'pahali' | 'ucuz'>('pahali');
+  const genis = useWindowDimensions().width >= 900;
 
   const satirlar = useMemo(() => {
     const q = arama.trim().toLocaleLowerCase('tr');
@@ -43,22 +48,50 @@ export default function FiyatlarEkrani() {
       .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   }, [fiyatlar, arama, filtre]);
 
+  // Karşılaştırma: seçilen en uygun kaydın kg fiyatı (yalnızca kg'a çevrilebilen kalemler; uydurma yok)
+  const kgListe = useMemo(
+    () =>
+      Object.entries(MALZEME_ADLARI)
+        .map(([id, ad]) => {
+          const k = kayitSec(fiyatlar[id]);
+          const kg = k ? kgFiyati(k) : null;
+          return kg !== null && kg > 0 ? { etiket: ad, deger: kg } : null;
+        })
+        .filter((x): x is { etiket: string; deger: number } => !!x)
+        .sort((a, b) => (uc === 'pahali' ? b.deger - a.deger : a.deger - b.deger))
+        .slice(0, 8),
+    [fiyatlar, uc]
+  );
+  const toplamMalzeme = Object.keys(MALZEME_ADLARI).length;
+  const manuelSayi = Object.keys(MALZEME_ADLARI).filter((id) => { const k = kayitSec(fiyatlar[id]); return k && k.kaynak === 'manuel'; }).length;
   const migrosSayi = Object.keys(MALZEME_ADLARI).filter((id) => { const k = kayitSec(fiyatlar[id]); return k && (k.kaynak ?? 'migros') === 'migros'; }).length;
 
   return (
     <View style={s.kok}>
       <FlatList
+        key={genis ? 'iki' : 'tek'}
+        numColumns={genis ? 2 : 1}
+        columnWrapperStyle={genis ? { gap: 12 } : undefined}
         data={satirlar}
         keyExtractor={(x) => x.id}
-        contentContainerStyle={s.icerik}
+        contentContainerStyle={[s.icerik, { maxWidth: genis ? GENIS_ALAN : MAX_GENISLIK }]}
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 6 }}>
-            <View style={s.satir}>
+            <SayfaBasligi tema="fiyat" ust="Market fiyatları" baslik="Fiyatlar." aciklama="Migros paket fiyatları ve elle girilen fiyatlar. Tarif maliyetleri ve alışveriş listesi bu fiyatlarla hesaplanır." ozet={[{ etiket: 'Migros fiyatı', deger: `${migrosSayi}/${toplamMalzeme}` }, { etiket: 'manuel', deger: String(manuelSayi) }, { etiket: 'fiyatsız', deger: String(toplamMalzeme - migrosSayi - manuelSayi) }]} />
+            <View style={{ backgroundColor: R.yuzey, borderRadius: 22, borderWidth: 1, borderColor: R.tan, padding: 16, gap: 8 }}>
               <Text style={s.ad}>Fiyat durumu</Text>
-              <Text style={s.alt}>Migros fiyatı olan malzeme: {migrosSayi} / {Object.keys(MALZEME_ADLARI).length}</Text>
               <Text style={s.alt}>Son başarılı güncelleme: {tarihSaatTR(fiyatDurum.sonGuncelleme)}</Text>
               <Text style={s.alt}>Fiyatlar sunucuda önbelleklenir ve saatte bir yenilenir. Migros'ta fiyat bölgeye ve teslimat yöntemine göre değişir; Migros fiyatı herkese açık ürün sayfasında göstermiyorsa otomatik okunamaz. Bu durumda gördüğün fiyatı bölgesiyle birlikte elle girebilirsin; her yerde "Manuel giriş" olarak işaretlenir.</Text>
               <Dugme metin={fiyatDurum.yukleniyor ? 'Yenileniyor…' : 'Fiyatları yeniden oku'} ikon="refresh" tur="ikincil" devreDisi={fiyatDurum.yukleniyor} onPress={fiyatYenile} />
+            </View>
+            <View style={{ backgroundColor: R.yuzey, borderRadius: 22, borderWidth: 1, borderColor: R.tan, padding: 16, gap: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <Text style={[s.ad, { flex: 1, minWidth: 180 }]}>Kilogram fiyatı karşılaştırması</Text>
+                <Cip etiket="En pahalı 8" aktif={uc === 'pahali'} onPress={() => setUc('pahali')} />
+                <Cip etiket="En uygun 8" aktif={uc === 'ucuz'} onPress={() => setUc('ucuz')} />
+              </View>
+              <CubukGrafik satirlar={kgListe} bicim={(n) => `${tl(n)} / kg`} bos="Karşılaştırılacak kg fiyatı yok." />
+              <Text style={s.alt}>Her malzemede birden çok ürün varsa en düşük birim fiyatlı kayıt kullanılır; ürün karşılaştırması aşağıdaki kartlarda.</Text>
             </View>
             {fiyatDurum.hata ? <HataBandi metin={fiyatDurum.hata} eylem={fiyatYenile} /> : null}
             {!fiyatDurum.hata && fiyatDurum.mesaj ? <HataBandi tur="uyari" metin={fiyatDurum.mesaj} /> : null}
@@ -142,7 +175,10 @@ function FiyatSatiri({ id, ad, manuelKayit, manuelKaydet, manuelSil, bildir }: {
 
   return (
     <View style={s.satir}>
-      <Text style={s.ad}>{ad}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <MalzemeGlif id={id} kategori={KATEGORI_BY_ID[id]} boyut={38} />
+        <Text style={[s.ad, { flex: 1 }]}>{ad}</Text>
+      </View>
       <FiyatRozeti kaynak={kaynak} durum={kayit?.durum ?? null} guncellendi={kayit?.guncellendi} />
       {kayit ? (
         <Text style={s.alt}>
@@ -151,6 +187,17 @@ function FiyatSatiri({ id, ad, manuelKayit, manuelKaydet, manuelSil, bildir }: {
         </Text>
       ) : null}
       {kayit ? <Text style={s.alt} numberOfLines={2}>{kayit.urunAdi} · {tarihSaatTR(kayit.guncellendi)}</Text> : null}
+      {(fiyatlar[id]?.length ?? 0) > 1 ? (
+        <View style={{ gap: 4, backgroundColor: R.yuzey2, borderRadius: 14, padding: 10 }}>
+          <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: R.soluk, fontFamily: YAZI.govde }}>ÜRÜN KARŞILAŞTIRMASI · BİRİM FİYATA GÖRE</Text>
+          {[...fiyatlar[id]].filter((x) => x.paketFiyat > 0 && x.paketDeger > 0).sort((a, b) => a.paketFiyat / a.paketDeger - b.paketFiyat / b.paketDeger).map((x) => (
+            <View key={x.url + x.urunAdi} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+              <Text style={[s.alt, { flex: 1, fontWeight: x === kayit ? '800' : '500', color: x === kayit ? R.basari : R.soluk }]} numberOfLines={2}>{x === kayit ? 'En uygun · ' : ''}{x.urunAdi}</Text>
+              <Text style={[s.alt, { fontWeight: '800', color: R.metin }]}>{birimFiyatYazi(x)}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {kayit?.hata ? <Text style={[s.alt, { color: R.uyariMetin }]}>Son okuma başarısız ({kayit.hata}); son doğrulanan fiyat tarihiyle gösteriliyor.</Text> : null}
       {kayit?.url ? (
         <Pressable onPress={() => Linking.openURL(kayit.url).catch(() => {})} accessibilityRole="link"><Text style={s.link}>{kaynak === 'migros' ? 'Migros ürün sayfası ↗' : 'Fiyatın görüldüğü sayfa ↗'}</Text></Pressable>
