@@ -38,3 +38,30 @@ for (const d of DUNYALAR) for (const p of [d.koyu, d.acik]) {
 }
 console.log(rapor.join('\n'));
 console.log('V2 VİTRİN TESTLERİ GEÇTİ (6 dünya, gerçek arşiv, AA kontrast)');
+
+// ── Fotoğraf varlıkları (src/gorsel/kayit-v2.ts): kimlikler, dosyalar ve gerçek tarif malzemeleri ──
+const fs = require('fs');
+const path = require('path');
+const kok = path.join(__dirname, '..');
+const kayit = fs.readFileSync(path.join(kok, 'src/gorsel/kayit-v2.ts'), 'utf8');
+const blok = (ad) => kayit.slice(kayit.indexOf(`export const ${ad}`)).split('};')[0];
+const tarifFoto = Object.fromEntries([...blok('V2_TARIF_FOTOGRAFLARI').matchAll(/(\w+): require\('([^']+)'\)/g)].map((m) => [m[1], m[2]]));
+const malzFoto = Object.fromEntries([...blok('V2_MALZEME_FOTOGRAFLARI').matchAll(/(\w+): require\('([^']+)'\)/g)].map((m) => [m[1], m[2]]));
+const vitrinMalz = Object.fromEntries([...blok('V2_VITRIN_MALZEMELERI').matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], [...m[2].matchAll(/'(\w+)'/g)].map((x) => x[1])]));
+for (const [id, yol] of [...Object.entries(tarifFoto), ...Object.entries(malzFoto)]) {
+  assert.ok(fs.existsSync(path.join(kok, 'src/gorsel', yol)), id + ' görsel dosyası yok: ' + yol);
+  assert.ok(yol.endsWith('.webp'), id + ' WebP değil');
+}
+const katalog = new Set(tv.KATALOG_BY_ID ? Object.keys(tv.KATALOG_BY_ID) : []);
+for (const d of DUNYALAR) {
+  const o = dunyaOzeti(d);
+  assert.ok(tarifFoto[o.vitrin.id], d.id + ' vitrin tarifinin fotoğrafı yok: ' + o.vitrin.id);
+  const liste = vitrinMalz[o.vitrin.id];
+  assert.ok(liste && liste.length >= 5, d.id + ' süzülen malzeme listesi eksik');
+  for (const m of liste) {
+    assert.ok(malzFoto[m], m + ' malzeme fotoğrafı yok');
+    assert.ok(katalog.has(m), m + ' katalogda yok');
+    assert.ok(o.vitrin.malzemeler.some((x) => x.malzemeId === m), `${m}, "${o.vitrin.ad}" tarifinde gerçekten yok (uydurma malzeme katmanı)`);
+  }
+}
+console.log(`V2 FOTOĞRAF TESTLERİ GEÇTİ (${Object.keys(tarifFoto).length} yemek, ${Object.keys(malzFoto).length} malzeme görseli, kimlikler katalogla uyumlu)`);

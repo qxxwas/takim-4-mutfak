@@ -2,13 +2,16 @@
 // Her geçişte zemin ve ışık değişir, tabak sinematik bir dönüşle yer değiştirir, vitrin tarifinin GERÇEK
 // malzemeleri bağımsız derinliklerde süzülür, başlık ve metinler sırayla akar. Fare paralaksı (web),
 // parmakla kaydırma (dokunmatik), klavye okları ve otomatik oynatma (hareketi azalt açıkken kapalı) desteklenir.
-// Tabak ve malzemeler özgün vektör çizimlerdir; gorsel/kayit.ts'ye tarif fotoğrafı eklenirse tabak yerine o kullanılır.
+// Yemek ve malzemeler alfa kanallı fotogerçekçi WebP varlıklarıdır (gorsel/kayit-v2.ts). Yemek fotoğrafı yoksa
+// genel tabak çizimi, malzeme fotoğrafı yoksa vektör çizim yedek olarak kullanılır; hiçbir ekran boş kalmaz.
 import { forwardRef, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, PanResponder, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
+import { Image, PanResponder, Platform, Pressable, Text, View } from 'react-native';
+import { useBaglandi, useWindowDimensions } from '../../lib/pencere';
+import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Asset } from 'expo-asset';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { DUNYALAR, dunyaOzeti, type DunyaOzeti, type DunyaPalet } from '../../lib/dunyalar';
 import { KATALOG_BY_ID } from '../../lib/tarifVeri';
 import { useUygulama } from '../../lib/uygulama';
@@ -17,24 +20,32 @@ import { KaydirmaCtx, useFareKonumu, useHareketAzalt, useSuzulme } from '../../l
 import { useSahneBosluk } from '../../lib/gezinme';
 import { MALZEME_CIZIMLERI } from '../../gorsel/malzemeler';
 import { TARIF_FOTOGRAFLARI } from '../../gorsel/kayit';
+import { V2_MALZEME_FOTOGRAFLARI, V2_TARIF_FOTOGRAFLARI, V2_VITRIN_MALZEMELERI } from '../../gorsel/kayit-v2';
 import { Tabak, kategoriTuru } from '../../gorsel/parcalar';
-import { VitrinTabagi, vitrinTabagiVar } from '../../gorsel/vitrinTabaklari';
 
 const OTOMATIK_MS = 8000;
 const GECIS_MS = 1150;
 const WEB = Platform.OS === 'web';
 type Fare = { fx: SharedValue<number>; fy: SharedValue<number> };
 
-// Süzülen malzemelerin tabağa göre yerleşimi: açı (derece), uzaklık (tabak yarıçapı katı), boyut katı, derinlik.
+// Süzülen malzemelerin tabağa göre yerleşimi: açı (derece), uzaklık (tabak yarıçapı katı), boyut katı,
+// derinlik (d < 1: uzakta, tabağın arkasında, yavaş; d > 1: yakında, tabağın önünde, hızlı ve büyük).
 const YUVALAR: { a: number; r: number; b: number; d: number }[] = [
-  { a: -150, r: 1.18, b: 0.3, d: 1.6 },
-  { a: -60, r: 1.12, b: 0.24, d: 0.8 },
-  { a: -8, r: 1.22, b: 0.34, d: 1.9 },
-  { a: 48, r: 1.08, b: 0.22, d: 0.7 },
-  { a: 118, r: 1.2, b: 0.32, d: 1.4 },
-  { a: 168, r: 1.06, b: 0.2, d: 0.6 },
-  { a: -105, r: 1.36, b: 0.18, d: 2.3 },
+  { a: -152, r: 1.2, b: 0.34, d: 1.7 },
+  { a: -62, r: 1.14, b: 0.27, d: 0.7 },
+  { a: -10, r: 1.24, b: 0.36, d: 2.0 },
+  { a: 46, r: 1.12, b: 0.26, d: 0.6 },
+  { a: 120, r: 1.22, b: 0.35, d: 1.5 },
+  { a: 170, r: 1.1, b: 0.24, d: 0.55 },
+  { a: -108, r: 1.38, b: 0.22, d: 0.45 },
 ];
+
+/** Yer tutucu değil: kimlikten kararlı (SSR ile istemcide aynı) sahte-rastgele sayı, 0..1. */
+const tohum = (mid: string, n: number) => {
+  let h = 2166136261 ^ n;
+  for (let k = 0; k < mid.length; k++) h = Math.imul(h ^ mid.charCodeAt(k), 16777619);
+  return ((h >>> 0) % 10000) / 10000;
+};
 
 const OZETLER: DunyaOzeti[] = DUNYALAR.map((d) => dunyaOzeti(d, (id) => !!MALZEME_CIZIMLERI[id]));
 
@@ -45,6 +56,7 @@ export function Vitrin() {
   const bosluk = useSahneBosluk();
   const kaydirma = useContext(KaydirmaCtx);
   const fare = useFareKonumu();
+  const baglandi = useBaglandi();
   const genis = width >= 900;
   const kenar = genis ? 16 : 8;
   // İlk (statik) çizimde genişlik 0 gelebilir: negatif ölçü üretmemek için alt sınır.
@@ -100,6 +112,24 @@ export function Vitrin() {
     [azalt, bitti, yaziDegis]
   );
   const ileri = useCallback(() => git(aktifRef.current + 1), [git]);
+
+  // Sıradaki ve önceki dünyanın fotoğraflarını önceden yükle: geçişte kesik/gecikmeli görüntü olmasın.
+  useEffect(() => {
+    if (!WEB) return;
+    const n = OZETLER.length;
+    for (const j of [aktif + 1, aktif - 1]) {
+      const oz = OZETLER[((j % n) + n) % n];
+      const liste = [V2_TARIF_FOTOGRAFLARI[oz.vitrin.id], ...(V2_VITRIN_MALZEMELERI[oz.vitrin.id] ?? []).map((m) => V2_MALZEME_FOTOGRAFLARI[m])];
+      for (const k of liste) {
+        const uri = k && typeof k === 'number' ? Asset.fromModule(k).uri : (k as { uri?: string } | undefined)?.uri;
+        if (uri && typeof window !== 'undefined') {
+          const im = new window.Image();
+          im.decoding = 'async';
+          im.src = uri;
+        }
+      }
+    }
+  }, [aktif]);
   const geri = useCallback(() => git(aktifRef.current - 1), [git]);
 
   // Otomatik oynatma: hareketi azalt, kullanıcı etkileşimi, imleç sahnedeyken veya sahne ekrandan çıkınca durur.
@@ -154,12 +184,23 @@ export function Vitrin() {
       PanResponder.create({
         onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 16 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4,
         onPanResponderTerminationRequest: () => true,
+        // Parmak izlerken yemek ve malzemeler derinliklerine göre farklı miktarda kayar (paralaks).
+        onPanResponderMove: (_, g) => {
+          fare.fx.value = Math.max(-1, Math.min(1, g.dx / 140));
+          fare.fy.value = Math.max(-1, Math.min(1, g.dy / 220));
+        },
         onPanResponderRelease: (_, g) => {
+          fare.fx.value = withSpring(0, { damping: 18, stiffness: 120 });
+          fare.fy.value = withSpring(0, { damping: 18, stiffness: 120 });
           if (g.dx < -50 || g.vx < -0.5) ileri();
           else if (g.dx > 50 || g.vx > 0.5) geri();
         },
+        onPanResponderTerminate: () => {
+          fare.fx.value = withSpring(0);
+          fare.fy.value = withSpring(0);
+        },
       }),
-    [ileri, geri]
+    [ileri, geri, fare]
   );
 
   const o = OZETLER[aktif];
@@ -172,7 +213,8 @@ export function Vitrin() {
   const tabakY = genis ? sahneY * 0.47 : ustAlan * 0.52 + 6;
 
   return (
-    <View style={{ paddingHorizontal: kenar, marginTop: genis ? -4 : 0, marginBottom: genis ? 28 : 18, zIndex: 2 }}>
+    // Bağlanmadan önce görünmez: sunucu çıktısı (ölçüsüz) ile tarayıcının ilk çizimi aynıdır, düzen sıçraması da görünmez.
+    <View style={{ paddingHorizontal: kenar, marginTop: genis ? -4 : 0, marginBottom: genis ? 28 : 18, zIndex: 2, opacity: baglandi ? 1 : 0 }}>
       <View
         {...surukle.panHandlers}
         onPointerEnter={(e) => e.nativeEvent.pointerType === 'mouse' && setDuraklat(true)}
@@ -187,6 +229,9 @@ export function Vitrin() {
         ) : null}
         <SahneKatmani key={`k${aktif}`} ozet={o} palet={p} rol="giris" gecis={gecis} yon={yon} fare={fare} azalt={azalt} g={sahneG} y={sahneY} cap={tabakCap} cx={tabakX} cy={tabakY} koyu={koyu} />
 
+        {!genis ? (
+          <Pressable onPress={ileri} accessibilityRole="button" accessibilityLabel="Sonraki yemek dünyası" style={{ position: 'absolute', left: 0, top: 0, width: sahneG, height: ustAlan }} />
+        ) : null}
         <Metinler ozet={yo} palet={yp} yazi={yazi} genis={genis} sahneG={sahneG} sahneY={sahneY} indeks={yaziIndeks} ustAlan={ustAlan} />
 
         <Secici aktif={aktif} git={git} ileri={ileri} geri={geri} palet={p} genis={genis} ilerleme={ilerleme} oynuyor={oynuyor} otomatik={otomatik} otomatikDegistir={() => setOtomatik((v) => !v)} azalt={azalt} />
@@ -195,7 +240,7 @@ export function Vitrin() {
   );
 }
 
-/** Bir dünyanın görsel katmanı: zemin, ışık, tabak, süzülen malzemeler. Giriş/çıkış aynı paylaşılan değerle sürülür. */
+/** Bir dünyanın görsel katmanı: zemin, ışık, yemek fotoğrafı, süzülen malzemeler. Giriş/çıkış aynı paylaşılan değerle sürülür. */
 const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, fare, azalt, g, y, cap, cx, cy, koyu }: {
   ozet: DunyaOzeti; palet: DunyaPalet; rol: 'giris' | 'cikis'; gecis: SharedValue<number>; yon: number; fare: Fare; azalt: boolean;
   g: number; y: number; cap: number; cx: number; cy: number; koyu: boolean;
@@ -205,31 +250,36 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
   const kap = useAnimatedStyle(() => ({
     opacity: giris ? interpolate(gecis.value, [0, 0.55], [0, 1], 'clamp') : interpolate(gecis.value, [0.25, 0.9], [1, 0], 'clamp'),
   }));
-  // Tabak: giren tabak yandan dönerek ve büyüyerek gelir; çıkan karşı yöne döner ve kayar.
+  // Yemek: giren fotoğraf yandan hafif dönerek, küçükten büyüyerek gelir; çıkan karşı yöne kayar ve hafifçe büyüyerek solar.
+  // Fare/parmak paralaksı ve "nefes" (çok hafif sallanma + ölçek) malzemelerden bağımsız çalışır.
+  const nefes = useSuzulme(9000, 0);
   const tabak = useAnimatedStyle(() => {
     const t = gecis.value;
     const k = giris ? 1 - t : t; // 0 = yerinde
     const isaret = giris ? yon : -yon;
+    const n = nefes.value;
     return {
-      opacity: giris ? interpolate(t, [0.15, 0.6], [0, 1], 'clamp') : interpolate(t, [0, 0.55], [1, 0], 'clamp'),
+      opacity: giris ? interpolate(t, [0.1, 0.65], [0, 1], 'clamp') : interpolate(t, [0, 0.5], [1, 0], 'clamp'),
       transform: [
-        { translateX: isaret * k * cap * 0.55 + fare.fx.value * 10 },
-        { translateY: k * cap * 0.06 + fare.fy.value * 8 },
-        { rotate: `${isaret * k * 70}deg` },
-        { scale: 1 - k * (giris ? 0.22 : 0.12) },
+        { translateX: isaret * k * cap * (giris ? 0.5 : 0.32) + fare.fx.value * 12 },
+        { translateY: k * cap * 0.05 + fare.fy.value * 9 + interpolate(n, [0, 1], [-3, 3]) },
+        { rotate: `${isaret * k * (giris ? 16 : 9) + interpolate(n, [0, 1], [-1.6, 1.6])}deg` },
+        { scale: (giris ? 1 - k * 0.2 : 1 + k * 0.1) * interpolate(n, [0, 1], [0.99, 1.015]) },
       ],
     };
   });
-  const isik = useAnimatedStyle(() => ({ transform: [{ translateX: fare.fx.value * -26 }, { translateY: fare.fy.value * -18 }, { scale: giris ? interpolate(gecis.value, [0, 1], [0.8, 1]) : 1 }] }));
-  // Tabağın kendi ekseninde çok yavaş dönüşü (canlılık); hareketi azalt açıkken yok.
-  const don = useSharedValue(0);
-  useEffect(() => {
-    if (azalt) return;
-    don.value = withRepeat(withTiming(360, { duration: 140000, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(don);
-  }, [azalt]);
-  const donus = useAnimatedStyle(() => ({ transform: [{ rotate: `${don.value}deg` }] }));
-  const foto = TARIF_FOTOGRAFLARI[ozet.vitrin.id];
+  const isik = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: fare.fx.value * -26 + (giris ? -yon * (1 - gecis.value) * cap * 0.25 : yon * gecis.value * cap * 0.25) },
+      { translateY: fare.fy.value * -18 },
+      { scale: giris ? interpolate(gecis.value, [0, 1], [0.75, 1]) : interpolate(gecis.value, [0, 1], [1, 1.1]) },
+    ],
+  }));
+  const foto = V2_TARIF_FOTOGRAFLARI[ozet.vitrin.id] ?? TARIF_FOTOGRAFLARI[ozet.vitrin.id];
+  const foto_boy = Math.round(cap * 1.16);
+  // Malzeme listesi: paketteki vitrin listesi (varsa), yoksa arşivden hesaplanan gerçek ana malzemeler.
+  const malzemeIdleri = V2_VITRIN_MALZEMELERI[ozet.vitrin.id] ?? ozet.malzemeler;
+  const yuvaDerinlik = (i: number) => YUVALAR[i % YUVALAR.length].d;
 
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: g, height: y }, kap]}>
@@ -243,7 +293,7 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
         </Defs>
         <Rect x="0" y="0" width={g} height={y} fill={`url(#z-${id})`} />
       </Svg>
-      {/* Sahne ışığı: tabağın arkasında, fareye ters yönde kayar */}
+      {/* Sahne ışığı: yemeğin arkasında, fareye ters yönde kayar */}
       <Animated.View style={[{ position: 'absolute', left: cx - cap * 1.1, top: cy - cap * 1.1, width: cap * 2.2, height: cap * 2.2 }, isik]}>
         <Svg width={cap * 2.2} height={cap * 2.2}>
           <Defs>
@@ -256,71 +306,97 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
           <Rect x="0" y="0" width={cap * 2.2} height={cap * 2.2} fill={`url(#i-${id})`} />
         </Svg>
       </Animated.View>
-      {/* Tabak gölgesi + tabak */}
-      <Animated.View style={[{ position: 'absolute', left: cx - cap / 2, top: cy - cap / 2, width: cap, height: cap }, tabak]}>
-        <Svg width={cap * 1.2} height={cap * 1.2} style={{ position: 'absolute', left: -cap * 0.06, top: cap * 0.02 }}>
-          <Defs>
-            <RadialGradient id={`g-${id}`} cx="50%" cy="50%" r="50%">
-              <Stop offset="0.6" stopColor="#000000" stopOpacity={koyu ? 0.55 : 0.28} />
-              <Stop offset="1" stopColor="#000000" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Ellipse cx={cap * 0.62} cy={cap * 0.66} rx={cap * 0.56} ry={cap * 0.54} fill={`url(#g-${id})`} />
-        </Svg>
-        <Animated.View style={donus}>
-          {foto ? (
-            <Image source={foto} style={{ width: cap, height: cap, borderRadius: cap / 2 }} resizeMode="cover" accessibilityIgnoresInvertColors />
-          ) : vitrinTabagiVar(ozet.dunya.id) ? (
-            <VitrinTabagi dunya={ozet.dunya.id} boyut={cap} />
-          ) : (
+      {/* Uzaktaki malzemeler: yemeğin arkasında */}
+      {malzemeIdleri.map((mid, i) => (yuvaDerinlik(i) < 1 ? <Suzen key={mid} mid={mid} i={i} giris={giris} gecis={gecis} fare={fare} cap={cap} cx={cx} cy={cy} g={g} azalt={azalt} /> : null))}
+      {/* Yemek: contain, kırpma yok; fotoğrafta zaten kendi gölgesi var */}
+      <Animated.View style={[{ position: 'absolute', left: cx - foto_boy / 2, top: cy - foto_boy / 2, width: foto_boy, height: foto_boy }, tabak]}>
+        {foto ? (
+          <Image source={foto} style={{ width: foto_boy, height: foto_boy }} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={ozet.vitrin.ad} />
+        ) : (
+          <View style={{ position: 'absolute', left: (foto_boy - cap) / 2, top: (foto_boy - cap) / 2 }}>
             <Tabak boyut={cap} tur={kategoriTuru(ozet.vitrin.kategori)} koyu={koyu} />
-          )}
-        </Animated.View>
+          </View>
+        )}
       </Animated.View>
-      {/* Süzülen gerçek malzemeler */}
-      {ozet.malzemeler.map((mid, i) => (
-        <Suzen key={mid} mid={mid} i={i} giris={giris} gecis={gecis} fare={fare} cap={cap} cx={cx} cy={cy} g={g} />
-      ))}
+      {/* Yakındaki malzemeler: yemeğin önünde */}
+      {malzemeIdleri.map((mid, i) => (yuvaDerinlik(i) >= 1 ? <Suzen key={mid} mid={mid} i={i} giris={giris} gecis={gecis} fare={fare} cap={cap} cx={cx} cy={cy} g={g} azalt={azalt} /> : null))}
     </Animated.View>
   );
 });
 
-/** Tek bir malzeme: kendi derinliğinde süzülür, fareye derinliğiyle orantılı tepki verir, geçişte uçarak girer/çıkar. */
-function Suzen({ mid, i, giris, gecis, fare, cap, cx, cy, g }: { mid: string; i: number; giris: boolean; gecis: SharedValue<number>; fare: Fare; cap: number; cx: number; cy: number; g: number }) {
+/**
+ * Tek bir malzeme: kendi ekseninde süzülür (x ve y için ayrı periyotlar), kendi hızında döner,
+ * fare/parmağa derinliğiyle orantılı tepki verir, geçişte dışarıdan uçarak girer/çıkar.
+ * Periyotlar kimlikten kararlı hesaplanır: SSR ile istemci aynı, malzemeler birbirinden bağımsızdır.
+ */
+function Suzen({ mid, i, giris, gecis, fare, cap, cx, cy, g, azalt }: { mid: string; i: number; giris: boolean; gecis: SharedValue<number>; fare: Fare; cap: number; cx: number; cy: number; g: number; azalt: boolean }) {
   const yuva = YUVALAR[i % YUVALAR.length];
-  const s = useSuzulme(3600 + i * 520, i * 260);
+  const kaynak = V2_MALZEME_FOTOGRAFLARI[mid];
+  const Cizim = kaynak ? null : MALZEME_CIZIMLERI[mid];
   const boyut = Math.round(cap * yuva.b);
   const aci = (yuva.a * Math.PI) / 180;
   const R = (cap / 2) * yuva.r;
+  const olcek = Math.max(0.5, Math.min(1.4, cap / 520));
   // Sahne kenarlarından taşmasın (yukarıda üst gezinme, altta seçici var).
   const x = Math.max(boyut * 0.55, Math.min(g - boyut * 0.55, cx + Math.cos(aci) * R));
   const yk = Math.max(boyut * 0.6 + 8, cy + Math.sin(aci) * R * 0.92);
   const disX = Math.cos(aci);
   const disY = Math.sin(aci);
+
+  const px = useSharedValue(0.5);
+  const py = useSharedValue(0.5);
+  const don = useSharedValue(0);
+  const yonDon = tohum(mid, i) > 0.5 ? 1 : -1;
+  useEffect(() => {
+    if (azalt) return;
+    const sx = 4600 + Math.round(tohum(mid, 1) * 3400) + i * 310;
+    const sy = 3800 + Math.round(tohum(mid, 2) * 3000) + i * 270;
+    const sd = 52000 + Math.round(tohum(mid, 3) * 60000);
+    const yum = (ms: number) => withRepeat(withTiming(1, { duration: ms, easing: Easing.inOut(Easing.sin) }), -1, true);
+    px.value = withDelay(Math.round(tohum(mid, 4) * 1800), yum(sx));
+    py.value = withDelay(Math.round(tohum(mid, 5) * 1800), yum(sy));
+    don.value = withRepeat(withTiming(1, { duration: sd, easing: Easing.linear }), -1, false);
+    return () => {
+      cancelAnimation(px);
+      cancelAnimation(py);
+      cancelAnimation(don);
+    };
+  }, [azalt, mid]);
+
   const st = useAnimatedStyle(() => {
     const t = gecis.value;
     // Giriş: dışarıdan, sıralı gecikmeyle; çıkış: dışarıya savrulur.
     const bas = 0.12 + i * 0.05;
     const k = giris ? 1 - interpolate(t, [bas, Math.min(1, bas + 0.55)], [0, 1], 'clamp') : interpolate(t, [0, 0.7], [0, 1], 'clamp');
     const uzak = cap * 0.9 * k;
+    const gen = (10 + (i % 3) * 4) * yuva.d * olcek;
+    const yuk = (9 + ((i + 1) % 3) * 4) * yuva.d * olcek;
     return {
-      opacity: 1 - k,
+      opacity: (1 - k) * (yuva.d < 1 ? 0.92 : 1),
       transform: [
-        { translateX: disX * uzak + fare.fx.value * yuva.d * 22 },
-        { translateY: disY * uzak + fare.fy.value * yuva.d * 16 + interpolate(s.value, [0, 1], [-10, 10]) * yuva.d },
-        { rotate: `${interpolate(s.value, [0, 1], [-12, 12]) + k * (giris ? -120 : 120)}deg` },
+        { translateX: disX * uzak + fare.fx.value * yuva.d * 24 * olcek + interpolate(px.value, [0, 1], [-gen, gen]) },
+        { translateY: disY * uzak + fare.fy.value * yuva.d * 17 * olcek + interpolate(py.value, [0, 1], [-yuk, yuk]) },
+        { rotate: `${yonDon * don.value * 360 + k * (giris ? -120 : 120)}deg` },
         { scale: 1 - k * 0.4 },
       ],
     };
   });
-  const Cizim = MALZEME_CIZIMLERI[mid];
-  if (!Cizim) return null;
+  if (!kaynak && !Cizim) return null;
   return (
     <Animated.View
       style={[{ position: 'absolute', left: x - boyut / 2, top: yk - boyut / 2, width: boyut, height: boyut }, st]}
       accessibilityLabel={KATALOG_BY_ID[mid]?.ad}
     >
-      <Cizim b={boyut} />
+      {kaynak ? (
+        <Image
+          source={kaynak}
+          style={[{ width: boyut, height: boyut }, WEB ? ({ filter: `drop-shadow(0 ${Math.round(boyut * 0.07)}px ${Math.round(boyut * 0.09)}px rgba(0,0,0,${yuva.d >= 1 ? 0.4 : 0.28}))` } as object) : null]}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
+      ) : Cizim ? (
+        <Cizim b={boyut} />
+      ) : null}
     </Animated.View>
   );
 }
