@@ -1,7 +1,7 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeInDown } from 'react-native-reanimated';
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { GENIS_ALAN, MAX_GENISLIK, KATEGORI_RENK_ACIK, YARICAP, YAZI, type Renkler } from '../../lib/tema';
 import { useBasmaAnim } from '../../lib/animasyon';
@@ -13,6 +13,7 @@ import { tl, yuzde } from '../../lib/bicim';
 import { AramaKutusu, BosDurum, Cip, HataBandi, Iskelet, SayfaBasligi, useStil } from '../../lib/ui';
 import { SayfaGecisi, useSahneBosluk, useSahneKaydirma } from '../../lib/gezinme';
 import { KategoriTabagi } from '../../gorsel/parcalar';
+import { DUNYA_BY_ID, dunyaKimligiMi, dunyaUygun, type DunyaKimligi } from '../../lib/dunyalar';
 import { KATEGORILER as TARIF_KATEGORILERI, MUTFAK_GRUPLARI, mutfakUygun, aramaBicimi, tarifAramaUygun, SURE_DILIMLERI, ZORLUKLAR, sureUygun, type SureDilimi, type Zorluk } from '../../lib/tarifVeri';
 
 const KATEGORILER = ['Tümü', ...TARIF_KATEGORILERI];
@@ -88,9 +89,21 @@ export default function TariflerEkrani() {
   const [uyumMin, setUyumMin] = useState(0);
   const [eksiksiz, setEksiksiz] = useState(false);
   const [filtreAcik, setFiltreAcik] = useState(false);
+  // Ana sayfa vitrininden gelen "dünya" filtresi (?dunya=italyan). Bilinmeyen değer yok sayılır.
+  const params = useLocalSearchParams<{ dunya?: string }>();
+  const router = useRouter();
+  // İlk değer null: statik (sunucu) çizimle istemci çizimi aynı kalsın (hydration uyumsuzluğu olmasın); parametre efektte uygulanır.
+  const [dunya, setDunya] = useState<DunyaKimligi | null>(null);
+  useEffect(() => {
+    setDunya(dunyaKimligiMi(params.dunya) ? params.dunya : null);
+  }, [params.dunya]);
+  const dunyaKaldir = () => {
+    setDunya(null);
+    router.setParams({ dunya: undefined } as never);
+  };
   const ekFiltreSayisi = (mutfak !== 'Tümü' ? 1 : 0) + (sure !== 'hepsi' ? 1 : 0) + (zorluk !== 'Tümü' ? 1 : 0) + (uyumMin > 0 ? 1 : 0) + (eksiksiz ? 1 : 0);
   const filtreleriTemizle = () => {
-    setArama(''); setKategori('Tümü'); setSadeceFavori(false); setMutfak('Tümü'); setSure('hepsi'); setZorluk('Tümü'); setUyumMin(0); setEksiksiz(false);
+    setArama(''); dunyaKaldir(); setKategori('Tümü'); setSadeceFavori(false); setMutfak('Tümü'); setSure('hepsi'); setZorluk('Tümü'); setUyumMin(0); setEksiksiz(false);
   };
 
   const tumu = useTumEslesmeler();
@@ -101,6 +114,7 @@ export default function TariflerEkrani() {
     const f = tumu.filter((e) => {
       const t = e.tarif as (typeof TARIFLER)[number];
       if (kategori !== 'Tümü' && t.kategori !== kategori) return false;
+      if (!dunyaUygun(t, dunya)) return false;
       if (!mutfakUygun(t, mutfak)) return false;
       if (zorluk !== 'Tümü' && t.zorluk !== zorluk) return false;
       if (!sureUygun(t.hazirlamaSuresi, sure)) return false;
@@ -110,7 +124,7 @@ export default function TariflerEkrani() {
       return tarifAramaUygun(t, q);
     });
     return sirala(f, sirala_);
-  }, [tumu, ertelenenArama, kategori, mutfak, zorluk, sure, uyumMin, eksiksiz, sadeceFavori, favoriler, sirala_]);
+  }, [tumu, ertelenenArama, kategori, mutfak, zorluk, sure, uyumMin, eksiksiz, sadeceFavori, favoriler, sirala_, dunya]);
 
   return (
     <View style={s.kok}>
@@ -132,6 +146,12 @@ export default function TariflerEkrani() {
           <View style={s.ust}>
             <SayfaBasligi ust="Tarif arşivi" baslik="Tarifler." aciklama={`${TARIFLER.length} kayıtlı tarif. Maliyetler gerçek fiyatlarla, uyum stoğundaki miktarlarla hesaplanır.`} />
             <AramaKutusu deger={arama} degistir={setArama} placeholder="Tarif veya malzeme ara…" />
+            {dunya ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <Text style={s.alt}>Ana sayfadan:</Text>
+                <Cip etiket={`${DUNYA_BY_ID[dunya].ad} dünyası ×`} aktif onPress={dunyaKaldir} />
+              </View>
+            ) : null}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
               <Cip etiket="Favoriler" aktif={sadeceFavori} onPress={() => setSadeceFavori((v) => !v)} />
               {KATEGORILER.map((k) => <Cip key={k} etiket={k} aktif={kategori === k} onPress={() => setKategori(k)} />)}
