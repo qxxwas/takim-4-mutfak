@@ -65,3 +65,30 @@ for (const d of DUNYALAR) {
   }
 }
 console.log(`V2 FOTOĞRAF TESTLERİ GEÇTİ (${Object.keys(tarifFoto).length} yemek, ${Object.keys(malzFoto).length} malzeme görseli, kimlikler katalogla uyumlu)`);
+
+// ── FAZ 4: 1.000 tarifin tamamı detay ekranında desteklenir; pişirme modu süre okuma ──
+const { surelerOku, sureYaz } = require('../.test-out/src/lib/sureOku.js');
+const adimSozlugu = {};
+for (const f of fs.readdirSync(path.join(kok, 'public/tarif-detay')).filter((x) => x.endsWith('.json'))) {
+  Object.assign(adimSozlugu, JSON.parse(fs.readFileSync(path.join(kok, 'public/tarif-detay', f), 'utf8')));
+}
+let adimsiz = 0;
+let sureliAdim = 0;
+for (const t of tv.TARIF_LISTESI) {
+  const d = adimSozlugu[t.id];
+  assert.ok(d, t.id + ' için detay kaydı yok');
+  if (!Array.isArray(d.adimlar) || !d.adimlar.length) adimsiz++;
+  else if (d.adimlar.some((a) => surelerOku(a).length)) sureliAdim++;
+}
+assert.strictEqual(tv.TARIF_LISTESI.length, 1000, 'arşiv 1000 tarif olmalı');
+assert.strictEqual(adimsiz, 0, `${adimsiz} tarifin adımı yok (pişirme modu çalışmaz)`);
+assert.deepStrictEqual(surelerOku('Soğanı 3-4 dakika kavurun.').map((x) => x.saniye), [240]);
+assert.deepStrictEqual(surelerOku('1,5 saat fırında pişirin, sonra 30 saniye bekletin.').map((x) => x.saniye), [5400, 30]);
+assert.deepStrictEqual(surelerOku('Tuzu ekleyin ve karıştırın.'), []);
+assert.strictEqual(sureYaz(65_000), '01:05');
+assert.strictEqual(sureYaz(3_725_000), '1:02:05');
+// Görseli olmayan tarifler fotoğraf göstermez: yalnızca kayıtlı 6 tarif fotoğraflıdır
+const fotolu = new Set(Object.keys(tarifFoto));
+assert.strictEqual(fotolu.size, 6);
+for (const id of fotolu) assert.ok(tv.TARIF_LISTESI.some((t) => t.id === id), id + ' arşivde yok');
+console.log(`V2 FAZ 4 TESTLERİ GEÇTİ (1000/1000 tarifin adımı var; ${sureliAdim} tarifte adımdan zamanlayıcı algılanır; fotoğraflı tarif ${fotolu.size}, kalan ${1000 - fotolu.size} tarif çizimle gösterilir)`);

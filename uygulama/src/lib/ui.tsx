@@ -28,22 +28,50 @@ export function Ust({ children, renk }: { children: string; renk?: string }) {
   return <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 2, color: renk ?? R.terracotta, fontFamily: YAZI.govde, textTransform: 'uppercase' }}>{children}</Text>;
 }
 
-/** Sekme ekranlarının büyük tipografik başlığı. */
-export function SayfaBasligi({ ust, baslik, aciklama, sag }: { ust: string; baslik: string; aciklama?: string; sag?: ReactNode }) {
+/** Ekran temaları: her ekranın kendine özgü vurgu rengi ve simgesi (V2). */
+export type EkranTemasi = 'tarif' | 'stok' | 'alisveris' | 'fiyat' | 'asistan' | 'favori' | 'elde' | 'plan';
+const TEMALAR: Record<EkranTemasi, { renk: 'terracotta' | 'adacayi' | 'safran' | 'deniz' | 'erik'; bg: 'terracottaBg' | 'adacayiBg' | 'safranBg' | 'denizBg' | 'erikBg'; ikon: React.ComponentProps<typeof Ionicons>['name'] }> = {
+  tarif: { renk: 'terracotta', bg: 'terracottaBg', ikon: 'restaurant-outline' },
+  stok: { renk: 'adacayi', bg: 'adacayiBg', ikon: 'cube-outline' },
+  alisveris: { renk: 'safran', bg: 'safranBg', ikon: 'cart-outline' },
+  fiyat: { renk: 'deniz', bg: 'denizBg', ikon: 'pricetags-outline' },
+  asistan: { renk: 'erik', bg: 'erikBg', ikon: 'sparkles-outline' },
+  favori: { renk: 'terracotta', bg: 'terracottaBg', ikon: 'heart-outline' },
+  elde: { renk: 'adacayi', bg: 'adacayiBg', ikon: 'checkmark-circle-outline' },
+  plan: { renk: 'deniz', bg: 'denizBg', ikon: 'time-outline' },
+};
+
+/** Sekme ekranlarının büyük başlığı: ekrana özgü renkli kuşak, dev silik simge, Fraunces gösterim yazısı. */
+export function SayfaBasligi({ ust, baslik, aciklama, sag, tema = 'tarif', ozet }: { ust: string; baslik: string; aciklama?: string; sag?: ReactNode; tema?: EkranTemasi; ozet?: { etiket: string; deger: string }[] }) {
   const R = useRenkler();
+  const t = TEMALAR[tema];
+  const vurgu = R[t.renk];
   return (
-    <View style={{ gap: 10, paddingTop: 8, paddingBottom: 6 }}>
-      <Belir tur="yandan"><Ust>{ust}</Ust></Belir>
+    <View style={{ borderRadius: YARICAP.xl, backgroundColor: R[t.bg], overflow: 'hidden', padding: 22, paddingBottom: ozet?.length ? 18 : 22, gap: 12, marginTop: 6, marginBottom: 4 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', right: -18, top: -24, opacity: 0.13 }}>
+        <Ionicons name={t.ikon} size={170} color={vurgu} />
+      </View>
+      <Belir tur="yandan"><Ust renk={vurgu}>{ust}</Ust></Belir>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
         <View style={{ flex: 1, minWidth: 220 }}>
-          <KelimeKelime metin={baslik} hemen stil={{ fontFamily: YAZI.baslik, fontSize: 38, lineHeight: 44, fontWeight: '700', color: R.murekkep, letterSpacing: -1 }} />
+          <KelimeKelime metin={baslik} hemen stil={{ fontFamily: YAZI.gosteri, fontSize: 40, lineHeight: 46, color: R.murekkep, letterSpacing: -1 }} />
         </View>
         {sag}
       </View>
       {aciklama ? (
         <Belir gecikme={250}>
-          <Text style={{ fontSize: 15, lineHeight: 22, color: R.soluk, fontFamily: YAZI.govde, maxWidth: 560 }}>{aciklama}</Text>
+          <Text style={{ fontSize: 15, lineHeight: 22, color: R.metin, opacity: 0.8, fontFamily: YAZI.govde, maxWidth: 560 }}>{aciklama}</Text>
         </Belir>
+      ) : null}
+      {ozet?.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
+          {ozet.map((o) => (
+            <View key={o.etiket} style={{ backgroundColor: R.yuzey, borderRadius: YARICAP.m, paddingHorizontal: 14, paddingVertical: 8, minWidth: 92 }}>
+              <Text style={{ fontFamily: YAZI.gosteri, fontSize: 24, lineHeight: 28, color: vurgu }}>{o.deger}</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: R.soluk, fontFamily: YAZI.govde }}>{o.etiket}</Text>
+            </View>
+          ))}
+        </View>
       ) : null}
     </View>
   );
