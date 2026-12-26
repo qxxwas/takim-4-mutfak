@@ -21,7 +21,7 @@ import { NasilCalisir } from '../../bilesenler/ana/NasilCalisir';
 import { Altbilgi } from '../../bilesenler/ana/Altbilgi';
 import { UcusSaglayici } from '../../bilesenler/ana/Ucus';
 import { Olcum } from '../../lib/profil';
-import { API_TABANI, BICIMSIZ_YANIT, sorYanitiGecerli, sunucuHataMesaji } from '../../lib/apiIstemci';
+import { API_TABANI, BICIMSIZ_YANIT, sorGonder, sorYanitiGecerli, sunucuHataMesaji } from '../../lib/apiIstemci';
 
 const API = API_TABANI;
 /** Kasedeki karıştırmanın göz kırpması gibi görünmemesi için en kısa gösterim süresi (sahte ilerleme değildir; yüzde/adım gösterilmez). */
@@ -132,33 +132,15 @@ export default function AnaEkran() {
     let veri: ApiYanit = {};
     let hata: string | null = null;
     try {
-      const ctrl = new AbortController();
-      const zaman = setTimeout(() => ctrl.abort(), 30_000);
-      const res = await fetch(`${API}/api/sor`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          soru,
-          stok: stokGonder,
-          manuel,
-          satis: satisFiyatlari,
-          filtre,
-          secilen: malzemeler,
-        }),
-        signal: ctrl.signal,
-      });
-      clearTimeout(zaman);
-      try {
-        veri = await res.json();
-      } catch {
-        /* JSON değil: aşağıda durum koduna göre */
-      }
+      // Aynı seçim 5 dk içinde önbellekten gelir; Gemini kotası boşuna harcanmaz. Sunucu en geç ~10 sn'de yanıt verir.
+      const res = await sorGonder({ soru, stok: stokGonder, manuel, satis: satisFiyatlari, filtre, secilen: malzemeler }, 20_000);
+      veri = res.veri as ApiYanit;
       if (!res.ok) hata = sunucuHataMesaji(res.status, veri.hata);
       else if (veri.hata) hata = veri.hata;
       else if (!sorYanitiGecerli(veri)) hata = BICIMSIZ_YANIT;
     } catch (e) {
       const m = e instanceof Error ? `${e.name} ${e.message}` : '';
-      hata = /abort/i.test(m) ? 'İstek 30 saniyede yanıtlanmadı.' : 'Sunucuya bağlanılamadı; internet bağlantını kontrol et.';
+      hata = /abort/i.test(m) ? 'İstek 20 saniyede yanıtlanmadı.' : 'Sunucuya bağlanılamadı; internet bağlantını kontrol et.';
     }
     // Sunucuya hiç ulaşılamadıysa öneriler cihazda aynı algoritmayla sıralanır (yapay zekâ yorumu üretilmez).
     if (hata) {

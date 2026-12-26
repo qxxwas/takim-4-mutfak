@@ -670,6 +670,62 @@ export function tutarlarDogrulanabilir(cevap: string, baglam: string): boolean {
   return soru.every((v) => izinli.has(Math.round(v * 100)));
 }
 
+/** Model cevabının, kodla seçilmiş kartlara aykırı bilgi içerip içermediğini denetler (uydurma engeli). */
+export interface DenetimSonucu {
+  ok: boolean;
+  /** Reddedildiyse nedeni (günlük/test için; kullanıcıya gösterilmez) */
+  neden?: 'tutar' | 'besin_degeri' | 'sure' | 'malzeme' | 'alerjen_iddiasi';
+  ayrinti?: string;
+}
+
+const BESIN_IDDIASI = /(\d+(?:[.,]\d+)?\s*(?:kcal|kalori|cal\b|kj\b)|(?:kcal|kalori)[^.\n]{0,20}\d)/i;
+const HAYVANSAL = ['süt ürünleri', 'yumurta', 'balık', 'yumuşakça', 'kabuklu deniz ürünü'];
+// Cevaptaki olumsuz alerjen/diyet iddiaları: [iddia, ihlal sayılan alerjenler]
+const OLUMSUZ_ALERJEN_IDDIALARI: [RegExp, string[]][] = [
+  [/gluten\s*(?:siz|içermez|içermiyor|yok)|glutensiz/i, ['gluten']],
+  [/(?:süt|laktoz|süt ürünü)\s*(?:süz|içermez|içermiyor|yok)|laktozsuz|sütsüz/i, ['süt ürünleri']],
+  [/yumurta\s*(?:içermez|içermiyor|yok)|yumurtasız/i, ['yumurta']],
+  [/(?:fıstık|ceviz|fındık|badem|kuruyemiş|yemiş)[^.\n]{0,15}(?:içermez|içermiyor|yok)/i, ['sert kabuklu yemiş', 'yer fıstığı']],
+  [/\bvegan\b/i, HAYVANSAL],
+  [/vejetaryen/i, ['balık', 'yumuşakça', 'kabuklu deniz ürünü']],
+];
+
+const GENEL_MALZEMELER = new Set(['su', 'tuz', 'yag', 'seker']);
+
+export function modelCevabiDenetle(
+  cevap: string,
+  baglamMetni: string,
+  izinliMalzemeAdlari: string[],
+  onerilenAlerjenler: string[][],
+  soru = ''
+): DenetimSonucu {
+  if (!tutarlarDogrulanabilir(cevap, baglamMetni)) return { ok: false, neden: 'tutar' };
+  // Uygulamada besin değeri/kalori verisi yoktur; modelin yazdığı her kalori/kcal rakamı uydurmadır.
+  if (BESIN_IDDIASI.test(cevap)) return { ok: false, neden: 'besin_degeri', ayrinti: cevap.match(BESIN_IDDIASI)?.[0] };
+  // "X dk/dakika": süre kartlardaki ya da soruda geçen bir süreyle örtüşmeli (hesaplanmış toplam süre uydurmasını yakalar).
+  const izinliSayi = new Set([...[...baglamMetni.matchAll(/\|(\d+)dk\b/g)].map((m) => Number(m[1])), ...sayilar(soru)]);
+  for (const m of cevap.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:dk|dakika)/gi)) {
+    if (!izinliSayi.has(parseFloat(m[1].replace(',', '.')))) return { ok: false, neden: 'sure', ayrinti: m[0] };
+  }
+  // Katalogdaki bir malzeme adı cevapta geçiyor ama kartlarda, stokta ya da soruda yoksa uydurma sayılır.
+  const izinli = new Set([...izinliMalzemeAdlari, ...KATALOG.filter((k) => trNormalize(soru).includes(trNormalize(k.ad))).map((k) => k.ad)].map(trNormalize));
+  const metin = ' ' + trNormalize(cevap).replace(/[^a-z0-9 ]/g, ' ') + ' ';
+  for (const k of KATALOG) {
+    const ad = trNormalize(k.ad);
+    if (ad.length < 4 || GENEL_MALZEMELER.has(ad) || izinli.has(ad)) continue;
+    // 4+ harfli adlar Türkçe ek alabilir ("domatesli"); kısa adlar tam sözcük olmalı.
+    const bulundu = ad.length >= 6 ? metin.includes(' ' + ad) : metin.includes(' ' + ad + ' ');
+    if (!bulundu) continue;
+    // Kartlardaki bir malzeme adının parçası olarak geçiyorsa (ör. "peynir" ⊂ "beyaz peynir") uydurma değildir.
+    if ([...izinli].some((i) => i.includes(ad))) continue;
+    return { ok: false, neden: 'malzeme', ayrinti: k.ad };
+  }
+  for (const [rx, yasak] of OLUMSUZ_ALERJEN_IDDIALARI) {
+    if (rx.test(cevap) && onerilenAlerjenler.some((al) => al.some((x) => yasak.includes(x)))) return { ok: false, neden: 'alerjen_iddiasi', ayrinti: cevap.match(rx)?.[0] };
+  }
+  return { ok: true };
+}
+
 // ── Ana akış ─────────────────────────────────────────────────────────────────
 export async function asistanYanitla(girdi: AsistanGirdi, model: ModelSaglayici): Promise<AsistanCikti> {
   const kod = kodlaYanitla(girdi);
@@ -727,12 +783,21 @@ Yalnızca şu JSON'u yaz, başka hiçbir şey yazma:
 
   // Yalnızca bağlama giren adaylar kabul edilir (model arşivden rastgele kimlik uyduramaz); tekrarlar atılır.
   const gecerli = [...new Set(ayrik.ids)].filter((id) => adaylar.some((a) => a.ozet.id === id)).slice(0, 3);
-  if (ayrik.cevap && tutarlarDogrulanabilir(ayrik.cevap, baglamMetni)) {
+  const izinliAdlar = [
+    ...adaylar.flatMap((a) => a.ozet.malzemeAdlari),
+    ...stokSatirlari.map((x) => x.split(':')[0]),
+    ...(girdi.secilenMalzemeler ?? []).map((id) => KATALOG_BY_ID[id]?.ad ?? ''),
+  ];
+  const denetim = ayrik.cevap
+    ? modelCevabiDenetle(ayrik.cevap, baglamMetni, izinliAdlar, gecerli.map((id) => adaylar.find((a) => a.ozet.id === id)?.ozet.alerjenler ?? []), girdi.soru)
+    : { ok: false as const };
+  if (ayrik.cevap && denetim.ok) {
     // Model bazen kart kimliklerini ("t306") metne yazar; kullanıcı kimlik değil tarif adı görmeli.
     const okunur = ayrik.cevap.replace(/\bt\d{1,4}\b/g, (id) => tarifBul(id)?.ad ?? id);
     return { cevap: okunur.slice(0, 1500), tarifIdleri: gecerli, kaynak: 'model', gerekceler: gerekceler(adaylar, gecerli) };
   }
-  // Model bağlamda olmayan bir tutar yazdı: kodla üretilmiş kart cevabına dön.
+  // Model kartlarda olmayan bir bilgi (tutar, kalori, süre, malzeme, alerjen iddiası) yazdı: kodla üretilmiş kart cevabına dön.
+  if (!denetim.ok && 'neden' in denetim) console.error('model cevabı reddedildi', denetim.neden);
   const secili = hepsi.filter((t) => gecerli.includes(t.id));
   return {
     cevap: secili.length ? `Önerilen tarifler (kayıtlı kartlardan):\n\n${secili.map(kartSatiri).join('\n')}` : 'Sorunuzla eşleşen uygun tarif bulunamadı.',

@@ -42,6 +42,23 @@ function ozet(s: string): string {
 }
 export function onbellekTemizle() {
   onbellek.clear();
+  kesici = null;
+}
+
+// ── Devre kesici: kalıcı nitelikli hatalarda (geçersiz anahtar, yetki, model yok, kota) Google'a boşuna gidilmez ──
+// Her istek yeniden 401/429 alıp hem gecikme hem kota harcamasın diye, bu hatalardan sonra kısa süre Gemini atlanır
+// ve istek doğrudan yerel algoritmaya düşer. Başarılı bir çağrı kesiciyi sıfırlar. Bellek içidir (işlev örneği başına).
+const KESICI_SURELERI_MS: Record<string, number> = { ANAHTAR: 5 * 60_000, YETKI: 5 * 60_000, MODEL: 5 * 60_000, KOTA: 60_000, KOTA_GUNLUK: 10 * 60_000 };
+let kesici: { kod: string; bitis: number; mesaj: string; status: number } | null = null;
+export function kesiciDurumu(simdi = Date.now()): { kod: string; kalanSn: number } | null {
+  return kesici && kesici.bitis > simdi ? { kod: kesici.kod, kalanSn: Math.ceil((kesici.bitis - simdi) / 1000) } : null;
+}
+export function kesiciSifirla() {
+  kesici = null;
+}
+function kesiciKur(h: AsistanHatasi, gunluk: boolean) {
+  const sure = KESICI_SURELERI_MS[h.kod === 'KOTA' && gunluk ? 'KOTA_GUNLUK' : h.kod];
+  if (sure) kesici = { kod: h.kod, bitis: Date.now() + sure, mesaj: h.message, status: h.status };
 }
 
 /** Ortam değişkenindeki anahtarı temizler (tırnak/boşluk). Değer hiçbir yere yazılmaz. */
@@ -97,6 +114,7 @@ export const geminiSaglayici: ModelSaglayici = async (sistem, kullanici) => {
       503
     );
   const anaModel = etkinModel();
+  if (kesici && kesici.bitis > Date.now()) throw new AsistanHatasi(kesici.kod as AsistanHatasi['kod'], kesici.mesaj, kesici.status);
   const anahtarOnb = ozet(`${anaModel}\n${sistem}\n${kullanici}`);
   const onb = onbellek.get(anahtarOnb);
   if (onb && Date.now() - onb.zaman < ONBELLEK_MS) return onb.metin;
@@ -190,7 +208,9 @@ export const geminiSaglayici: ModelSaglayici = async (sistem, kullanici) => {
     // Anahtar sızmaz: Google hata gövdesi anahtarı içermez; yalnızca durum, neden ve model günlüğe yazılır.
     const neden = veri.error?.details?.find((d) => d.reason)?.reason ?? veri.error?.status ?? '';
     console.error('gemini hata', r.status, neden, model, (veri.error?.message ?? '').slice(0, 200));
-    throw geminiHatasi(r.status, veri, model);
+    const h = geminiHatasi(r.status, veri, model);
+    kesiciKur(h, /günlük/.test(h.message));
+    throw h;
   }
 
   const aday = veri.candidates?.[0];
@@ -209,6 +229,7 @@ export const geminiSaglayici: ModelSaglayici = async (sistem, kullanici) => {
       502
     );
   }
+  kesici = null;
   if (onbellek.size > 200) onbellek.clear();
   onbellek.set(anahtarOnb, { metin, zaman: Date.now() });
   return metin;

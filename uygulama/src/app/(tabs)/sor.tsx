@@ -13,7 +13,7 @@ import type { Renkler } from '../../lib/tema';
 import { tarifBul } from '../../lib/tarifVeri';
 import { GOLGE, MAX_GENISLIK, KATEGORI_RENK_ACIK, ND, YARICAP, YAZI } from '../../lib/tema';
 import { kullanilabilirStok } from '../../lib/stokIslem';
-import { API_TABANI, BICIMSIZ_YANIT, sorYanitiGecerli, sunucuHataMesaji } from '../../lib/apiIstemci';
+import { BICIMSIZ_YANIT, sorGonder, sorYanitiGecerli, sunucuHataMesaji } from '../../lib/apiIstemci';
 import { algoritmikYanit } from '../../ai/asistan';
 import { V2_TARIF_FOTOGRAFLARI } from '../../gorsel/kayit-v2';
 import { Image } from 'react-native';
@@ -227,22 +227,13 @@ export default function SorEkrani() {
     setBekliyor(true);
 
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 95000);
-
       // Gerçek stok, elle girilen fiyatlar ve satış fiyatları asistana bağlam olarak gönderilir; asistan fiyat/maliyet uydurmaz.
       const stok = kullanilabilirStok(uygStok).map((x) => ({ malzemeId: x.malzemeId, malzeme: x.malzeme, miktar_kg: x.miktar_kg, son_kullanma: x.son_kullanma }));
 
-      const res = await fetch(`${API_TABANI}/api/sor`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ soru: temiz, stok, manuel, satis: satisFiyatlari }),
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-
-      let veri: ApiYanit = {};
-      try { veri = await res.json(); } catch { /* JSON değil: aşağıda durum koduna göre */ }
+      // Sunucu işlevi en geç ~10 sn'de yanıt verir; istemci 20 sn bekler. Aynı soru 5 dk içinde önbellekten gelir.
+      const sonuc = await sorGonder({ soru: temiz, stok, manuel, satis: satisFiyatlari }, 20_000);
+      const res = { ok: sonuc.ok, status: sonuc.status };
+      let veri = sonuc.veri as ApiYanit;
       // Girdi hatası (400) kullanıcıya olduğu gibi gösterilir. Diğer tüm sunucu/yapay zekâ hatalarında (404, 429, 5xx,
       // biçimsiz yanıt) öneriler cihazda aynı yerel algoritmayla sıralanır ve bu açıkça belirtilir.
       const sunucuHatasi = !res.ok ? sunucuHataMesaji(res.status, veri.hata) : !sorYanitiGecerli(veri) ? BICIMSIZ_YANIT : null;

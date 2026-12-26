@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "build:web": "expo export --platform web",
     "type-check": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node tests/mantik.test.js && node tests/oneri.test.js && node tests/faz3.test.js && node tests/yeni.test.js && node tests/sefler.test.js && node tests/v2.test.js",
+    "test": "tsc -p tsconfig.test.json && node tests/mantik.test.js && node tests/oneri.test.js && node tests/faz3.test.js && node tests/yeni.test.js && node tests/sefler.test.js && node tests/v2.test.js && node tests/faz5.test.js",
     "netlify:dev": "netlify dev",
     "fiyat:test": "npx tsx scripts/fiyat-test.ts",
     "gemini:test": "npx tsx scripts/gemini-test.ts",

@@ -7,7 +7,7 @@ import { asistanYanitlaYedekli, secilenDogrula, filtreDogrula, hataMesaji, manue
 import { KATALOG_DONUSUM } from '../../src/lib/tarifVeri';
 import { manuelBirlestir } from '../../src/lib/fiyatMotoru';
 import { durumOku } from './_shared/depo';
-import { anahtarOku, etkinModel, geminiSaglayici, YEDEK_MODEL } from './_shared/gemini';
+import { anahtarOku, etkinModel, geminiSaglayici, kesiciDurumu, YEDEK_MODEL } from './_shared/gemini';
 import { sinirlayici } from './_shared/sinir';
 
 const json = (veri: unknown, status = 200) =>
@@ -22,7 +22,7 @@ const sinirAsildi = sinirlayici(12, 60_000);
 export default async (req: Request) => {
   if (req.method === 'GET') {
     // Sağlık kontrolü: yalnızca anahtarın TANIMLI olup olmadığı ve model adı döner (anahtarın kendisi değil).
-    return json({ durum: 'hazir', anahtarTanimli: !!anahtarOku(), model: etkinModel(), yedekModel: YEDEK_MODEL });
+    return json({ durum: 'hazir', anahtarTanimli: !!anahtarOku(), model: etkinModel(), yedekModel: YEDEK_MODEL, yzKesici: kesiciDurumu() });
   }
   if (req.method !== 'POST') return json({ hata: 'Yalnızca GET ve POST desteklenir.' }, 405);
   const ip = req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'yerel';

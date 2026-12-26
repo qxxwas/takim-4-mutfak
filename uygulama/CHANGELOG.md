@@ -1,3 +1,9 @@
+## V2 Faz 5 — gerçek kullanıma hazırlık
+- Yapay zekâ cevap denetimi genişletildi: uydurma TL, kalori/kcal, süre, kartlarda olmayan malzeme ve yanlış "glutensiz/vegan" iddiaları reddedilir (kod kartlarına düşülür).
+- Gemini devre kesici: geçersiz anahtar/yetki/kota sonrası Google'a boşuna gidilmez; `/api/sor` sağlık yanıtında `yzKesici`.
+- İstemci: `/api/sor` yanıt önbelleği (5 dk), özdeş eşzamanlı isteklerin birleştirilmesi, 20 sn zaman aşımı.
+- Testler: `tests/faz5.test.js` (veri + simülasyon, ayrı raporlanır), `scripts/gercek-api-testi.js` (gerçek ağ). Rehber: `docs/ANAHTAR-YENILEME.md`.
+
 # Değişiklik günlüğü
 
 ## Faz 4–8: Uygulama, yapay zekâ ölçümü, tanıtım sayfası, veri ve yayın hazırlığı (2026-12-14)
