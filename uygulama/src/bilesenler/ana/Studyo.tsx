@@ -160,7 +160,8 @@ const Kiler = memo(forwardRef<TextInput, { genis: boolean; secili: string[]; ekl
 
   const hedefKaro = genis ? 96 : width < 380 ? 76 : 84;
   const sutun = Math.max(3, Math.floor((izgaraGenislik || width - 40) / hedefKaro));
-  const karo = Math.floor(((izgaraGenislik || width - 40) - (sutun - 1) * 6) / sutun);
+  // İlk (statik) çizimde genişlik 0 gelebilir: negatif karo boyutu SVG hatası üretiyordu (alt sınır).
+  const karo = Math.max(56, Math.floor(((izgaraGenislik || width - 40) - (sutun - 1) * 6) / sutun));
   // Izgara, BLOK_SATIR satırlık bloklara bölünür; web'de yalnızca görünür alana yakın blokların karoları çizilir.
   const bloklar = useMemo(() => {
     const n = sutun * BLOK_SATIR;
@@ -601,7 +602,7 @@ function Tezgah({
     bildir(`Stoktan ${eklenebilir.length} malzeme eklendi (SKT'si geçenler hariç).`, 'basari');
   };
 
-  const kaseBoyut = genis ? Math.min(330, Math.max(240, ((Math.min(width, GENIS_ALAN + 64) - 64 - 18) * 0.35) - 44)) : Math.min(width - 72, 330);
+  const kaseBoyut = genis ? Math.min(330, Math.max(240, ((Math.min(width, GENIS_ALAN + 64) - 64 - 18) * 0.35) - 44)) : Math.max(180, Math.min(width - 72, 330)); // statik çizimde width 0 olabilir
   // Renk nesnesi temaya bağlı olarak bir kez kurulur (kasenin statik katmanları her seçimde yeniden çizilmesin).
   const kaseRenk: KaseRenk = useMemo(
     () =>

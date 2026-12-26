@@ -1,4 +1,4 @@
-// Ana sayfa: kompakt giriş → yapay zekâ tarif stüdyosu (kiler + kase) → tarif sonuçları → mutfağın bugünü → nasıl çalışır → alt bilgi.
+// Ana sayfa (V2): sinematik yemek dünyaları vitrini → kompakt giriş → yapay zekâ tarif stüdyosu (kiler + kase) → tarif sonuçları → mutfağın bugünü → nasıl çalışır → alt bilgi.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, useWindowDimensions, type TextInput } from 'react-native';
 import type Animated from 'react-native-reanimated';
@@ -9,6 +9,7 @@ import { kullanilabilirStok, stokDegeri, tuketimIstatistik } from '../../lib/sto
 import { kayitSec, type TarifMaliyet } from '../../lib/fiyatMotoru';
 import { Sahne } from '../../lib/gezinme';
 import { Hero } from '../../bilesenler/ana/Hero';
+import { Vitrin } from '../../bilesenler/ana/Vitrin';
 import { MobilKaseCubugu, TarifStudyosu, gorunumeKaydir } from '../../bilesenler/ana/Studyo';
 import { BOS_SECENEK, TarifSonuclari, kapsamaSirala, secenegeUygun, sonucListesi, type StudyoSecenek, type Uretim } from '../../bilesenler/ana/TarifSonuclari';
 import { useTumEslesmeler } from '../../lib/eslesmeler';
@@ -218,6 +219,7 @@ export default function AnaEkran() {
     <View style={{ flex: 1, backgroundColor: R.arkaplan }}>
       <UcusSaglayici>
       <Sahne ref={kaydir} contentContainerStyle={{ paddingBottom: 0 }}>
+        <Olcum id="Vitrin"><Vitrin /></Olcum>
         <Olcum id="Hero"><Hero ozet={heroOzet} /></Olcum>
         <View onLayout={(e) => (studyoY.current = e.nativeEvent.layout.y)}>
           <Olcum id="Stüdyo (kiler + tezgâh)"><TarifStudyosu

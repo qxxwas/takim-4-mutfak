@@ -4,8 +4,8 @@ import type { PropsWithChildren } from 'react';
 // Copied to /fonts/Ionicons.ttf at build time to avoid %40 URL-encoding issue on Netlify CDN.
 const IONICONS_FONT_PATH = '/fonts/Ionicons.ttf';
 
-// Bricolage Grotesque (başlık) + Instrument Serif (vurgu) + Manrope (gövde). Yüklenemezse tema.ts'deki yedek yazı tiplerine düşer.
-const YAZI_TIPLERI = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap';
+// Fraunces (V2 vitrin gösterim başlıkları) + Bricolage Grotesque (başlık) + Instrument Serif (vurgu) + Manrope (gövde). Yüklenemezse tema.ts'deki yedek yazı tiplerine düşer.
+const YAZI_TIPLERI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap';
 
 const css = `
   @font-face {

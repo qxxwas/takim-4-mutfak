@@ -86,6 +86,12 @@ export const YAZI = {
     ios: 'Avenir Next',
     default: 'sans-serif-medium',
   }) as string,
+  /** V2: büyük gösterim başlıkları (vitrin) için karakterli, optik boyutlu serif */
+  gosteri: Platform.select({
+    web: '"Fraunces", "Instrument Serif", "Iowan Old Style", Georgia, serif',
+    ios: 'Georgia',
+    default: 'serif',
+  }) as string,
   /** Vurgu kelimeleri için eğik serif */
   vurgu: Platform.select({
     web: '"Instrument Serif", "Iowan Old Style", Georgia, serif',
