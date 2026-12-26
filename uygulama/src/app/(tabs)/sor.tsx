@@ -15,6 +15,8 @@ import { GOLGE, MAX_GENISLIK, KATEGORI_RENK_ACIK, ND, YARICAP, YAZI } from '../.
 import { kullanilabilirStok } from '../../lib/stokIslem';
 import { API_TABANI, BICIMSIZ_YANIT, sorYanitiGecerli, sunucuHataMesaji } from '../../lib/apiIstemci';
 import { algoritmikYanit } from '../../ai/asistan';
+import { V2_TARIF_FOTOGRAFLARI } from '../../gorsel/kayit-v2';
+import { Image } from 'react-native';
 import { LogoIsareti, SayfaGecisi, useSahneBosluk } from '../../lib/gezinme';
 import { KategoriTabagi } from '../../gorsel/parcalar';
 import { KelimeKelime } from '../../lib/hareket';
@@ -24,14 +26,14 @@ const MAX_KARAKTER = 2000;
 const KAPSAM_DISI_NOTU = 'Yerel öneri sistemi bu soruyu tarif, stok, alerjen veya maliyet sorusu olarak anlayamadı; alakasız tarif gösterilmedi. Malzeme ya da yemek türü yazarak tekrar deneyebilirsin.';
 
 const HAZIR_SORULAR = [
-  { metin: 'En ucuz 5 yemek', kisalt: 'En ucuz 5 yemek hangisi?' },
-  { metin: '5000 TL bütçeyle ne yapılır?', kisalt: '5000 TL bütçem var, hangi yemekleri yapabilirim?' },
-  { metin: '20 kişilik mercimek çorbası', kisalt: '20 kişilik mercimek çorbası için ne kadar malzeme gerekir?' },
-  { metin: 'Eksik malzemeler', kisalt: 'Stoğumdaki eksik malzemeler neler?' },
-  { metin: 'SKT yaklaşanlar', kisalt: 'Son kullanma tarihi yaklaşan malzemelerle ne pişirebilirim?' },
-  { metin: 'En kârlı yemek', kisalt: 'En kârlı yemek hangisi?' },
-  { metin: 'Haftalık menü', kisalt: 'Stoğuma göre haftalık menü önerir misin?' },
-  { metin: 'Maliyeti nasıl düşürürüm?', kisalt: 'Menü maliyetini nasıl düşürebilirim?' },
+  { ikon: 'cash-outline' as const, metin: 'En ucuz 5 yemek', kisalt: 'En ucuz 5 yemek hangisi?' },
+  { ikon: 'wallet-outline' as const, metin: '5000 TL bütçeyle ne yapılır?', kisalt: '5000 TL bütçem var, hangi yemekleri yapabilirim?' },
+  { ikon: 'people-outline' as const, metin: '20 kişilik mercimek çorbası', kisalt: '20 kişilik mercimek çorbası için ne kadar malzeme gerekir?' },
+  { ikon: 'alert-circle-outline' as const, metin: 'Eksik malzemeler', kisalt: 'Stoğumdaki eksik malzemeler neler?' },
+  { ikon: 'hourglass-outline' as const, metin: 'SKT yaklaşanlar', kisalt: 'Son kullanma tarihi yaklaşan malzemelerle ne pişirebilirim?' },
+  { ikon: 'trending-up-outline' as const, metin: 'En kârlı yemek', kisalt: 'En kârlı yemek hangisi?' },
+  { ikon: 'calendar-outline' as const, metin: 'Haftalık menü', kisalt: 'Stoğuma göre haftalık menü önerir misin?' },
+  { ikon: 'trending-down-outline' as const, metin: 'Maliyeti nasıl düşürürüm?', kisalt: 'Menü maliyetini nasıl düşürebilirim?' },
 ];
 
 type Mesaj = {
@@ -104,7 +106,7 @@ function MiniTarifKarti({ tarifId }: { tarifId: string }) {
       <Pressable onPressIn={basIni} onPressOut={basSon}>
         <Animated.View style={[miniStyles.kart, { transform: [{ scale: skala }] }]}>
           <View style={[miniStyles.ikon, { backgroundColor: koyu ? RENKLER.yuzey2 : KATEGORI_RENK_ACIK[tarif.kategori] ?? RENKLER.yuzey2 }]}>
-            <KategoriTabagi kategori={tarif.kategori} boyut={34} koyu={koyu} />
+            {V2_TARIF_FOTOGRAFLARI[tarif.id] ? <Image source={V2_TARIF_FOTOGRAFLARI[tarif.id]} resizeMode="contain" accessibilityIgnoresInvertColors style={{ width: 42, height: 42 }} /> : <KategoriTabagi kategori={tarif.kategori} boyut={34} koyu={koyu} />}
           </View>
           <View style={miniStyles.bilgi}>
             <Text style={miniStyles.ad} numberOfLines={1}>{tarif.ad}</Text>
@@ -210,6 +212,8 @@ export default function SorEkrani() {
   }, [mesajlar]);
 
   useEffect(() => {
+    // Boş karşılama ekranında en üste kalır; yalnızca sohbet varken sona kayar.
+    if (mesajlar.length === 0 && !bekliyor) return;
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: !skip }), 80);
   }, [mesajlar, bekliyor]);
 
@@ -295,12 +299,19 @@ export default function SorEkrani() {
           {/* Boş durum: hazır sorular */}
           {mesajlar.length === 0 && !bekliyor && (
             <View style={styles.bosBaslangic}>
-              <LogoIsareti boyut={56} renk={RENKLER.olive} vurgu={RENKLER.terracotta} />
-              <KelimeKelime metin="Ne sormak istersiniz?" hemen stil={styles.bosBaslik} />
-              <Text style={styles.bosAlt}>Tarif, stok veya maliyet hakkında sorun</Text>
+              <View style={{ width: '100%', borderRadius: YARICAP.xl, backgroundColor: RENKLER.erikBg, padding: 24, gap: 10, overflow: 'hidden' }}>
+                <View pointerEvents="none" style={{ position: 'absolute', right: -14, top: -20, opacity: 0.14 }}>
+                  <Ionicons name="sparkles-outline" size={170} color={RENKLER.erik} />
+                </View>
+                <LogoIsareti boyut={44} renk={RENKLER.olive} vurgu={RENKLER.terracotta} />
+                <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 2, color: RENKLER.erik, fontFamily: YAZI.govde }}>MUTFAK ASİSTANI</Text>
+                <KelimeKelime metin="Ne pişirsek?" hemen stil={{ fontFamily: YAZI.gosteri, fontSize: 42, lineHeight: 48, color: RENKLER.murekkep, letterSpacing: -1 }} />
+                <Text style={{ fontSize: 15, lineHeight: 22, color: RENKLER.metin, opacity: 0.8, fontFamily: YAZI.govde, maxWidth: 520 }}>Stoğundaki malzemelere, tarif arşivine ve gerçek fiyatlara bakarak cevap verir. Tarif, stok veya maliyet hakkında sor.</Text>
+              </View>
               <View style={styles.hazirlar}>
-                {HAZIR_SORULAR.map((s) => (
-                  <Pressable key={s.kisalt} style={styles.hazirPil} onPress={() => gonder(s.kisalt)}>
+                {HAZIR_SORULAR.map((s, i) => (
+                  <Pressable key={s.kisalt} style={styles.hazirPil} onPress={() => gonder(s.kisalt)} accessibilityRole="button">
+                    <Ionicons name={s.ikon} size={20} color={RENKLER.erik} />
                     <Text style={styles.hazirPilMetin}>{s.metin}</Text>
                   </Pressable>
                 ))}
@@ -382,7 +393,7 @@ const stilFab = (RENKLER: Renkler) => StyleSheet.create({
   konteyner: { flex: 1, backgroundColor: RENKLER.arkaplan },
   icerikAlani: {
     flex: 1,
-    maxWidth: MAX_GENISLIK,
+    maxWidth: 860,
     alignSelf: 'center' as const,
     width: '100%',
   },
@@ -394,12 +405,17 @@ const stilFab = (RENKLER: Renkler) => StyleSheet.create({
   bosBaslangic: { alignItems: 'center', paddingTop: 24, gap: 12 },
   bosBaslik: { fontSize: 36, lineHeight: 42, fontWeight: '700', color: RENKLER.murekkep, fontFamily: YAZI.baslik, letterSpacing: -1 },
   bosAlt: { fontSize: 15, color: RENKLER.soluk, textAlign: 'center', fontFamily: YAZI.govde },
-  hazirlar: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 },
+  hazirlar: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 8 },
   hazirPil: {
+    flexGrow: 1,
+    flexBasis: 240,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     backgroundColor: RENKLER.yuzey,
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 11,
+    borderRadius: 22,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
     borderWidth: 1,
     borderColor: RENKLER.tan,
   },
@@ -412,7 +428,7 @@ const stilFab = (RENKLER: Renkler) => StyleSheet.create({
 
   asistanIkon: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: RENKLER.olive,
+    backgroundColor: RENKLER.erik,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0, marginTop: 2,
   },

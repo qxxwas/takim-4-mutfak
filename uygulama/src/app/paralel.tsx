@@ -92,7 +92,7 @@ export default function ParalelEkrani() {
 
   return (
     <ScrollView style={s.kok} contentContainerStyle={s.icerik}>
-      <SayfaBasligi ust="PARALEL PİŞİRME" baslik="Hepsi aynı anda hazır" aciklama="Birden fazla yemek seç; aşçı, ocak ve fırın sayına göre hepsinin yaklaşık aynı anda servise hazır olacağı bir plan çıkarılır." />
+      <SayfaBasligi tema="plan" ust="PARALEL PİŞİRME" baslik="Hepsi aynı anda hazır" aciklama="Birden fazla yemek seç; aşçı, ocak ve fırın sayına göre hepsinin yaklaşık aynı anda servise hazır olacağı bir plan çıkarılır." />
 
       <Bolum baslik={`Yemekler (${secili.length}/${EN_COK_YEMEK})`}>
         <AramaKutusu deger={arama} degistir={setArama} placeholder="Tarif ara (en az 2 harf)" />

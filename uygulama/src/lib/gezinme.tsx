@@ -58,6 +58,10 @@ export function SayfaGecisi({ children }: { children: ReactNode }) {
   const azalt = useHareketAzalt();
   const { height } = useWindowDimensions();
   const p = useSharedValue(azalt ? 1 : 0);
+  // "Hareketi azalt" tercihi ilk çizimden sonra çözülebilir (web); o durumda içerik asla gizli kalmamalı.
+  useEffect(() => {
+    if (azalt) p.value = 1;
+  }, [azalt]);
   useFocusEffect(
     useCallback(() => {
       if (azalt) return;

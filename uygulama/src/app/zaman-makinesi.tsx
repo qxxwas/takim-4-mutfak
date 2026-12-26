@@ -49,7 +49,7 @@ export default function ZamanMakinesiEkrani() {
 
   return (
     <ScrollView style={s.kok} contentContainerStyle={s.icerik}>
-      <SayfaBasligi ust="ZAMAN MAKİNESİ" baslik="Mutfağın yarın nasıl olacak?" aciklama="Stokta girdiğin son kullanma tarihlerine göre ürünlerin ileri tarihlerdeki durumunu görürsün. Tarihi girilmemiş ürünler için tahmin yapılmaz." />
+      <SayfaBasligi tema="plan" ust="ZAMAN MAKİNESİ" baslik="Mutfağın yarın nasıl olacak?" aciklama="Stokta girdiğin son kullanma tarihlerine göre ürünlerin ileri tarihlerdeki durumunu görürsün. Tarihi girilmemiş ürünler için tahmin yapılmaz." />
       {!hazir ? null : hicBirsey ? (
         <BosDurum baslik="Stokta ürün yok" aciklama="Zaman makinesi stoktaki ürünlerle çalışır. Önce Stok ekranından ürün ekle." eylem={<Dugme metin="Stoğa git" onPress={() => router.navigate('/stok' as never)} />} />
       ) : (

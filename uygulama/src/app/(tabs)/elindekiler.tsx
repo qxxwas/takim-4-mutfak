@@ -11,6 +11,8 @@ import { useTumEslesmeler } from '../../lib/eslesmeler';
 import { sirala, type EslesmeSonucu, type SiralamaAnahtari } from '../../lib/eslestirme';
 import { gramYaz, tl, yuzde } from '../../lib/bicim';
 import { BosDurum, Cip, HataBandi, SayfaBasligi, useStil } from '../../lib/ui';
+import { Image } from 'react-native';
+import { V2_TARIF_FOTOGRAFLARI } from '../../gorsel/kayit-v2';
 import { Belir } from '../../lib/hareket';
 
 const SIRALAMALAR: { k: SiralamaAnahtari; e: string }[] = [
@@ -24,7 +26,7 @@ const stiller = (R: Renkler) => ({
   ozetKutu: { flex: 1, borderRadius: YARICAP.l, padding: 18, gap: 2 },
   baslik: { fontSize: 24, fontWeight: '700' as const, color: R.murekkep, fontFamily: YAZI.baslik, letterSpacing: -0.4, marginTop: 14 },
   kart: { backgroundColor: R.yuzey, borderRadius: YARICAP.l, padding: 18, gap: 8, borderWidth: 1, borderColor: R.tan },
-  ad: { fontSize: 19, fontWeight: '700' as const, color: R.murekkep, flex: 1, fontFamily: YAZI.baslik, letterSpacing: -0.3 },
+  ad: { fontSize: 21, color: R.murekkep, flex: 1, fontFamily: YAZI.gosteri, lineHeight: 25 },
   alt: { fontSize: 13, color: R.soluk, lineHeight: 19, fontFamily: YAZI.govde },
   satir: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: 10 },
   cubukDis: { height: 6, backgroundColor: R.yuzey2, borderRadius: 3, overflow: 'hidden' as const },
@@ -40,7 +42,7 @@ function Kart({ e }: { e: EslesmeSonucu }) {
       <Pressable onPressIn={basIni} onPressOut={basSon} accessibilityRole="link" accessibilityLabel={`${t.ad}, uyum ${yuzde(e.uyum, 0)}`}>
         <Animated.View style={[s.kart, { transform: [{ scale: skala }] }]}>
           <View style={s.satir}>
-            <KategoriTabagi kategori={t.kategori} boyut={40} koyu={koyu} />
+            {V2_TARIF_FOTOGRAFLARI[t.id] ? <Image source={V2_TARIF_FOTOGRAFLARI[t.id]} resizeMode="contain" accessibilityIgnoresInvertColors style={{ width: 52, height: 52 }} /> : <KategoriTabagi kategori={t.kategori} boyut={40} koyu={koyu} />}
             <Text style={s.ad}>{t.ad}</Text>
             <Text style={{ fontSize: 13, fontWeight: '800', color: e.hazir ? R.basari : R.uyariMetin }}>{yuzde(e.uyum, 0)}</Text>
           </View>
@@ -91,7 +93,7 @@ export default function ElindekilerEkrani() {
   return (
     <View style={s.kok}>
       <Sahne contentContainerStyle={s.icerik}>
-        <SayfaBasligi ust="Stoğuna göre" baslik="Elimdekiler." aciklama="Stoğundaki miktarlarla hangi tarifleri hemen yapabileceğini ve eksikleri tamamlamanın maliyetini gör." />
+        <SayfaBasligi tema="elde" ust="Stoğuna göre" baslik="Elimdekiler." aciklama="Stoğundaki miktarlarla hangi tarifleri hemen yapabileceğini ve eksikleri tamamlamanın maliyetini gör." />
         <Belir tur="olcek">
         <View style={s.ozetSatir}>
           <View style={[s.ozetKutu, { backgroundColor: R.basariBg }]}>

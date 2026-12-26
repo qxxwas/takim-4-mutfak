@@ -14,10 +14,14 @@ import { tl, yuzde } from '../../lib/bicim';
 import { AramaKutusu, BosDurum, Cip, HataBandi, Iskelet, SayfaBasligi, useStil } from '../../lib/ui';
 import { SayfaGecisi, useSahneBosluk, useSahneKaydirma } from '../../lib/gezinme';
 import { KategoriTabagi } from '../../gorsel/parcalar';
-import { DUNYA_BY_ID, dunyaKimligiMi, dunyaUygun, type DunyaKimligi } from '../../lib/dunyalar';
+import { Image } from 'react-native';
+import { V2_TARIF_FOTOGRAFLARI } from '../../gorsel/kayit-v2';
+import { MalzemeGlif } from '../../gorsel/sahneler';
+import { DUNYALAR, DUNYA_BY_ID, dunyaKimligiMi, dunyaUygun, type DunyaKimligi } from '../../lib/dunyalar';
 import { KATEGORILER as TARIF_KATEGORILERI, MUTFAK_GRUPLARI, mutfakUygun, aramaBicimi, tarifAramaUygun, SURE_DILIMLERI, ZORLUKLAR, sureUygun, type SureDilimi, type Zorluk } from '../../lib/tarifVeri';
 
 const KATEGORILER = ['Tümü', ...TARIF_KATEGORILERI];
+const ALERJENLER = ['gluten', 'süt ürünleri', 'yumurta', 'sert kabuklu yemiş', 'soya', 'susam', 'balık', 'kabuklu deniz ürünü', 'yer fıstığı'];
 const UYUM_ESIKLERI = [0, 50, 80];
 const SIRALAMALAR: { k: SiralamaAnahtari; e: string }[] = [
   { k: 'uyum', e: 'Uyum' }, { k: 'maliyet', e: 'En düşük maliyet' }, { k: 'sure', e: 'Süre' }, { k: 'eksik', e: 'Az eksik' }, { k: 'karlilik', e: 'Kârlılık' },
@@ -36,34 +40,47 @@ const stiller = (R: Renkler) => ({
   rozet: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
 });
 
-function TarifKarti({ e, favori, favoriDegistir, sira }: { e: EslesmeSonucu; favori: boolean; favoriDegistir: (id: string) => void; sira: number }) {
+export function TarifKarti({ e, favori, favoriDegistir, sira }: { e: EslesmeSonucu; favori: boolean; favoriDegistir: (id: string) => void; sira: number }) {
   const s = useStil(stiller);
   const { R, koyu } = useUygulama();
   const { skala, basIni, basSon } = useBasmaAnim();
   const t = e.tarif as (typeof TARIFLER)[number];
+  const foto = V2_TARIF_FOTOGRAFLARI[t.id];
+  const zemin = koyu ? R.yuzey2 : KATEGORI_RENK_ACIK[t.kategori] ?? R.yuzey2;
+  const fiyat = e.maliyet.porsiyonBasi;
   return (
     <Reanimated.View entering={FadeInDown.delay(Math.min(sira, 8) * 60).springify().damping(18)} style={{ flex: 1 }}>
     <Link href={`/tarif/${t.id}`} asChild>
       <Pressable onPressIn={basIni} onPressOut={basSon} accessibilityRole="link" accessibilityLabel={`${t.ad} tarifi`}>
         <Animated.View style={[s.kart, { transform: [{ scale: skala }] }]}>
-          <View style={[s.foto, { backgroundColor: koyu ? R.yuzey2 : KATEGORI_RENK_ACIK[t.kategori] ?? R.yuzey2 }]}><KategoriTabagi kategori={t.kategori} boyut={76} koyu={koyu} /></View>
+          <View style={[s.foto, { backgroundColor: zemin, width: 118 }]}>
+            {foto ? <Image source={foto} resizeMode="contain" accessibilityIgnoresInvertColors style={{ width: 108, height: 108 }} /> : <KategoriTabagi kategori={t.kategori} boyut={84} koyu={koyu} />}
+          </View>
           <View style={s.govde}>
             <View style={s.satir}>
-              <Text style={[s.ad, { flex: 1 }]} numberOfLines={2}>{t.ad}</Text>
+              <Text style={{ fontSize: 10.5, fontWeight: '800', letterSpacing: 1.4, color: R.terracotta, fontFamily: YAZI.govde, textTransform: 'uppercase', flex: 1 }} numberOfLines={1}>{t.kategori} · {t.mutfak}</Text>
               <Pressable onPress={() => favoriDegistir(t.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={favori ? 'Favorilerden çıkar' : 'Favorilere ekle'}>
                 <Ionicons name={favori ? 'heart' : 'heart-outline'} size={20} color={favori ? R.terracotta : R.soluk} />
               </Pressable>
             </View>
-            <Text style={s.alt} numberOfLines={1}>{t.kategori} · {t.mutfak} · {t.hazirlamaSuresi} dk · {t.zorluk} · {t.porsiyonSayisi} porsiyon</Text>
+            <Text style={[s.ad, { fontFamily: YAZI.gosteri, fontWeight: '400', fontSize: 21, lineHeight: 25 }]} numberOfLines={2}>{t.ad}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              <Mini ikon="time-outline" metin={`${t.hazirlamaSuresi} dk`} />
+              <Mini ikon="people-outline" metin={`${t.porsiyonSayisi} porsiyon`} />
+              <Mini ikon="speedometer-outline" metin={t.zorluk} />
+            </View>
             <View style={s.satir}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: e.maliyet.porsiyonBasi === null ? R.uyariMetin : R.olive }}>
-                {e.maliyet.porsiyonBasi === null ? 'Fiyat bilgisi alınamadı' : `${tl(e.maliyet.porsiyonBasi)} / porsiyon`}
+              <Text style={{ fontSize: 13, fontWeight: '800', color: fiyat === null ? R.uyariMetin : R.olive, fontFamily: YAZI.govde }}>
+                {fiyat === null ? 'Fiyat bilgisi alınamadı' : `${tl(fiyat)} / porsiyon`}
               </Text>
               <View style={[s.rozet, { backgroundColor: e.hazir ? R.basariBg : R.uyariBg }]}>
-                <Text style={{ fontSize: 11, fontWeight: '700', color: e.hazir ? R.basari : R.uyariMetin }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: e.hazir ? R.basari : R.uyariMetin }}>
                   {e.hazir ? 'Hazır' : `${e.eksikSayisi} eksik`} · {yuzde(e.uyum, 0)}
                 </Text>
               </View>
+            </View>
+            <View style={{ height: 4, backgroundColor: R.yuzey2, borderRadius: 2, overflow: 'hidden' }}>
+              <View style={{ height: '100%', width: `${Math.min(100, Math.max(2, e.uyum))}%`, backgroundColor: e.hazir ? R.basari : R.terracotta }} />
             </View>
             {e.maliyet.brutMarjYuzde !== null ? <Text style={s.alt}>Brüt marj {yuzde(e.maliyet.brutMarjYuzde)}</Text> : null}
           </View>
@@ -74,9 +91,19 @@ function TarifKarti({ e, favori, favoriDegistir, sira }: { e: EslesmeSonucu; fav
   );
 }
 
+function Mini({ ikon, metin }: { ikon: React.ComponentProps<typeof Ionicons>['name']; metin: string }) {
+  const { R } = useUygulama();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Ionicons name={ikon} size={13} color={R.soluk} />
+      <Text style={{ fontSize: 12.5, fontWeight: '700', color: R.metin, fontFamily: YAZI.govde }}>{metin}</Text>
+    </View>
+  );
+}
+
 export default function TariflerEkrani() {
   const s = useStil(stiller);
-  const { R, favoriler, favoriDegistir, satisFiyatlari, fiyatDurum, fiyatYenile, hazir } = useUygulama();
+  const { R, koyu, favoriler, favoriDegistir, satisFiyatlari, fiyatDurum, fiyatYenile, hazir } = useUygulama();
   const genis = useWindowDimensions().width >= 900;
   const bosluk = useSahneBosluk();
   const { onScroll } = useSahneKaydirma();
@@ -89,6 +116,7 @@ export default function TariflerEkrani() {
   const [zorluk, setZorluk] = useState<Zorluk | 'Tümü'>('Tümü');
   const [uyumMin, setUyumMin] = useState(0);
   const [eksiksiz, setEksiksiz] = useState(false);
+  const [alerjenYok, setAlerjenYok] = useState<string[]>([]);
   const [filtreAcik, setFiltreAcik] = useState(false);
   // Ana sayfa vitrininden gelen "dünya" filtresi (?dunya=italyan). Bilinmeyen değer yok sayılır.
   const params = useLocalSearchParams<{ dunya?: string }>();
@@ -102,9 +130,9 @@ export default function TariflerEkrani() {
     setDunya(null);
     router.setParams({ dunya: undefined } as never);
   };
-  const ekFiltreSayisi = (mutfak !== 'Tümü' ? 1 : 0) + (sure !== 'hepsi' ? 1 : 0) + (zorluk !== 'Tümü' ? 1 : 0) + (uyumMin > 0 ? 1 : 0) + (eksiksiz ? 1 : 0);
+  const ekFiltreSayisi = (mutfak !== 'Tümü' ? 1 : 0) + (sure !== 'hepsi' ? 1 : 0) + (zorluk !== 'Tümü' ? 1 : 0) + (uyumMin > 0 ? 1 : 0) + (eksiksiz ? 1 : 0) + (alerjenYok.length ? 1 : 0);
   const filtreleriTemizle = () => {
-    setArama(''); dunyaKaldir(); setKategori('Tümü'); setSadeceFavori(false); setMutfak('Tümü'); setSure('hepsi'); setZorluk('Tümü'); setUyumMin(0); setEksiksiz(false);
+    setArama(''); dunyaKaldir(); setKategori('Tümü'); setSadeceFavori(false); setMutfak('Tümü'); setSure('hepsi'); setZorluk('Tümü'); setUyumMin(0); setEksiksiz(false); setAlerjenYok([]);
   };
 
   const tumu = useTumEslesmeler();
@@ -121,11 +149,12 @@ export default function TariflerEkrani() {
       if (!sureUygun(t.hazirlamaSuresi, sure)) return false;
       if (uyumMin > 0 && e.uyum < uyumMin) return false;
       if (eksiksiz && !e.hazir) return false;
+      if (alerjenYok.length && alerjenYok.some((a) => t.alerjenler.includes(a))) return false;
       if (sadeceFavori && !favoriler.includes(t.id)) return false;
       return tarifAramaUygun(t, q);
     });
     return sirala(f, sirala_);
-  }, [tumu, ertelenenArama, kategori, mutfak, zorluk, sure, uyumMin, eksiksiz, sadeceFavori, favoriler, sirala_, dunya]);
+  }, [tumu, ertelenenArama, kategori, mutfak, zorluk, sure, uyumMin, eksiksiz, alerjenYok, sadeceFavori, favoriler, sirala_, dunya]);
 
   return (
     <View style={s.kok}>
@@ -145,14 +174,25 @@ export default function TariflerEkrani() {
         contentContainerStyle={[s.liste, { paddingTop: bosluk.ust, paddingBottom: bosluk.alt, maxWidth: genis ? GENIS_ALAN : MAX_GENISLIK }]}
         ListHeaderComponent={
           <View style={s.ust}>
-            <SayfaBasligi ust="Tarif arşivi" baslik="Tarifler." aciklama={`${TARIFLER.length} kayıtlı tarif. Maliyetler gerçek fiyatlarla, uyum stoğundaki miktarlarla hesaplanır.`} />
+            <SayfaBasligi tema="tarif" ust="Tarif arşivi" baslik="Tarifler." aciklama="Maliyetler gerçek fiyatlarla, uyum stoğundaki miktarlarla hesaplanır." ozet={[{ etiket: 'kayıtlı tarif', deger: String(TARIFLER.length) }, { etiket: 'gösterilen', deger: String(gorunen.length) }, { etiket: 'favori', deger: String(favoriler.length) }]} />
             <AramaKutusu deger={arama} degistir={setArama} placeholder="Tarif veya malzeme ara…" />
-            {dunya ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <Text style={s.alt}>Ana sayfadan:</Text>
-                <Cip etiket={`${DUNYA_BY_ID[dunya].ad} dünyası ×`} aktif onPress={dunyaKaldir} />
-              </View>
-            ) : null}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+              {DUNYALAR.map((d) => {
+                const aktif = dunya === d.id;
+                const pal = koyu ? d.koyu : d.acik;
+                return (
+                  <Pressable key={d.id} onPress={() => (aktif ? dunyaKaldir() : setDunya(d.id))} accessibilityRole="button" accessibilityState={{ selected: aktif }} accessibilityLabel={`${d.ad} dünyası`} style={{ paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: aktif ? pal.zemin : R.yuzey, borderWidth: 1, borderColor: aktif ? pal.vurgu : R.tan }}>
+                    <Text style={{ fontFamily: YAZI.gosteri, fontSize: 16, color: aktif ? pal.metin : R.murekkep }}>{d.ad}</Text>
+                  </Pressable>
+                );
+              })}
+              <Link href={"/favoriler" as never} asChild>
+                <Pressable accessibilityRole="link" accessibilityLabel="Favorilerim" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: R.terracottaBg }}>
+                  <Ionicons name="heart" size={14} color={R.terracotta} />
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: R.terracotta, fontFamily: YAZI.govde }}>Favorilerim</Text>
+                </Pressable>
+              </Link>
+            </ScrollView>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
               <Cip etiket="Favoriler" aktif={sadeceFavori} onPress={() => setSadeceFavori((v) => !v)} />
               {KATEGORILER.map((k) => <Cip key={k} etiket={k} aktif={kategori === k} onPress={() => setKategori(k)} />)}
@@ -171,6 +211,10 @@ export default function TariflerEkrani() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
                   <Text style={s.alt}>Süre:</Text>
                   {SURE_DILIMLERI.map((d) => <Cip key={d.id} etiket={d.etiket} aktif={sure === d.id} onPress={() => setSure(d.id)} />)}
+                </ScrollView>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
+                  <Text style={s.alt}>İçermesin:</Text>
+                  {ALERJENLER.map((a) => <Cip key={a} etiket={a} aktif={alerjenYok.includes(a)} onPress={() => setAlerjenYok((l) => (l.includes(a) ? l.filter((x) => x !== a) : [...l, a]))} />)}
                 </ScrollView>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
                   <Text style={s.alt}>Zorluk:</Text>
