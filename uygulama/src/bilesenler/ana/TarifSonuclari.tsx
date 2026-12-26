@@ -8,11 +8,14 @@ import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-n
 import { Link } from 'expo-router';
 import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, GOLGE, YARICAP, YAZI } from '../../lib/tema';
-import { TARIFLER, useUygulama } from '../../lib/uygulama';
+import { KATEGORI_BY_ID, TARIFLER, useUygulama } from '../../lib/uygulama';
 import { tl } from '../../lib/bicim';
 import { KelimeKelime, useYayBasma } from '../../lib/hareket';
 import { HataBandi, Ust } from '../../lib/ui';
-import { TarifGorseli } from '../../gorsel/sahneler';
+import { Image } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { MalzemeGlif, TarifGorseli } from '../../gorsel/sahneler';
+import { V2_TARIF_FOTOGRAFLARI } from '../../gorsel/kayit-v2';
 import type { TarifMaliyet } from '../../lib/fiyatMotoru';
 import type { Gerekce } from '../../ai/asistan';
 import { useTarifDetay } from '../../lib/tarifDetay';
@@ -82,7 +85,7 @@ export function hazirlanisAdimlari(metin: string): string[] {
     .map((x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1));
 }
 
-function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket }: { k: Kapsama; sira: number; maliyet?: TarifMaliyet; aiSecimi: boolean; porsiyon: number | null; gerekce?: Gerekce; etiket?: string }) {
+function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket, ana }: { ana?: boolean; k: Kapsama; sira: number; maliyet?: TarifMaliyet; aiSecimi: boolean; porsiyon: number | null; gerekce?: Gerekce; etiket?: string }) {
   const { R, koyu, favoriler, favoriDegistir } = useUygulama();
   const [acik, setAcik] = useState(false);
   const { stil, basIni, basSon } = useYayBasma(0.985);
@@ -94,7 +97,7 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket }: {
   const p = maliyet?.porsiyonBasi ?? null;
 
   return (
-    <Animated.View entering={FadeInDown.delay(sira * 130).springify().damping(18)} layout={LinearTransition.springify().damping(20)} style={{ flexGrow: 1, flexBasis: 320, maxWidth: '100%' }}>
+    <Animated.View entering={FadeInDown.delay(sira * 130).springify().damping(18)} layout={LinearTransition.springify().damping(20)} style={{ flexGrow: 1, flexBasis: ana ? 620 : 320, maxWidth: '100%' }}>
       <Animated.View
         style={[
           { backgroundColor: R.yuzey, overflow: 'hidden', borderWidth: 1, borderColor: R.tan, ...GOLGE.orta },
@@ -105,7 +108,13 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket }: {
         ]}
       >
         <View>
-          <TarifGorseli tarifId={t.id} kategori={t.kategori} yukseklik={190} koyu={koyu} buhar />
+          <TarifGorseli tarifId={t.id} kategori={t.kategori} yukseklik={ana ? 250 : 190} koyu={koyu} buhar />
+          {V2_TARIF_FOTOGRAFLARI[t.id] ? (
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: ana ? 250 : 190, alignItems: 'center', justifyContent: 'center' }}>
+              <Image source={V2_TARIF_FOTOGRAFLARI[t.id]} resizeMode="contain" accessibilityIgnoresInvertColors style={{ width: ana ? 232 : 176, height: ana ? 232 : 176, marginTop: 14 }} />
+            </View>
+          ) : null}
+          <UyumHalkasi yuzde={gerekce?.malzemeEslesmeYuzde ?? Math.round(k.kapsama)} sira={sira} ana={!!ana} />
           <View style={{ position: 'absolute', top: 16, left: sira % 2 === 0 ? 34 : 16, right: 64, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {etiket && !aiSecimi ? (
               <View style={{ backgroundColor: R.yuzey, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}>
@@ -157,7 +166,8 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket }: {
               {t.malzemeler.map((m) => {
                 const var_ = k.eslesen.includes(m.malzemeId);
                 return (
-                  <View key={m.malzemeId} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: var_ ? R.basariBg : R.yuzey2 }}>
+                  <View key={m.malzemeId} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 5, paddingRight: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: var_ ? R.basariBg : R.yuzey2 }}>
+                    <MalzemeGlif id={m.malzemeId} kategori={KATEGORI_BY_ID[m.malzemeId]} boyut={20} />
                     {var_ ? <Ionicons name="checkmark" size={12} color={R.basari} /> : null}
                     <Text style={{ fontSize: 12, fontWeight: '600', color: var_ ? R.basari : R.soluk, fontFamily: YAZI.govde }}>
                       {m.ad} · {m.gram} g
@@ -198,6 +208,30 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket }: {
         </View>
       </Animated.View>
     </Animated.View>
+  );
+}
+
+/** Malzeme uyumu halkası: yüzde gerçek veriden (yapay zekâ gerekçesi ya da kod hesabı); halka yayla dolar. Sıra numarası büyük serif rakamla. */
+function UyumHalkasi({ yuzde, sira, ana }: { yuzde: number; sira: number; ana: boolean }) {
+  const { R } = useUygulama();
+  const boyut = ana ? 74 : 62;
+  const r = (boyut - 10) / 2;
+  const c = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(100, yuzde));
+  return (
+    <>
+      <Text style={{ position: 'absolute', pointerEvents: 'none', left: 18, bottom: 6, fontFamily: YAZI.gosteri, fontSize: ana ? 64 : 48, lineHeight: ana ? 70 : 54, color: R.murekkep, opacity: 0.16 }}>
+        {String(sira + 1).padStart(2, '0')}
+      </Text>
+      <View accessibilityLabel={`Malzeme uyumu yüzde ${Math.round(v)}`} style={{ position: 'absolute', right: 14, bottom: 12, width: boyut, height: boyut, borderRadius: boyut / 2, backgroundColor: R.yuzey, alignItems: 'center', justifyContent: 'center', ...GOLGE.kucuk }}>
+        <Svg width={boyut} height={boyut} style={{ position: 'absolute' }}>
+          <Circle cx={boyut / 2} cy={boyut / 2} r={r} stroke={R.tan} strokeWidth={5} fill="none" />
+          <Circle cx={boyut / 2} cy={boyut / 2} r={r} stroke={v >= 70 ? R.basari : R.terracotta} strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray={`${(c * v) / 100} ${c}`} transform={`rotate(-90 ${boyut / 2} ${boyut / 2})`} />
+        </Svg>
+        <Text style={{ fontFamily: YAZI.gosteri, fontSize: ana ? 22 : 19, lineHeight: ana ? 24 : 21, color: R.murekkep }}>%{Math.round(v)}</Text>
+        <Text style={{ fontSize: 8, fontWeight: '800', letterSpacing: 0.6, color: R.soluk, fontFamily: YAZI.govde }}>UYUM</Text>
+      </View>
+    </>
   );
 }
 
@@ -302,7 +336,7 @@ function Sonuc({ uretim, maliyetler, tekrar, duzenle, genis }: { uretim: Extract
       {ai.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
           {ai.map((k, i) => (
-            <SonucKarti key={k.tarif.id} k={k} sira={i} maliyet={maliyetler[k.tarif.id]} aiSecimi={uretim.kaynak === 'model'} porsiyon={sec.porsiyon} gerekce={uretim.gerekceler[k.tarif.id]} etiket={algoritma ? 'Algoritmik öneri' : undefined} />
+            <SonucKarti key={k.tarif.id} ana={i === 0 && genis && ai.length > 1} k={k} sira={i} maliyet={maliyetler[k.tarif.id]} aiSecimi={uretim.kaynak === 'model'} porsiyon={sec.porsiyon} gerekce={uretim.gerekceler[k.tarif.id]} etiket={algoritma ? 'Algoritmik öneri' : undefined} />
           ))}
         </View>
       ) : null}

@@ -3,7 +3,8 @@
 // Masaüstünde %65 / %35; mobilde kiler üstte, tezgâh altta, ayrıca ekranın altında sabit kase çubuğu.
 // Kasedeki karıştırma yalnızca istek sürdüğü sürece döner; tabak, yanıt geldikten sonra oluşur (sahte ilerleme yok).
 import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from 'react-native';
+import { PanResponder, Pressable, ScrollView, Text, TextInput, View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useWindowDimensions } from '../../lib/pencere';
 import Animated, {
   Easing,
@@ -32,7 +33,8 @@ import { MalzemeGlif } from '../../gorsel/sahneler';
 import { Kase, KASE_KAPASITE, type KaseAsamasi, type KaseRenk } from '../../gorsel/Kase';
 import { kategoriTuru } from '../../gorsel/parcalar';
 import { KAT_RENK, MALZEME_KATEGORILERI, TUM_MALZEMELER, norm, useSktYaklasan, useStoktakiler, type Ayarla, type Malzeme } from './MalzemeSecici';
-import { olc, useUcus } from './Ucus';
+import { olc, useSurukle, useUcus } from './Ucus';
+import { PisirmeKatmani, TezgahZemin } from './TezgahSahnesi';
 import { secenegeUygun, type StudyoSecenek, type Uretim } from './TarifSonuclari';
 
 const SURELER = [15, 30, 45, 60];
@@ -189,6 +191,14 @@ const Kiler = memo(forwardRef<TextInput, { genis: boolean; secili: string[]; ekl
     [cikar, ekle, uc]
   );
 
+  // Sürükle-bırak ile kaseye bırakılan malzeme: zaten kasedeyse yok sayılır; uçuş yok, kasedeki parça kendi düşüşünü oynar.
+  const birakKabul = useCallback(
+    (id: string) => {
+      if (!seciliRef.current.has(id)) ekle(id, false);
+    },
+    [ekle]
+  );
+
   const tus = (e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
     if (e.nativeEvent.key === 'Escape') setArama('');
   };
@@ -288,6 +298,10 @@ const Kiler = memo(forwardRef<TextInput, { genis: boolean; secili: string[]; ekl
           {siralanmis.length} malzeme
         </Text>
       </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Ionicons name="hand-left-outline" size={13} color={R.terracotta} />
+        <Text style={{ flex: 1, fontSize: 11.5, color: R.soluk, fontFamily: YAZI.govde }}>Dokun: kaseye ekle · Basılı tutup sürükle: kaseye bırak</Text>
+      </View>
 
       {/* Izgara */}
       <ScrollView
@@ -312,6 +326,7 @@ const Kiler = memo(forwardRef<TextInput, { genis: boolean; secili: string[]; ekl
               sktYakin={sktYakin}
               kilitli={kilitli}
               bas={karoBas}
+              birak={birakKabul}
               hemenCiz={bi < 2}
             />
           ))}
@@ -402,6 +417,7 @@ const KilerBlogu = memo(function KilerBlogu({
   sktYakin,
   kilitli,
   bas,
+  birak,
   hemenCiz,
   satirOlc,
   satirSayisi,
@@ -417,6 +433,7 @@ const KilerBlogu = memo(function KilerBlogu({
   sktYakin: Set<string>;
   kilitli: boolean;
   bas: (id: string, glif: RefObject<View>) => void;
+  birak: (id: string) => void;
   hemenCiz: boolean;
 }) {
   const ref = useRef<View>(null);
@@ -440,12 +457,136 @@ const KilerBlogu = memo(function KilerBlogu({
               sktYakin={sktYakin.has(m.id)}
               kilitli={kilitli}
               onPress={bas}
+              onBirak={birak}
             />
           ))
         : null}
     </View>
   );
 });
+
+
+type DokunOlayi = { nativeEvent: { pageX?: number; pageY?: number; touches?: ArrayLike<{ pageX: number; pageY: number }>; changedTouches?: ArrayLike<{ pageX: number; pageY: number }> } };
+/** Web'de dokunma olayları pageX/pageY'yi touches[0] içinde taşır; yerel platformda doğrudan nativeEvent'te. */
+const nokta = (e: DokunOlayi) => {
+  const n = e.nativeEvent;
+  const t = n.touches?.[0] ?? n.changedTouches?.[0];
+  return { x: t?.pageX ?? n.pageX ?? 0, y: t?.pageY ?? n.pageY ?? 0 };
+};
+const SECILEMEZ = { userSelect: 'none', WebkitTouchCallout: 'none', WebkitUserSelect: 'none' } as object;
+
+/**
+ * Karodan kaseye sürükleme. Fare (web): ~6 px sürükleyince havalanır. Dokunmatik: ~0,2 sn basılı tutunca havalanır
+ * (kısa dokunuş ve kaydırma etkilenmez). Havalanan parça tüm ekranın üstünde parmağı izler; kaseye bırakılırsa eklenir,
+ * dışına bırakılırsa karoya geri döner. Dokunma/klavye yolu (karoya basıp uçuşla ekleme) hep açıktır; sürükleme ek bir yoldur.
+ */
+function useKaroSurukle(id: string, glif: RefObject<View>, devreDisi: boolean, onBirak: (id: string) => void) {
+  const { basla, tasi, birak, iptal } = useSurukle();
+  const [kaldirildi, setKaldirildi] = useState(false);
+  const kal = useRef(false);
+  const zaman = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bas0 = useRef({ x: 0, y: 0 });
+  const dur = useRef(devreDisi);
+  dur.current = devreDisi;
+  const sonKonum = useRef({ x: 0, y: 0 });
+  const engel = useRef<((e: Event) => void) | null>(null);
+
+  const temizle = useCallback(() => {
+    if (zaman.current) clearTimeout(zaman.current);
+    zaman.current = null;
+    if (WEB && engel.current && typeof window !== 'undefined') window.removeEventListener('touchmove', engel.current as EventListener);
+    engel.current = null;
+  }, []);
+  const bitir = useCallback(() => {
+    temizle();
+    kal.current = false;
+    setKaldirildi(false);
+  }, [temizle]);
+  useEffect(() => temizle, [temizle]);
+
+  const kaldir = useCallback(
+    async (px: number, py: number, dokunmatik: boolean) => {
+      if (kal.current || dur.current) return;
+      kal.current = true;
+      setKaldirildi(true);
+      sonKonum.current = { x: px, y: py };
+      if (dokunmatik) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+        // Havalandıktan sonra tarayıcının sayfayı kaydırmasını engelle (yalnızca bu hareket boyunca).
+        if (WEB && typeof window !== 'undefined') {
+          const durdur = (e: Event) => e.cancelable && e.preventDefault();
+          engel.current = durdur;
+          window.addEventListener('touchmove', durdur, { passive: false });
+        }
+      }
+      const k = await olc(glif);
+      if (!k || !kal.current) return bitir();
+      basla(id, k, sonKonum.current.x, sonKonum.current.y);
+    },
+    [basla, bitir, glif, id]
+  );
+
+  const ince = () => WEB && typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)')?.matches;
+  const tutacaklar = useMemo(() => {
+    const pr = PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: () => kal.current,
+      onMoveShouldSetPanResponderCapture: (e, g) => {
+        if (kal.current) return true;
+        // Fare: kısa bir sürükleme havalandırır (dokunmatikte bekleme süresi geçerlidir; erken hareket = kaydırma)
+        if (!dur.current && ince() && Math.hypot(g.dx, g.dy) > 6) {
+          kaldir(e.nativeEvent.pageX, e.nativeEvent.pageY, false);
+          return true;
+        }
+        return false;
+      },
+      onPanResponderTerminationRequest: () => !kal.current,
+      onPanResponderMove: (_, g) => {
+        sonKonum.current = { x: g.moveX, y: g.moveY };
+        if (kal.current) tasi(g.moveX, g.moveY);
+      },
+      onPanResponderRelease: (_, g) => {
+        if (kal.current) birak(g.moveX || sonKonum.current.x, g.moveY || sonKonum.current.y, onBirak);
+        bitir();
+      },
+      onPanResponderTerminate: () => {
+        if (kal.current) iptal();
+        bitir();
+      },
+    });
+    return {
+      ...pr.panHandlers,
+      onTouchStart: (e: DokunOlayi) => {
+        if (dur.current) return;
+        bas0.current = nokta(e);
+        sonKonum.current = nokta(e);
+        if (ince()) return; // fare: sürükleyince havalanır
+        temizle();
+        zaman.current = setTimeout(() => {
+          const d = Math.hypot(sonKonum.current.x - bas0.current.x, sonKonum.current.y - bas0.current.y);
+          if (d < 10) kaldir(sonKonum.current.x, sonKonum.current.y, true);
+        }, 200);
+      },
+      onTouchMove: (e: DokunOlayi) => {
+        sonKonum.current = nokta(e);
+        if (!kal.current && zaman.current && Math.hypot(sonKonum.current.x - bas0.current.x, sonKonum.current.y - bas0.current.y) > 10) temizle(); // kaydırıyor
+      },
+      onTouchEnd: () => {
+        if (zaman.current) temizle();
+      },
+    };
+  }, [basla, tasi, birak, iptal, kaldir, bitir, temizle, onBirak]);
+
+  /** Karoya basıldığında (onPress): sürüklemeden bırakılan uzun basış dokunma sayılır. */
+  const tiklama = useCallback(() => {
+    if (kal.current) {
+      iptal();
+      bitir();
+    }
+  }, [iptal, bitir]);
+
+  return { tutacaklar, kaldirildi, tiklama };
+}
 
 /** Tek malzeme karosu. memo: yalnızca kendi seçimi/stok durumu/boyutu değişince yeniden çizilir. */
 const Karo = memo(function Karo({
@@ -456,6 +597,7 @@ const Karo = memo(function Karo({
   sktYakin,
   kilitli,
   onPress,
+  onBirak,
   sira,
 }: {
   m: Malzeme;
@@ -465,10 +607,12 @@ const Karo = memo(function Karo({
   sktYakin: boolean;
   kilitli: boolean;
   onPress: (id: string, glif: RefObject<View>) => void;
+  onBirak: (id: string) => void;
   sira: number;
 }) {
   const { R } = useUygulama();
   const glif = useRef<View>(null);
+  const tut = useKaroSurukle(m.id, glif, kilitli || secili, onBirak);
   const h = useSharedValue(0);
   const s = useSharedValue(1);
   const [odak, setOdak] = useState(false);
@@ -481,10 +625,11 @@ const Karo = memo(function Karo({
   const ic = boyut - 16;
   const zemin = R[KAT_RENK[m.kategori] ?? 'yuzey2'] as string;
   return (
-    <Animated.View entering={giris ? FadeIn.delay(Math.min(sira % (BLOK_SATIR * 8), 24) * 14).duration(260) : undefined}>
+    <Animated.View entering={giris ? FadeIn.delay(Math.min(sira % (BLOK_SATIR * 8), 24) * 14).duration(260) : undefined} {...tut.tutacaklar} style={SECILEMEZ}>
       <Pressable
         onPress={() => {
           if (kilitli) return;
+          tut.tiklama(); // basılı tutup sürüklemeden bırakıldıysa dokunma gibi davran
           s.value = withSequence(withTiming(0.88, { duration: 90 }), withSpring(1, { ...YAY, damping: 9 }));
           onPress(m.id, glif);
         }}
@@ -505,13 +650,14 @@ const Karo = memo(function Karo({
               width: ic,
               height: ic,
               borderRadius: ic * 0.34,
+              opacity: tut.kaldirildi ? 0.4 : 1,
               backgroundColor: secili ? R.murekkep : zemin,
               alignItems: 'center',
               justifyContent: 'center',
               borderWidth: odak ? 2.5 : 1,
               borderColor: odak ? R.terracotta : secili ? R.murekkep : R.tan,
-              opacity: kilitli && !secili ? 0.55 : 1,
             },
+            kilitli && !secili ? { opacity: 0.55 } : null,
             kalk,
           ]}
         >
@@ -554,14 +700,18 @@ function Tezgah({
   const { R, koyu, bildir } = useUygulama();
   const { width } = useWindowDimensions();
   const { hedefKaydet } = useUcus();
+  const { birakKaydet, ustunde, tasiniyor } = useSurukle();
   const stokta = useStoktakiler();
   const agiz = useRef<View>(null);
+  const birakAlani = useRef<View>(null);
   const cta = useRef<View>(null);
   const egim = useEgim(5);
   const [kaseyeDon, setKaseyeDon] = useState(false);
   const [gecen, setGecen] = useState(0);
 
   useEffect(() => hedefKaydet(agiz, 2), [hedefKaydet]);
+  useEffect(() => birakKaydet(birakAlani, 2), [birakKaydet]);
+  const halkaSt = useAnimatedStyle(() => ({ opacity: tasiniyor.value * (0.35 + ustunde.value * 0.65), transform: [{ scale: 0.96 + ustunde.value * 0.05 }] }));
 
   const yukleniyor = uretim.durum === 'yukleniyor';
   const ayni = uretim.durum !== 'bos' && ayniKume(uretim.malzemeler, secili);
@@ -626,9 +776,10 @@ function Tezgah({
             : 'Kase boş. Kilerden malzeme seç ya da stoğundan ekle.';
 
   return (
-    <View style={{ backgroundColor: R.yuzey, borderRadius: 34, borderWidth: 1, borderColor: R.tan, padding: genis ? 20 : 14, gap: 14, ...GOLGE.orta }}>
+    <View style={{ backgroundColor: R.yuzey, borderRadius: 34, borderWidth: 1, borderColor: R.tan, padding: genis ? 20 : 14, gap: 14, overflow: 'hidden', ...GOLGE.orta }}>
+      <TezgahZemin koyu={koyu} pisiyor={yukleniyor} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 2, color: R.terracotta, fontFamily: YAZI.govde }}>TEZGÂH</Text>
+        <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 2, color: yukleniyor ? '#F7D9B0' : R.terracotta, fontFamily: YAZI.govde }}>TEZGÂH</Text>
         {secili.length && !yukleniyor ? (
           <Pressable onPress={() => setSecili(() => [])} accessibilityRole="button" accessibilityLabel="Kaseyi boşalt" hitSlop={8}>
             <Text style={{ fontSize: 12, fontWeight: '800', color: R.soluk, fontFamily: YAZI.govde, textDecorationLine: 'underline' }}>Kaseyi boşalt</Text>
@@ -638,6 +789,10 @@ function Tezgah({
 
       {/* Kase */}
       <View ref={egim.ref} collapsable={false} style={{ alignItems: 'center' }}>
+        {/* Bırakma bölgesi: sürükleme sırasında altın halka parlar */}
+        <View ref={birakAlani} collapsable={false} pointerEvents="none" style={{ position: 'absolute', top: kaseBoyut * 0.02, width: kaseBoyut * 0.98, height: kaseBoyut * 0.9 }}>
+          <Animated.View style={[{ flex: 1, borderRadius: kaseBoyut, borderWidth: 2, borderStyle: 'dashed', borderColor: '#F4C35A', backgroundColor: 'rgba(244,195,90,0.14)' }, halkaSt]} />
+        </View>
         <Pressable onHoverIn={egim.onHoverIn} onHoverOut={egim.onHoverOut} accessible={false} focusable={false} style={{ outlineStyle: 'none' } as object}>
           <Animated.View style={egim.stil}>
             <Kase
@@ -655,9 +810,11 @@ function Tezgah({
         </Pressable>
       </View>
 
+      {yukleniyor ? <PisirmeKatmani boyut={kaseBoyut} /> : null}
+
       {/* Durum (ekran okuyucular için canlı bölge) */}
       <View style={{ alignItems: 'center', gap: 8, marginTop: -6 }}>
-        <Animated.Text key={asama} entering={FadeInDown.duration(260)} accessibilityLiveRegion="polite" style={{ textAlign: 'center', fontFamily: asama === 'tabak' ? YAZI.vurgu : YAZI.govde, fontStyle: asama === 'tabak' ? 'italic' : 'normal', fontSize: asama === 'tabak' ? 22 : 13, fontWeight: asama === 'tabak' ? '400' : '700', color: asama === 'hata' ? R.uyariMetin : asama === 'tabak' ? R.murekkep : R.soluk }}>
+        <Animated.Text key={asama} entering={FadeInDown.duration(260)} accessibilityLiveRegion="polite" style={{ textAlign: 'center', fontFamily: asama === 'tabak' ? YAZI.vurgu : YAZI.govde, fontStyle: asama === 'tabak' ? 'italic' : 'normal', fontSize: asama === 'tabak' ? 22 : 13, fontWeight: asama === 'tabak' ? '400' : '700', color: asama === 'hata' ? R.uyariMetin : asama === 'tabak' ? R.murekkep : asama === 'karistiriliyor' ? '#FBEBD3' : R.soluk }}>
           {durumMetni}
         </Animated.Text>
         {asama === 'tabak' || asama === 'hata' ? (
@@ -728,50 +885,108 @@ const Secimler = memo(function Secimler({ secenek, setSecenek, yukleniyor }: { s
   const { R } = useUygulama();
   // Tüm arşivde tarama yalnızca seçimler değişince yapılır (malzeme seçiminde değil).
   const uygunSayi = useMemo(() => TARIFLER.filter((t) => secenegeUygun(t, secenek)).length, [secenek]);
+  const p = secenek.porsiyon;
   return (
-    <View style={{ backgroundColor: R.yuzey2, borderRadius: 22, padding: 12, gap: 10 }}>
-      <SecimSatiri etiket="Kaç kişilik">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <AdimDugme ikon="remove" etiket="Porsiyonu azalt" kapali={secenek.porsiyon === null || yukleniyor} onPress={() => setSecenek((s) => ({ ...s, porsiyon: s.porsiyon && s.porsiyon > 1 ? s.porsiyon - 1 : null }))} />
-          <Text style={{ minWidth: 92, textAlign: 'center', fontSize: 13, fontWeight: '800', color: secenek.porsiyon ? R.murekkep : R.soluk, fontFamily: YAZI.govde }} accessibilityLiveRegion="polite">
-            {secenek.porsiyon ? `${secenek.porsiyon} kişi` : 'Tarifteki kadar'}
-          </Text>
-          <AdimDugme ikon="add" etiket="Porsiyonu artır" kapali={(secenek.porsiyon ?? 0) >= PORSIYON_UST || yukleniyor} onPress={() => setSecenek((s) => ({ ...s, porsiyon: Math.min(PORSIYON_UST, (s.porsiyon ?? 1) + 1) }))} />
+    <View style={{ backgroundColor: R.yuzey, opacity: 1, borderRadius: 24, borderWidth: 1, borderColor: R.tan, padding: 14, gap: 16 }}>
+      {/* Porsiyon: büyük sayaç + kişi simgeleri */}
+      <View style={{ gap: 8 }}>
+        <SecimBaslik ikon="people-outline" etiket="Kaç kişilik" />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <AdimDugme ikon="remove" etiket="Porsiyonu azalt" kapali={p === null || yukleniyor} onPress={() => setSecenek((s) => ({ ...s, porsiyon: s.porsiyon && s.porsiyon > 1 ? s.porsiyon - 1 : null }))} />
+          <View style={{ flex: 1, alignItems: 'center', minHeight: 56, justifyContent: 'center' }}>
+            <Text accessibilityLiveRegion="polite" style={{ fontFamily: YAZI.gosteri, fontSize: p ? 34 : 17, lineHeight: p ? 38 : 24, color: p ? R.murekkep : R.soluk }}>
+              {p ? p : 'Tarifteki kadar'}
+              {p ? <Text style={{ fontFamily: YAZI.govde, fontSize: 13, fontWeight: '700', color: R.soluk }}> kişi</Text> : null}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 3, height: 14, marginTop: 2 }}>
+              {Array.from({ length: PORSIYON_UST }, (_, i) => (
+                <Animated.View key={i} style={{ width: 8, height: 8, borderRadius: 4, marginTop: 3, backgroundColor: p && i < p ? R.terracotta : R.tan, opacity: p && i < p ? 1 : 0.55 }} layout={LinearTransition.springify().damping(16)} />
+              ))}
+            </View>
+          </View>
+          <AdimDugme ikon="add" etiket="Porsiyonu artır" kapali={(p ?? 0) >= PORSIYON_UST || yukleniyor} onPress={() => setSecenek((s) => ({ ...s, porsiyon: Math.min(PORSIYON_UST, (s.porsiyon ?? 1) + 1) }))} />
         </View>
-      </SecimSatiri>
-      <SecimSatiri etiket="En fazla">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-          <MiniCip etiket="Fark etmez" aktif={secenek.azamiSure === null} kapali={yukleniyor} onPress={() => setSecenek((s) => ({ ...s, azamiSure: null }))} />
-          {SURELER.map((d) => (
-            <MiniCip key={d} etiket={`${d} dk`} aktif={secenek.azamiSure === d} kapali={yukleniyor} onPress={() => setSecenek((s) => ({ ...s, azamiSure: d }))} />
-          ))}
-        </View>
-      </SecimSatiri>
-      <SecimSatiri etiket="Yemek türü">
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <SecimBaslik ikon="time-outline" etiket="En fazla süre" />
+        <Segment
+          kapali={yukleniyor}
+          secenekler={[{ ad: 'Fark etmez', deger: null }, ...SURELER.map((d) => ({ ad: `${d} dk`, deger: d }))]}
+          deger={secenek.azamiSure}
+          sec={(v) => setSecenek((s) => ({ ...s, azamiSure: v as number | null }))}
+        />
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <SecimBaslik ikon="wallet-outline" etiket="Alışveriş bütçesi" />
+        <Segment
+          kapali={yukleniyor}
+          secenekler={[{ ad: 'Fark etmez', deger: null }, { ad: 'Alışveriş yok', deger: 0 }, ...BUTCELER.map((b) => ({ ad: `≤ ${b} TL`, deger: b }))]}
+          deger={secenek.butce}
+          sec={(v) => setSecenek((s) => ({ ...s, butce: v as number | null }))}
+        />
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <SecimBaslik ikon="restaurant-outline" etiket="Yemek türü" />
         {/* Sarılan dizilim: dar sütunda da hiçbir tür kesilmez */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <MiniCip etiket="Fark etmez" aktif={secenek.kategori === null} kapali={yukleniyor} onPress={() => setSecenek((s) => ({ ...s, kategori: null }))} />
           {TARIF_KATEGORILERI.map((k) => (
             <MiniCip key={k} etiket={k} aktif={secenek.kategori === k} kapali={yukleniyor} onPress={() => setSecenek((s) => ({ ...s, kategori: k }))} />
           ))}
         </View>
-      </SecimSatiri>
-      <SecimSatiri etiket="Bütçe">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-          <MiniCip etiket="Fark etmez" aktif={secenek.butce === null} kapali={yukleniyor} onPress={() => setSecenek((s) => ({ ...s, butce: null }))} />
-          <MiniCip etiket="Alışveriş yok" aktif={secenek.butce === 0} kapali={yukleniyor} onPress={() => setSecenek((s) => ({ ...s, butce: 0 }))} />
-          {BUTCELER.map((b) => (
-            <MiniCip key={b} etiket={`≤ ${b} TL`} aktif={secenek.butce === b} kapali={yukleniyor} onPress={() => setSecenek((s) => ({ ...s, butce: b }))} />
-          ))}
-        </View>
-      </SecimSatiri>
-      <Text style={{ fontSize: 11, color: uygunSayi ? R.soluk : R.uyariMetin, fontFamily: YAZI.govde }}>
-        {uygunSayi === TARIFLER.length ? `Tüm ${TARIFLER.length} tarif aday.` : uygunSayi ? `Bu seçimlerle ${uygunSayi} tarif aday.` : 'Bu seçimlere uyan tarif yok; süre ya da türü gevşet.'}
-        {secenek.butce !== null ? ' Bütçe, eksik malzemelerin alışveriş tutarına uygulanır; fiyatı alınamayan tarifler doğrulanamadan sıralanır.' : ''}
-      </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: uygunSayi ? R.adacayiBg : R.uyariBg, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 }}>
+        <Text style={{ fontFamily: YAZI.gosteri, fontSize: 24, lineHeight: 28, color: uygunSayi ? R.adacayi : R.uyariMetin }}>{uygunSayi}</Text>
+        <Text style={{ flex: 1, fontSize: 11.5, lineHeight: 16, color: uygunSayi ? R.metin : R.uyariMetin, fontFamily: YAZI.govde }}>
+          {uygunSayi === TARIFLER.length ? `tarifin tamamı aday.` : uygunSayi ? `tarif bu seçimlerle aday.` : 'Bu seçimlere uyan tarif yok; süre ya da türü gevşet.'}
+          {secenek.butce !== null ? ' Bütçe, eksik malzemelerin alışveriş tutarına uygulanır; fiyatı alınamayan tarifler doğrulanamadan sıralanır.' : ''}
+        </Text>
+      </View>
     </View>
   );
 });
+
+function SecimBaslik({ ikon, etiket }: { ikon: 'people-outline' | 'time-outline' | 'wallet-outline' | 'restaurant-outline'; etiket: string }) {
+  const { R } = useUygulama();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Ionicons name={ikon} size={14} color={R.terracotta} />
+      <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', color: R.soluk, fontFamily: YAZI.govde }}>{etiket}</Text>
+    </View>
+  );
+}
+
+/** Kayan göstergeli segment kontrol: seçili hap yay animasyonuyla bir sonraki seçeneğe kayar. */
+function Segment({ secenekler, deger, sec, kapali }: { secenekler: { ad: string; deger: number | null }[]; deger: number | null; sec: (v: number | null) => void; kapali?: boolean }) {
+  const { R } = useUygulama();
+  const azalt = useHareketAzalt();
+  const [w, setW] = useState(0);
+  const n = secenekler.length;
+  const idx = Math.max(0, secenekler.findIndex((o) => o.deger === deger));
+  const parca = w > 0 ? (w - 8) / n : 0;
+  const x = useSharedValue(0);
+  useEffect(() => {
+    x.value = azalt ? idx * parca : withSpring(idx * parca, { damping: 17, stiffness: 190, mass: 0.8 });
+  }, [idx, parca, azalt]);
+  const hapSt = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="radiogroup" style={{ flexDirection: 'row', backgroundColor: R.yuzey2, borderRadius: 16, padding: 4, opacity: kapali ? 0.6 : 1 }}>
+      {parca > 0 ? <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 4, top: 4, bottom: 4, width: parca, borderRadius: 12, backgroundColor: R.murekkep, ...GOLGE.kucuk }, hapSt]} /> : null}
+      {secenekler.map((o, i) => {
+        const aktif = i === idx;
+        return (
+          <Pressable key={o.ad} onPress={() => sec(o.deger)} disabled={kapali} accessibilityRole="radio" accessibilityState={{ checked: aktif, disabled: kapali }} style={{ flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, borderRadius: 12, backgroundColor: parca === 0 && aktif ? R.murekkep : 'transparent' }}>
+            <Text style={{ textAlign: 'center', fontSize: 11.5, lineHeight: 14, fontWeight: aktif ? '800' : '700', color: aktif ? R.ters : R.metin, fontFamily: YAZI.govde }}>{o.ad}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 function SecimSatiri({ etiket, children }: { etiket: string; children: ReactNode }) {
   const { R } = useUygulama();
@@ -801,8 +1016,8 @@ function MiniCip({ etiket, aktif, onPress, kapali }: { etiket: string; aktif: bo
 function AdimDugme({ ikon, etiket, onPress, kapali }: { ikon: 'add' | 'remove'; etiket: string; onPress: () => void; kapali: boolean }) {
   const { R } = useUygulama();
   return (
-    <Pressable onPress={onPress} disabled={kapali} accessibilityRole="button" accessibilityLabel={etiket} accessibilityState={{ disabled: kapali }} style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: R.yuzey, borderWidth: 1, borderColor: R.tan, opacity: kapali ? 0.45 : 1 }}>
-      <Ionicons name={ikon} size={15} color={R.murekkep} />
+    <Pressable onPress={onPress} disabled={kapali} accessibilityRole="button" accessibilityLabel={etiket} accessibilityState={{ disabled: kapali }} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: R.yuzey2, borderWidth: 1, borderColor: R.tan, opacity: kapali ? 0.4 : 1 }}>
+      <Ionicons name={ikon} size={20} color={R.murekkep} />
     </Pressable>
   );
 }
@@ -913,8 +1128,22 @@ export function MobilKaseCubugu({ secili, yukleniyor, olustur, kaseyeGit, gizli 
   const { hedefKaydet } = useUcus();
   const hedef = useRef<View>(null);
   useEffect(() => hedefKaydet(hedef, 1), [hedefKaydet]);
-  if (width >= 980 || !secili.length || gizli) return null;
+  // Kase ekranda değilken sürüklenen malzemenin bırakılacağı büyük hedef (yalnızca sürüklerken görünür)
+  const { birakKaydet, ustunde, tasiniyor } = useSurukle();
+  const birakHedef = useRef<View>(null);
+  useEffect(() => birakKaydet(birakHedef, 1), [birakKaydet]);
+  const birakSt = useAnimatedStyle(() => ({ opacity: tasiniyor.value, transform: [{ translateY: (1 - tasiniyor.value) * 30 }, { scale: 1 + ustunde.value * 0.06 }], backgroundColor: ustunde.value > 0.5 ? '#F4C35A' : R.murekkep }));
+  if (width >= 980 || gizli) return null;
+  const sabit = (
+    <Animated.View ref={birakHedef as never} collapsable={false} pointerEvents="none" style={[{ position: 'absolute', alignSelf: 'center', bottom: 66 + bottom + 96, zIndex: 41, minWidth: 220, height: 64, borderRadius: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, ...GOLGE.derin }, birakSt]}>
+      <Ionicons name="download-outline" size={22} color="#FFFFFF" />
+      <Text style={{ fontSize: 14, fontWeight: '800', color: '#FFFFFF', fontFamily: YAZI.govde }}>Kaseye bırak</Text>
+    </Animated.View>
+  );
+  if (!secili.length) return sabit;
   return (
+    <>
+    {sabit}
     <Animated.View
       entering={FadeInDown.springify().damping(18)}
       exiting={FadeOut.duration(160)}
@@ -934,6 +1163,7 @@ export function MobilKaseCubugu({ secili, yukleniyor, olustur, kaseyeGit, gizli 
         <OlusturButonu sayi={secili.length} yukleniyor={yukleniyor} onPress={olustur} kompakt />
       </View>
     </Animated.View>
+    </>
   );
 }
 
