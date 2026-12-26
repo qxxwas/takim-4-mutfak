@@ -312,10 +312,20 @@ const KaseParca = memo(function KaseParca({
   const mx = AGIZ.cx * olcek - g / 2;
   const my = (AGIZ.cy - 8) * olcek - g / 2;
 
+  // Fiziksel düşüş: yerçekimiyle hızlanan düşüş (ease-in), iniş anında sıkışma (squash) ve iki küçük sekme,
+  // kasenin suyuna/yüzeyine değince yayılan halka. Süreler yaklaşık gerçek bir cismin ~0,4 sn düşüşüne göre ayarlıdır.
+  const DUSME_MS = 430;
   const dus = useSharedValue(azalt ? 1 : 0);
+  const sekme = useSharedValue(0); // 0..1 arası ilerleme; yüksekliği sekme eğrisi belirler
+  const sikis = useSharedValue(0);
+  const halka = useSharedValue(azalt ? 1 : 0);
   useEffect(() => {
     if (azalt) return;
-    dus.value = withDelay(gecikme, withSpring(1, { damping: 11, stiffness: 140, mass: 0.8 }));
+    dus.value = withDelay(gecikme, withTiming(1, { duration: DUSME_MS, easing: Easing.in(Easing.quad) }));
+    const t0 = gecikme + DUSME_MS;
+    sekme.value = withDelay(t0, withSequence(withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) }), withTiming(2, { duration: 110, easing: Easing.in(Easing.quad) }), withTiming(3, { duration: 70, easing: Easing.out(Easing.quad) }), withTiming(4, { duration: 65, easing: Easing.in(Easing.quad) })));
+    sikis.value = withDelay(t0, withSequence(withTiming(1, { duration: 55 }), withSpring(0, { damping: 6, stiffness: 260 })));
+    halka.value = withDelay(t0, withTiming(1, { duration: 620, easing: Easing.out(Easing.cubic) }));
   }, []);
   // Bir malzeme çıkarıldığında kalanlar yeni yuvalarına kayarak yerleşir.
   const px = useSharedValue(x0);
@@ -333,21 +343,34 @@ const KaseParca = memo(function KaseParca({
     let y = py.value + (oy - py.value) * mod.value;
     x = x + (mx - x) * birles.value;
     y = y + (my - y) * birles.value;
-    const inis = (1 - dus.value) * -g * 2.6;
+    const inis = (1 - dus.value) * -g * 3.4;
+    // Sekme: 0→1 yükselir, 1→2 düşer, 2→3 küçük yükselir, 3→4 düşer
+    const q = sekme.value;
+    const sy = q <= 1 ? q : q <= 2 ? 2 - q : q <= 3 ? (q - 2) * 0.32 : (4 - q) * 0.32;
+    const zip = -g * 0.24 * sy;
+    const dusTur = (h % 2 ? 1 : -1) * (1 - dus.value) * 150;
     return {
-      opacity: interpolate(dus.value, [0, 0.15], [0, 1], Extrapolation.CLAMP) * (1 - birles.value * 0.9),
+      opacity: interpolate(dus.value, [0, 0.12], [0, 1], Extrapolation.CLAMP) * (1 - birles.value * 0.9),
       transform: [
         { translateX: x },
-        { translateY: y + inis },
-        { rotate: `${aci0 + mod.value * karis.value * 360 + birles.value * 180}deg` },
-        { scale: (0.7 + dus.value * 0.3) * (1 - birles.value * 0.7) },
+        { translateY: y + inis + zip },
+        { rotate: `${aci0 + dusTur + mod.value * karis.value * 360 + birles.value * 180}deg` },
+        { scaleX: (0.78 + dus.value * 0.22) * (1 - birles.value * 0.7) * (1 + sikis.value * 0.12) },
+        { scaleY: (0.78 + dus.value * 0.22) * (1 - birles.value * 0.7) * (1 - sikis.value * 0.16) },
       ],
     };
   });
+  const halkaSt = useAnimatedStyle(() => ({
+    opacity: interpolate(halka.value, [0, 0.12, 1], [0, 0.55, 0], Extrapolation.CLAMP) * (1 - mod.value),
+    transform: [{ translateX: x0 + g / 2 }, { translateY: y0 + g * 0.82 }, { scaleX: 0.3 + halka.value * 1.5 }, { scaleY: 0.3 + halka.value * 1.5 }],
+  }));
 
   return (
-    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: g, height: g }, st]}>
-      <MalzemeGlif id={id} boyut={g} />
-    </Animated.View>
+    <>
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: -g * 0.7, top: -g * 0.16, width: g * 1.4, height: g * 0.32, borderRadius: g, borderWidth: Math.max(1, g * 0.035), borderColor: 'rgba(255,255,255,0.8)' }, halkaSt]} />
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: g, height: g }, st]}>
+        <MalzemeGlif id={id} boyut={g} />
+      </Animated.View>
+    </>
   );
 });

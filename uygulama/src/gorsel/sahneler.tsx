@@ -8,6 +8,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { EGRI, YAY_YUMUSAK, useDongu, useFareKonumu, useHareketAzalt, useSuzulme } from '../lib/hareket';
 import { KATEGORI_RENK_ACIK } from '../lib/tema';
 import { TARIF_FOTOGRAFLARI } from './kayit';
+import { V2_MALZEME_FOTOGRAFLARI } from './kayit-v2';
 import { anaMalzemeler, tarifBul } from '../lib/tarifVeri';
 import { MALZEME_CIZIMLERI } from './malzemeler';
 import {
@@ -20,6 +21,9 @@ type Fare = { fx: SharedValue<number>; fy: SharedValue<number> };
 
 /** Malzeme kimliğine göre özgün çizim (katalogdaki tüm malzemeler); bilinmeyen kimlikte kategori glifine düşer. */
 function MalzemeGlifIc({ id, kategori, boyut = 40 }: { id?: string; kategori?: string; boyut?: number }) {
+  // Fotogerçekçi (alfa kanallı) görseli olan malzemelerde fotoğraf, diğerlerinde özgün vektör çizim kullanılır.
+  const foto = id ? V2_MALZEME_FOTOGRAFLARI[id] : undefined;
+  if (foto) return <Image source={foto} style={{ width: boyut, height: boyut }} resizeMode="contain" accessibilityIgnoresInvertColors />;
   const Cizim = id ? MALZEME_CIZIMLERI[id] : undefined;
   if (Cizim) return <Cizim b={boyut} />;
   switch (kategori) {
