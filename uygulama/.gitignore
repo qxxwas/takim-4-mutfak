@@ -26,3 +26,11 @@ expo-env.d.ts
 # Yerel gizli anahtar dosyalari (asla GitHub a yuklenmez)
 .env.local
 .env.*.local
+
+# Cloudflare Worker yerel sırları ve geçici dosyalar
+.dev.vars
+.dev.vars.*
+.wrangler/
+site/
+worker/.wrangler/
+worker/.wrangler-test-durum/

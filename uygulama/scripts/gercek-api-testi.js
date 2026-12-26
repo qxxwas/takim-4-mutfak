@@ -1,10 +1,10 @@
-// GERÇEK API TESTİ (simülasyon değildir): yayındaki ya da taslak Netlify dağıtımına gerçek istekler gönderir.
-//   node scripts/gercek-api-testi.js https://<dağıtım>.netlify.app
+// GERÇEK API TESTİ (simülasyon değildir): yayındaki Cloudflare Worker'a gerçek istekler gönderir.
+//   node scripts/gercek-api-testi.js https://mutfakta-ne-var-api.<hesap>.workers.dev
 // Gerçek Gemini kotası YALNIZCA "gemini" etiketli sorularda harcanır (en fazla 2 istek). Anahtar bu betiğe ASLA verilmez,
 // betik yalnızca herkese açık uç noktaları çağırır. Çıktı: her denetim için ✅/❌ ve ölçülen süre (ms).
 // Tarayıcıda da çalışır: dosyanın içeriği konsola yapıştırılır, TABAN = location.origin kullanılır.
 const TABAN = (typeof process !== 'undefined' && process.argv && process.argv[2]) || (typeof location !== 'undefined' ? location.origin : '');
-if (!TABAN) throw new Error('Kullanım: node scripts/gercek-api-testi.js https://site.netlify.app');
+if (!TABAN) throw new Error('Kullanım: node scripts/gercek-api-testi.js https://mutfakta-ne-var-api.<hesap>.workers.dev');
 const sonuc = [];
 const kaydet = (ad, ok, ayrinti) => sonuc.push({ ad, ok: !!ok, ayrinti });
 const olc = async (f) => { const t = Date.now(); const r = await f(); return [r, Date.now() - t]; };

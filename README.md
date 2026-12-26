@@ -38,7 +38,7 @@ Bu uygulamayı Alanya’daki küçük lokanta ve kafe işletmecileri ile şefler
 
 ## Kurulum ve Çalıştırma (Windows)
 
-Expo SDK 52 (React Native 0.76.5, expo-router 4), Netlify (barındırma ve sunucu işlevleri) ve Gemini API (ücretsiz katman) kullanılır.
+Expo SDK 52 (React Native 0.76.5, expo-router 4), GitHub Pages (arayüz), Cloudflare Workers + KV (sunucu işlevleri) ve Gemini API (ücretsiz katman) kullanılır. Kurulum: `uygulama/docs/ALTYAPI-CLOUDFLARE.md`.
 
 ```
 cd uygulama
@@ -47,18 +47,18 @@ copy .env.example .env      (sonra notepad .env ile GEMINI_API_KEY=... yazın; .
 npm test                    (birim, öneri ve Gemini hata/güvenlik testleri)
 npm run type-check
 npm run gemini:test         (gerçek Gemini bağlantı testi; anahtar ekrana yazılmaz)
-npx netlify-cli dev         (ya da localhost-baslat.cmd → http://localhost:8888)
+npm run worker:dev          (ya da localhost-baslat.cmd → Worker http://localhost:8787 + arayüz http://localhost:8081)
 npm run build:web
 ```
 
-Yayın (yalnızca takım onayıyla): `netlify deploy --build` önce taslak (draft) adres verir; canlı için `--prod` eklenir. Anahtar Netlify → Site configuration → Environment variables içinde `GEMINI_API_KEY` olarak tanımlanır. Ayrıntılar: `uygulama/TEST-DAGITIMI.md`, güvenlik: `uygulama/GUVENLIK.md`.
+Yayın (yalnızca takım onayıyla): Worker için `npx wrangler deploy --config worker/wrangler.toml`, arayüz için GitHub Actions "Yayınla (elle)" iş akışı. `GEMINI_API_KEY` Cloudflare Worker sırrı olarak tanımlanır (`npx wrangler secret put GEMINI_API_KEY`). Ayrıntılar: `uygulama/docs/ALTYAPI-CLOUDFLARE.md`, güvenlik: `uygulama/GUVENLIK.md`.
 
 ## Mimari
 
 - **İstemci (Expo Router, web):** `uygulama/src/app/` altında Ana Sayfa (tarif stüdyosu), Tarifler, Tarif Detayı, Elimdekiler, Alışveriş, Stok, Sor, Fiyatlar.
 - **Veri:** 1000 tarif (`src/data/tarifler.json`, ayrıntılar `public/tarif-detay/` içinde isteğe bağlı yüklenir), 310 malzeme (`src/data/malzemeler.json`), 78 Migros eşleşmesi.
 - **Yerel depolama:** Stok, alışveriş listesi ve tercihler `AsyncStorage` ile yalnızca cihazda.
-- **Sunucu işlevleri (`uygulama/netlify/functions/`):** `sor.ts` (yapay zekâ), `fiyat.ts` ve `fiyat-yenile.ts` (Migros fiyatları, Netlify Blobs önbelleği). `GEMINI_API_KEY` yalnızca burada okunur.
+- **Sunucu işlevleri (`uygulama/worker/src/`):** Cloudflare Worker — `/api/sor` (yapay zekâ), `/api/fiyat` ve zamanlanmış fiyat yenileme (Migros fiyatları, Cloudflare KV önbelleği). `GEMINI_API_KEY` yalnızca burada okunur.
 - **Hesaplar kodla yapılır:** malzeme uyumu, stok, son kullanma tarihi, porsiyon maliyeti. Yapay zekâ yalnızca kodun seçtiği adaylardan seçim yapar ve açıklar; yanıtındaki tarif kimlikleri ve TL tutarları kodla denetlenir.
 
 ## AI Bileşenleri ve Ölçüm

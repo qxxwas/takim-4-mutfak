@@ -1,6 +1,6 @@
 // DİKKAT: Bu dosya Expo Router "API route"udur ve YALNIZCA app.json'da web.output = "server" iken çalışır.
-// Bu projede web.output = "static" olduğundan (Netlify'a statik yayın) bu rota ne "expo start"ta ne canlıda devreye girer.
-// /api/sor'un gerçek uygulaması netlify/functions/sor.ts'tir; yerelde onu "netlify dev" (localhost:8888) çalıştırır.
+// Bu projede web.output = "static" olduğundan (GitHub Pages'e statik yayın) bu rota ne "expo start"ta ne canlıda devreye girer.
+// /api/sor'un gerçek uygulaması worker/src (Cloudflare Worker) içindedir; yerelde "npm run worker:dev" (localhost:8787) çalıştırır.
 // Bu dosya, Ollama ile çevrimdışı deneme yapmak isteyenler için (output: "server" ile) örnek olarak bırakılmıştır.
 // Sağlayıcı: GEMINI_API_KEY tanımlıysa Gemini, SAGLAYICI=ollama ise yerel Ollama.
 import { asistanYanitlaYedekli, secilenDogrula, AsistanHatasi, filtreDogrula, hataMesaji, manuelDogrula, satisDogrula, stokDogrula, type ModelSaglayici } from '../../ai/asistan';
@@ -43,7 +43,7 @@ const ollama: ModelSaglayici = async (sistem, kullanici) => {
 
 async function saglayici(): Promise<ModelSaglayici> {
   if (process.env.SAGLAYICI !== 'ollama' && process.env.GEMINI_API_KEY) {
-    const { geminiSaglayici } = await import('../../../netlify/functions/_shared/gemini');
+    const { geminiSaglayici } = await import('../../../worker/src/gemini');
     return geminiSaglayici;
   }
   return ollama;

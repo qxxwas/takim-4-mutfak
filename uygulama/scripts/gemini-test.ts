@@ -1,9 +1,9 @@
 // GERÇEK Gemini API testi — kendi bilgisayarında çalıştır:  npm run gemini:test
 // - Anahtarı yalnızca ortam değişkeninden ya da uygulama klasöründeki .env dosyasından okur.
 // - Anahtarı ASLA ekrana yazmaz; yalnızca "tanımlı / tanımlı değil" der.
-// - Ücretsiz katmanda birkaç istek harcar (en fazla ~6). Hiçbir şey kaydetmez, Netlify'a bağlanmaz.
+// - Ücretsiz katmanda birkaç istek harcar (en fazla ~6). Hiçbir şey kaydetmez, Cloudflare'e bağlanmaz.
 import { envYukle } from './ortak/env';
-import { anahtarOku, etkinModel, geminiSaglayici, GEMINI_ADRES, VARSAYILAN_MODEL, YEDEK_MODEL } from '../netlify/functions/_shared/gemini';
+import { anahtarOku, etkinModel, geminiSaglayici, GEMINI_ADRES, VARSAYILAN_MODEL, YEDEK_MODEL } from '../worker/src/gemini';
 import { asistanYanitlaYedekli, AsistanHatasi } from '../src/ai/asistan';
 import { KATALOG, tarifBul } from '../src/lib/tarifVeri';
 

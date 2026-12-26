@@ -6,14 +6,13 @@ Yapay zekâ yorumu yalnızca geçerli bir anahtarla çalışır.
 
 ## Kurallar
 - Anahtarı **sohbete, koda, GitHub'a, ekran görüntüsüne yazma.** Sohbette paylaşılmış bir anahtar zaten ele geçmiş sayılır: iptal et.
-- Anahtar yalnızca Netlify ortam değişkeni `GEMINI_API_KEY` (ve yerelde, git dışı `.env`) içinde durur. `EXPO_PUBLIC_` ile **başlatma** (pakete girer).
+- Anahtar yalnızca Cloudflare Worker sırrı `GEMINI_API_KEY` (ve yerelde, git dışı `.env` / `worker/.dev.vars`) içinde durur. `EXPO_PUBLIC_` ile **başlatma** (pakete girer).
 - Ücretli plana geçme: ücretsiz katman yeterlidir (istek sınırı ve önbellek bunun için var).
 
 ## Adımlar (yaklaşık 3 dakika, hepsini sen yaparsın)
 1. https://aistudio.google.com/apikey adresine gir → eski anahtarın yanındaki **Sil/Revoke** ile iptal et.
 2. **Create API key** ile yenisini oluştur ve panoya kopyala (başka yere yapıştırma).
-3. Netlify → site **mutfaktanevar** → *Site configuration → Environment variables* → `GEMINI_API_KEY` → **Edit** → yeni değeri yapıştır → *Save*.
-   - Alternatif: "mutfakta ne var" klasöründeki `netlify-anahtar-guncelle.cmd` dosyasını çalıştır; anahtarı o pencereye sen yapıştırırsın.
+3. Terminalde `cd uygulama` ve `npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.toml` çalıştır; istendiğinde yeni anahtarı yapıştır (ekranda görünmez). Ayrıntı: docs/ALTYAPI-CLOUDFLARE.md.
 4. Yeniden dağıt (ortam değişkeni yalnızca yeni dağıtımda geçerli olur): `taslak-yayin-2.cmd` (taslak, güvenli). Canlıya geçiş ayrı onay ister.
 5. Doğrula: `node scripts/gercek-api-testi.js https://<taslak-adresi>` çıktısında **"gemini: GERÇEK model cevabı alındı"** satırı ✅ olmalı.
    Hızlı kontrol: `https://<adres>/api/sor` → `{"anahtarTanimli":true,…}` (anahtarın kendisi asla gösterilmez).

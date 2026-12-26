@@ -14,7 +14,7 @@
   "files": [
     "tests/ortam.d.ts", "src/lib/birim.ts", "src/lib/fiyatMotoru.ts", "src/lib/bicim.ts", "src/lib/fiyatYardim.ts",
     "src/lib/stokIslem.ts", "src/lib/eslestirme.ts", "src/lib/alisveris.ts",
-    "src/ai/asistan.ts", "src/lib/tarifVeri.ts", "netlify/functions/_shared/migros.ts",
-    "netlify/functions/_shared/gemini.ts", "netlify/functions/_shared/sinir.ts", "src/lib/apiIstemci.ts", "src/lib/ornekStok.ts", "src/lib/uyum.ts", "src/lib/paralelPlan.ts", "src/lib/zamanMakinesi.ts", "src/lib/sefler.ts", "src/lib/dunyalar.ts", "src/lib/sureOku.ts", "src/lib/apiIstemci.ts"
+    "src/ai/asistan.ts", "src/lib/tarifVeri.ts", "worker/src/migros.ts",
+    "worker/src/gemini.ts", "worker/src/sinir.ts", "worker/src/ortam.ts", "worker/src/depo.ts", "worker/src/yollar.ts", "src/lib/apiIstemci.ts", "src/lib/ornekStok.ts", "src/lib/uyum.ts", "src/lib/paralelPlan.ts", "src/lib/zamanMakinesi.ts", "src/lib/sefler.ts", "src/lib/dunyalar.ts", "src/lib/sureOku.ts", "src/lib/apiIstemci.ts"
   ]
 }

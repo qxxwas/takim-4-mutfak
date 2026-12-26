@@ -19,9 +19,9 @@ src/ai/asistan.ts  ── tercihCikar(): sorudan malzeme, alerji, süre, tür ç
         │          ── adaylariSirala(): 1000 tarifi uyum puanıyla sıralar, seçilen malzemeyi hiç kullanmayanı eler
         │          ── kodlaYanitla(): bütçe / en ucuz / en kârlı gibi sayısal soruları yapay zekâsız yanıtlar
         ▼
-netlify/functions/sor.ts (sunucu)  ── anahtar yalnızca burada okunur (GEMINI_API_KEY)
+worker/src/index.ts + yollar.ts (Cloudflare Worker)  ── anahtar yalnızca burada okunur (GEMINI_API_KEY)
         ▼
-netlify/functions/_shared/gemini.ts ── gemini-3.5-flash-lite'a istek; 3,5 sn'de yanıt yoksa gemini-3.1-flash-lite ile paralel istek
+worker/src/gemini.ts ── gemini-3.5-flash-lite'a istek; 3,5 sn'de yanıt yoksa gemini-3.1-flash-lite ile paralel istek
         ▼
 Kod denetimi: yanıttaki tarif kimlikleri adaylar arasında mı? TL tutarları bağlamda var mı? Değilse yanıt reddedilir.
         ▼
@@ -123,7 +123,7 @@ Ham veriler:
 
 ## 6. Güvenlik ve ücretsiz kullanım
 
-- API anahtarı yalnızca sunucuda okunur (yerelde `.env`, canlıda Netlify ortam değişkeni). Tarayıcıya hiç gönderilmez. Testler kaynak kodda anahtar biçimi (`AIza…`) arar.
+- API anahtarı yalnızca sunucuda okunur (yerelde `.env`, canlıda Cloudflare Worker sırrı). Tarayıcıya hiç gönderilmez. Testler kaynak kodda anahtar biçimi (`AIza…`) arar.
 - Faturalandırma bağlanmadı; yalnızca ücretsiz katman kullanılıyor.
 - Kota koruması:
   - Aynı soru 10 dakika boyunca önbellekten yanıtlanır.

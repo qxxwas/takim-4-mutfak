@@ -1,8 +1,10 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
-// Copied to /fonts/Ionicons.ttf at build time to avoid %40 URL-encoding issue on Netlify CDN.
-const IONICONS_FONT_PATH = '/fonts/Ionicons.ttf';
+// Ionicons yazı tipi derleme sonrası dist/fonts/Ionicons.ttf olarak kopyalanır (URL'deki %40 sorununu önler).
+// GitHub Pages alt dizininde (ör. /takim-4-mutfak/app/) çalışması için adres, expo-router'ın baseUrl'ine göre kurulur.
+const TABAN = (process.env.EXPO_BASE_URL ?? '').replace(/\/$/, '');
+const IONICONS_FONT_PATH = `${TABAN}/fonts/Ionicons.ttf`;
 
 // Fraunces (V2 vitrin gösterim başlıkları) + Bricolage Grotesque (başlık) + Instrument Serif (vurgu) + Manrope (gövde). Yüklenemezse tema.ts'deki yedek yazı tiplerine düşer.
 const YAZI_TIPLERI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap';

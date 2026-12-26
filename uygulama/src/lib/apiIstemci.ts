@@ -1,14 +1,16 @@
 // Uygulamanın kendi sunucu işlevlerine (/api/sor, /api/fiyat) bağlanırken kullanılan ortak yardımcılar.
-// Web'de adres boştur: istek aynı sitedeki /api/... adresine gider (Netlify'da veya yerelde "netlify dev" ile).
-// Mobil derlemede EXPO_PUBLIC_API_URL ile Netlify site adresi verilir. Bu değişken GİZLİ DEĞİLDİR (pakete girer);
-// bu yüzden buraya asla API anahtarı yazılmaz. Gemini anahtarı yalnızca sunucudaki GEMINI_API_KEY'dedir.
+// Altyapı: arayüz GitHub Pages'te, sunucu işlevleri Cloudflare Worker'dadır (ayrı adres).
+// EXPO_PUBLIC_API_URL derleme sırasında Worker adresine ayarlanır (ör. https://mutfakta-ne-var-api.<hesap>.workers.dev).
+// Boşsa istek aynı siteye (/api/...) gider: yerelde "npm run web" ile açılan sunucuda api+route çalışır.
+// Bu değişken GİZLİ DEĞİLDİR (pakete girer); bu yüzden buraya asla API anahtarı yazılmaz.
+// Gemini anahtarı yalnızca Worker'ın sırrı olan GEMINI_API_KEY'dedir.
 
 export const API_TABANI = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '');
 
 /** Sunucunun HTTP durum koduna göre kullanıcıya gösterilecek, nedenini açıklayan Türkçe mesaj. */
 export function sunucuHataMesaji(status: number, govdeHatasi?: string | null): string {
   if (status === 404 || status === 405)
-    return `Yapay zekâ sunucusuna ulaşılamadı (${status}): /api/sor işlevi bu adreste çalışmıyor. Canlı sitede Netlify Functions yayınlanmamış olabilir; yerelde "expo start" (8081) yerine "netlify dev" (localhost:8888) kullanılmalı.`;
+    return `Yapay zekâ sunucusuna ulaşılamadı (${status}): /api/sor işlevi bu adreste çalışmıyor. Cloudflare Worker adresi (EXPO_PUBLIC_API_URL) yanlış olabilir ya da Worker henüz yayınlanmamıştır; yerelde "npm run worker:dev" ile Worker açılabilir.`;
   if (govdeHatasi) return govdeHatasi;
   if (status === 400) return 'İstek geçersiz bulundu (400). Soruyu kısaltıp tekrar deneyin.';
   if (status === 429) return 'Çok fazla istek gönderildi (429). Bir dakika sonra tekrar deneyin.';
@@ -23,7 +25,7 @@ export function sorYanitiGecerli(veri: unknown): boolean {
 }
 
 export const BICIMSIZ_YANIT =
-  'Sunucudan beklenen biçimde yanıt gelmedi: /api/sor işlevi çalışmıyor. Yerelde "netlify dev" (localhost:8888) ile açın; canlıda Netlify Functions\'ın yayında olduğunu kontrol edin.';
+  'Sunucudan beklenen biçimde yanıt gelmedi: /api/sor işlevi çalışmıyor. Cloudflare Worker adresini (EXPO_PUBLIC_API_URL) ve Worker\'ın yayında olduğunu kontrol edin.';
 
 // ── İstek önbelleği ve tekilleştirme ──────────────────────────────────────────
 // Aynı soru + aynı stok/fiyat bağlamı kısa sürede yeniden sorulursa sunucuya (ve Gemini kotasına) gidilmez; aynı anda

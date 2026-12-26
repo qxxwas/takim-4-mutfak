@@ -1,7 +1,7 @@
 const assert=require('assert');
 const b=require('../.test-out/src/lib/birim.js');
 const m=require('../.test-out/src/lib/fiyatMotoru.js');
-const g=require('../.test-out/netlify/functions/_shared/migros.js');
+const g=require('../.test-out/worker/src/migros.js');
 const t=(a,e)=>assert.deepStrictEqual(a,e);
 t(b.miktarAyristir('Söke Un 1 Kg'),{deger:1000,tur:'kütle'});
 t(b.miktarAyristir('Bağdat Galeta Unu 250 G'),{deger:250,tur:'kütle'});
@@ -205,7 +205,7 @@ console.log('YENİ MODÜL TESTLERİ GEÇTİ');
   const tv = require('../.test-out/src/lib/tarifVeri.js');
   const a = require('../.test-out/src/ai/asistan.js');
   const si = require('../.test-out/src/lib/stokIslem.js');
-  const g = require('../.test-out/netlify/functions/_shared/migros.js');
+  const g = require('../.test-out/worker/src/migros.js');
   const fs = require('fs');
   const path = require('path');
   const K = tv.KATALOG_BY_ID;

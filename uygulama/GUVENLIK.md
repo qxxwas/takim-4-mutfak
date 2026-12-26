@@ -33,12 +33,12 @@ Kalıcı çözüm ayrı ve test edilmiş bir **Expo SDK yükseltmesi** projesidi
     npm run type-check && npm test && npm run build:web
 
 ## Uygulama düzeyi önlemler
-- API anahtarı yalnızca Netlify ortam değişkenindedir (yerelde `.env`); istemci koduna, repoya veya sohbete yazılmaz (`.env`, `.env.local` git'e girmez).
+- API anahtarı yalnızca Cloudflare Worker sırrındadır (`wrangler secret put GEMINI_API_KEY`; yerelde git dışı `.env` / `worker/.dev.vars`); istemci koduna, repoya veya sohbete yazılmaz (`.env`, `.env.local` git'e girmez).
 - Gemini'ye anahtar URL'de (`?key=`) değil `x-goog-api-key` başlığında gönderilir; böylece sunucu günlüklerine ve hata mesajlarına adres içinde düşmez.
 - `GET /api/sor` yalnızca anahtarın *tanımlı olup olmadığını* söyler, değerini asla döndürmez. Hata günlüklerine durum kodu ve model yazılır, anahtar yazılmaz.
 - Anahtar `EXPO_PUBLIC_` ile başlayan bir değişkene konmaz (bu değişkenler tarayıcıya giden pakete gömülür). `npm test` kaynak kodda `AIza...` biçimli anahtar ve `EXPO_PUBLIC_..._KEY` arar; bulursa test kalır.
 - Kota koruması: aynı IP'den dakikada en fazla 12 yapay zekâ isteği; aynı soru 10 dk önbellekten yanıtlanır. Bellek içidir, tam bir saldırı koruması değildir.
-- Güvenlik başlıkları (`netlify.toml`): nosniff, X-Frame-Options DENY, HSTS, Referrer-Policy, Permissions-Policy. (Tam bir CSP Expo'nun satır içi betikleri nedeniyle eklenmedi.)
+- Worker yanıtlarında `X-Content-Type-Options: nosniff`, CORS izin listesi (`ALLOWED_ORIGINS`), IP başına hız sınırı, gövde boyutu (64 KB) ve içerik türü denetimi vardır. GitHub Pages özel yanıt başlığı eklemeye izin vermez (HSTS/HTTPS'i GitHub sağlar). (Tam bir CSP Expo'nun satır içi betikleri nedeniyle eklenmedi.)
 - `/api/sor` girdileri doğrulanır: soru ≤ 2000 karakter, stok/manuel fiyat/satış fiyatı biçim ve aralık denetimi, kimlikler `^[A-Za-z0-9_-]{1,32}$`.
 - Kullanıcı isteği asla doğrudan Migros'a gitmez; Migros okuması yalnızca eşleştirilmiş ürün sayfalarına, robots.txt'e uygun (`/arama`, `*espv` yasak) ve nazik hızda yapılır.
 - Yapay zekâ cevabındaki her TL tutarı bağlamda yoksa reddedilir; fiyat ve maliyeti model değil kod hesaplar.

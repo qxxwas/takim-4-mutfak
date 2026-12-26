@@ -6,17 +6,18 @@
 // açıktır; yeni projelerde 404 döndürebilir. Bu yüzden varsayılan gemini-3.5-flash-lite'tır, o bulunamazsa (404)
 // bir kez gemini-3.1-flash-lite denenir. GEMINI_MODEL ortam değişkeniyle değiştirilebilir.
 // Ücretli katmana geçilmez: kod faturalandırma gerektiren hiçbir ayar ya da model kullanmaz.
-import { AsistanHatasi, type ModelSaglayici } from '../../../src/ai/asistan';
+import { AsistanHatasi, type ModelSaglayici } from '../../src/ai/asistan';
+import { ortamOku } from './ortam';
 
 export const VARSAYILAN_MODEL = 'gemini-3.5-flash-lite';
 export const YEDEK_MODEL = 'gemini-3.1-flash-lite';
 export const GEMINI_ADRES = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-// Netlify senkron fonksiyonları varsayılan 10 sn ile sınırlıdır. Sınır aşılırsa platform JSON olmayan bir hata
-// döndürür; bu yüzden Gemini çağrısı bu sürenin altında kesilir ve anlaşılır bir hata mesajı üretilir.
-const TOPLAM_BUTCE_MS = Number(process.env.GEMINI_ZAMAN_BUTCESI_MS ?? 8500);
+// Gemini çağrısı kendi zaman bütçesiyle kesilir (varsayılan 8,5 sn): tarayıcı en fazla 20 sn bekler ve
+// yavaş yanıt, anlaşılır bir hata mesajıyla yerel algoritmaya düşer.
+const toplamButceMs = () => Number(ortamOku('GEMINI_ZAMAN_BUTCESI_MS') ?? 8500);
 /** İlk model bu süre içinde yanıt vermezse yedek modelle paralel istek başlatılır (0: kapalı). */
-const YEDEK_GECIKME_MS = Number(process.env.GEMINI_YEDEK_GECIKME_MS ?? 3500);
+const yedekGecikmeMs = () => Number(ortamOku('GEMINI_YEDEK_GECIKME_MS') ?? 3500);
 
 /** Gemini 2.5 Flash/Flash-Lite "düşünme" belirteçlerini çıktı sınırından harcayıp boş metin döndürebilir; kapatılır. */
 const dusunmeKapatilabilir = (model: string) => /gemini-2\.5-flash/i.test(model);
@@ -63,13 +64,13 @@ function kesiciKur(h: AsistanHatasi, gunluk: boolean) {
 
 /** Ortam değişkenindeki anahtarı temizler (tırnak/boşluk). Değer hiçbir yere yazılmaz. */
 export function anahtarOku(): string | null {
-  const a = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, '');
+  const a = ortamOku('GEMINI_API_KEY')?.trim().replace(/^["']|["']$/g, '');
   // .env.example'daki yer tutucu metin gerçek anahtar sayılmaz
   return a && !/^buraya_/i.test(a) ? a : null;
 }
 
 export function etkinModel(): string {
-  return (process.env.GEMINI_MODEL || VARSAYILAN_MODEL).trim();
+  return (ortamOku('GEMINI_MODEL') || VARSAYILAN_MODEL).trim();
 }
 
 /**
@@ -110,7 +111,7 @@ export const geminiSaglayici: ModelSaglayici = async (sistem, kullanici) => {
   if (!anahtar)
     throw new AsistanHatasi(
       'ANAHTAR',
-      'Yapay zekâ henüz yapılandırılmadı: sunucuda GEMINI_API_KEY tanımlı değil (yerelde .env dosyası, canlıda Netlify ortam değişkeni).',
+      'Yapay zekâ henüz yapılandırılmadı: sunucuda GEMINI_API_KEY tanımlı değil (yerelde .env dosyası, canlıda Cloudflare Worker sırrı: wrangler secret put GEMINI_API_KEY).',
       503
     );
   const anaModel = etkinModel();
@@ -120,7 +121,7 @@ export const geminiSaglayici: ModelSaglayici = async (sistem, kullanici) => {
   if (onb && Date.now() - onb.zaman < ONBELLEK_MS) return onb.metin;
 
   const baslangic = Date.now();
-  const kalan = () => TOPLAM_BUTCE_MS - (Date.now() - baslangic);
+  const kalan = () => toplamButceMs() - (Date.now() - baslangic);
 
   const dene = (model: string, kontrol: AbortController): Promise<Response> => {
     const zamanlayici = setTimeout(() => kontrol.abort(new DOMException('zaman aşımı', 'TimeoutError')), Math.max(1500, kalan()));
@@ -150,13 +151,13 @@ export const geminiSaglayici: ModelSaglayici = async (sistem, kullanici) => {
   const yarisli = async (anaModelAdi: string): Promise<{ r: Response; model: string }> => {
     const k1 = new AbortController();
     const p1 = dene(anaModelAdi, k1).then((r) => ({ r, model: anaModelAdi }));
-    if (anaModelAdi === YEDEK_MODEL || YEDEK_GECIKME_MS <= 0 || kalan() < YEDEK_GECIKME_MS + 2500) return p1;
+    if (anaModelAdi === YEDEK_MODEL || yedekGecikmeMs() <= 0 || kalan() < yedekGecikmeMs() + 2500) return p1;
     let zaman: ReturnType<typeof setTimeout> | undefined;
     const ilk = await Promise.race([
       p1.then((x) => ({ tur: 'yanit' as const, x }), (e) => ({ tur: 'hata' as const, e })),
-      new Promise<{ tur: 'gecikme' }>((res) => (zaman = setTimeout(() => res({ tur: 'gecikme' }), YEDEK_GECIKME_MS))),
+      new Promise<{ tur: 'gecikme' }>((res) => (zaman = setTimeout(() => res({ tur: 'gecikme' }), yedekGecikmeMs()))),
     ]);
-    clearTimeout(zaman);
+    if (zaman !== undefined) clearTimeout(zaman);
     if (ilk.tur === 'yanit') return ilk.x;
     if (ilk.tur === 'hata') throw ilk.e;
     console.error('gemini yavaş, yedek modelle paralel istek', anaModelAdi, '->', YEDEK_MODEL);

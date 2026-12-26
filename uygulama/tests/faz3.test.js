@@ -9,8 +9,8 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const oku = (p) => fs.readFileSync(path.join(KOK, p), 'utf8');
 
-const g = require('../.test-out/netlify/functions/_shared/gemini.js');
-const { sinirlayici } = require('../.test-out/netlify/functions/_shared/sinir.js');
+const g = require('../.test-out/worker/src/gemini.js');
+const { sinirlayici } = require('../.test-out/worker/src/sinir.js');
 const api = require('../.test-out/src/lib/apiIstemci.js');
 const os = require('../.test-out/src/lib/ornekStok.js');
 const a = require('../.test-out/src/ai/asistan.js');
@@ -174,7 +174,7 @@ async function hataAl(f) {
   kontrol('Aynı IP dakikada 12 istekten sonra sınırlanır', asan === 1 && !sinir('5.6.7.8', 1000) && !sinir('1.2.3.4', 1000 + 61_000));
 
   // ── 11. İstemci hata mesajları ──
-  kontrol('404 mesajı nedeni ve çözümü söylüyor (Functions / netlify dev)', /Netlify Functions/.test(api.sunucuHataMesaji(404)) && /netlify dev/.test(api.sunucuHataMesaji(404)));
+  kontrol('404 mesajı nedeni ve çözümü söylüyor (Cloudflare Worker adresi)', /Cloudflare Worker/.test(api.sunucuHataMesaji(404)) && /worker:dev/.test(api.sunucuHataMesaji(404)));
   kontrol('Sunucunun kendi mesajı varsa o gösterilir', api.sunucuHataMesaji(429, 'Kota doldu.') === 'Kota doldu.');
   kontrol('504 → zaman aşımı mesajı', /zamanında/.test(api.sunucuHataMesaji(504)));
   kontrol('HTML/bozuk yanıt geçersiz sayılır', !api.sorYanitiGecerli(null) && !api.sorYanitiGecerli({}) && api.sorYanitiGecerli({ kaynak: 'model' }));
@@ -188,14 +188,14 @@ async function hataAl(f) {
       else if (/\.(ts|tsx|js|json|md|toml|html)$/.test(f.name)) taranan.push(p);
     }
   };
-  ['src', 'netlify', 'public'].forEach(gez);
-  taranan.push('netlify.toml', 'app.json', '.env.example');
+  ['src', 'worker', 'public'].forEach(gez);
+  taranan.push('worker/wrangler.toml', 'app.json', '.env.example');
   const sizinti = taranan.filter((p) => /AIza[0-9A-Za-z_\-]{20,}/.test(oku(p)));
   kontrol(`Kaynak kodda Google API anahtarı yok (${taranan.length} dosya tarandı)`, sizinti.length === 0);
   kontrol('Anahtar istemci değişkenine (EXPO_PUBLIC_) konmamış', taranan.every((p) => !/EXPO_PUBLIC_GEMINI|EXPO_PUBLIC_[A-Z_]*KEY/.test(oku(p))));
   kontrol('.env dosyası .gitignore\'da', /^\.env$/m.test(oku('.gitignore')));
-  kontrol('Gemini isteğinde ?key= kullanılmıyor', !/[?&]key=/.test(oku('netlify/functions/_shared/gemini.ts')));
-  kontrol('Sağlık kontrolü anahtarı değil yalnızca tanımlı olup olmadığını döndürür', /anahtarTanimli: !!anahtarOku\(\)/.test(oku('netlify/functions/sor.ts')));
+  kontrol('Gemini isteğinde ?key= kullanılmıyor', !/[?&]key=/.test(oku('worker/src/gemini.ts')));
+  kontrol('Sağlık kontrolü anahtarı değil yalnızca tanımlı olup olmadığını döndürür', /anahtarTanimli: !!anahtarOku\(\)/.test(oku('worker/src/yollar.ts')));
 
   // ── 13. Örnek stok tarihleri ──
   const ham = require('../src/data/veri.json').stok;

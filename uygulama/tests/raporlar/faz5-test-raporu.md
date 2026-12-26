@@ -99,8 +99,8 @@ Her `npm test` çalıştırmasında yeniden yazılır.
 
 ## VERİ · Sır sızıntısı taraması (5/5)
 
-- ✅ 155 kaynak/yapılandırma dosyasında anahtar örüntüsü yok (Google, Netlify, OpenAI, özel anahtar)
-- ✅ GEMINI_API_KEY yalnızca sunucu kodunda (netlify/functions) okunur; src/ istemci kodunda geçmez — src/lib/apiIstemci.ts
+- ✅ 198 kaynak/yapılandırma dosyasında anahtar örüntüsü yok (Google, Cloudflare, OpenAI, özel anahtar)
+- ✅ GEMINI_API_KEY yalnızca sunucu kodunda (worker/) okunur; src/ istemci kodunda geçmez — src/lib/apiIstemci.ts, worker/src/gemini.ts, worker/src/index.ts, worker/src/ortam.ts
 - ✅ EXPO_PUBLIC_ önekli (pakete giren) değişkenlerin hiçbiri anahtar/gizli içermez
 - ✅ .env dosyaları git dışı (.gitignore) ve .env.example yalnızca yer tutucu içerir
 - ✅ sunucu yanıtları anahtarın kendisini döndürmez: GET /api/sor yalnızca "anahtarTanimli" bayrağı verir

@@ -18,8 +18,8 @@ const al = require(T + 'lib/alisveris.js');
 const si = require(T + 'lib/stokIslem.js');
 const a = require(T + 'ai/asistan.js');
 const api = require(T + 'lib/apiIstemci.js');
-const mg = require('../.test-out/netlify/functions/_shared/migros.js');
-const g = require('../.test-out/netlify/functions/_shared/gemini.js');
+const mg = require('../.test-out/worker/src/migros.js');
+const g = require('../.test-out/worker/src/gemini.js');
 
 const sonuclar = [];
 const kontrol = (grup, ad, ok, ayrinti = '') => sonuclar.push({ grup, ad, ok: !!ok, ayrinti });
@@ -438,7 +438,7 @@ const yakin = (x, y, e = 0.011) => Math.abs(x - y) <= e;
       return r.ok && r.veri.cevap === 'k';
     });
     await dene(S, 'istek sınırı: aynı IP\'den 13. istek reddedilir (Gemini kotasını korur)', () => {
-      const { sinirlayici } = require('../.test-out/netlify/functions/_shared/sinir.js');
+      const { sinirlayici } = require('../.test-out/worker/src/sinir.js');
       const s = sinirlayici(12, 60_000); let red = 0;
       for (let i = 0; i < 20; i++) if (s('1.2.3.4', 1000 + i)) red++;
       return red === 8 && !s('5.6.7.8', 1000);
@@ -450,12 +450,12 @@ const yakin = (x, y, e = 0.011) => Math.abs(x - y) <= e;
     const gez = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (['node_modules', '.expo', 'dist', '.test-out', 'tests', '.git', 'assets'].includes(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) gez(p); else if (/\.(ts|tsx|js|json|md|toml|cmd|env\.example)$/.test(e.name) || e.name === '.env.example') dosyalar.push(p); } };
     gez(kok);
     const SIR = [/AIza[0-9A-Za-z_-]{30,}/, /AQ\.Ab[0-9A-Za-z_-]{20,}/, /sk-[A-Za-z0-9]{32,}/, /service_role/i, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /nfp_[A-Za-z0-9]{30,}/];
-    await dene(K, `${dosyalar.length} kaynak/yapılandırma dosyasında anahtar örüntüsü yok (Google, Netlify, OpenAI, özel anahtar)`, () => {
+    await dene(K, `${dosyalar.length} kaynak/yapılandırma dosyasında anahtar örüntüsü yok (Google, Cloudflare, OpenAI, özel anahtar)`, () => {
       const bulunan = [];
       for (const p of dosyalar) { const m = fs.readFileSync(p, 'utf8'); for (const r of SIR) if (r.test(m)) bulunan.push(path.relative(kok, p) + ' ~ ' + r); }
       return bulunan.length === 0 || bulunan.join('; ');
     });
-    await dene(K, 'GEMINI_API_KEY yalnızca sunucu kodunda (netlify/functions) okunur; src/ istemci kodunda geçmez', () => {
+    await dene(K, 'GEMINI_API_KEY yalnızca sunucu kodunda (worker/) okunur; src/ istemci kodunda geçmez', () => {
       const ist = dosyalar.filter((p) => /[\\/]src[\\/]/.test(p) && /\.(ts|tsx)$/.test(p) && !/src[\\/]app[\\/]api/.test(p));
       const kotu = ist.filter((p) => /GEMINI_API_KEY|x-goog-api-key/.test(fs.readFileSync(p, 'utf8')));
       return kotu.length === 0 || kotu.map((p) => path.relative(kok, p)).join(', ');
@@ -473,7 +473,7 @@ const yakin = (x, y, e = 0.011) => Math.abs(x - y) <= e;
       return /^\.env$/m.test(gi) && (!ornekMetin || /GEMINI_API_KEY\s*=\s*(buraya_|$)/m.test(ornekMetin));
     });
     await dene(K, 'sunucu yanıtları anahtarın kendisini döndürmez: GET /api/sor yalnızca "anahtarTanimli" bayrağı verir', () => {
-      const s = fs.readFileSync(path.join(kok, 'netlify/functions/sor.ts'), 'utf8');
+      const s = fs.readFileSync(path.join(kok, 'worker/src/yollar.ts'), 'utf8');
       return /anahtarTanimli:\s*!!anahtarOku\(\)/.test(s) && !/anahtar:\s*anahtarOku/.test(s);
     });
   } finally {

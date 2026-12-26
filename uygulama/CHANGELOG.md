@@ -1,3 +1,11 @@
+## V2 Altyapı geçişi — Cloudflare Workers + GitHub Pages + GitHub Actions
+- Netlify kullanımdan kalktı: sunucu işlevleri `worker/` altında Cloudflare Worker olarak yeniden yazıldı (`/api/sor`, `/api/fiyat`, zamanlanmış fiyat yenileme); eski dosyalar `arsiv/netlify-eski/` içinde.
+- Fiyat önbelleği Netlify Blobs yerine Cloudflare KV; yenileme parça parça (10 dk'da ≤10 ürün) ve en çok 3 KV yazması/tur.
+- CORS izin listesi, IP başına hız sınırı (Cloudflare bağlantısı + bellek içi yedek), gövde boyutu/içerik türü denetimi, kenar önbelleği.
+- Expo web derlemesi GitHub Pages alt dizini için hazırlandı (`app.config.js`, `scripts/pages-derle.js`, `scripts/derleme-sonrasi.js`).
+- GitHub Actions: `ci.yml` (derle+test, yayın yapmaz), `yayin.yml` (yalnızca elle).
+- Yeni testler: `tests/worker.test.js` (depo/yenileme simülasyonu), `tests/worker-yerel.test.js` (workerd üzerinde uç noktalar).
+
 ## V2 Faz 5 — gerçek kullanıma hazırlık
 - Yapay zekâ cevap denetimi genişletildi: uydurma TL, kalori/kcal, süre, kartlarda olmayan malzeme ve yanlış "glutensiz/vegan" iddiaları reddedilir (kod kartlarına düşülür).
 - Gemini devre kesici: geçersiz anahtar/yetki/kota sonrası Google'a boşuna gidilmez; `/api/sor` sağlık yanıtında `yzKesici`.

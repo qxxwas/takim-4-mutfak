@@ -1,0 +1,51 @@
+# Otomatik derleme ve doğrulama. YAYIN YAPMAZ: yalnızca derler, test eder ve sırların pakete sızmadığını denetler.
+name: Derle ve test et
+on:
+  push:
+    branches: [v2-premium]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: uygulama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: uygulama/package-lock.json
+      - run: npm ci
+      - name: TypeScript (uygulama)
+        run: npx tsc --noEmit
+      - name: TypeScript (Worker)
+        run: npm run worker:tip
+      - name: Birim ve entegrasyon testleri (simülasyon)
+        run: npm test
+      - name: GitHub Pages paketini derle
+        env:
+          # Worker adresi gizli değildir (pakete girer). Tanımlı değilse API'siz derlenir.
+          WORKER_URL: ${{ vars.WORKER_URL }}
+        run: node scripts/pages-derle.js
+      - name: Pakette sır sızıntısı denetimi
+        run: |
+          if grep -rIlE "AIza[0-9A-Za-z_-]{30,}|AQ\.Ab[0-9A-Za-z_-]{20,}|x-goog-api-key|GEMINI_API_KEY" site/app; then
+            echo "::error::Derlenen pakette anahtar benzeri metin bulundu"; exit 1
+          fi
+          echo "Pakette anahtar/sır bulunmadı."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-paketi
+          path: uygulama/site
+          retention-days: 7

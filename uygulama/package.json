@@ -9,19 +9,21 @@
     "web": "expo start --web",
     "build:web": "expo export --platform web",
     "type-check": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node tests/mantik.test.js && node tests/oneri.test.js && node tests/faz3.test.js && node tests/yeni.test.js && node tests/sefler.test.js && node tests/v2.test.js && node tests/faz5.test.js",
-    "netlify:dev": "netlify dev",
+    "test": "tsc -p tsconfig.test.json && node tests/mantik.test.js && node tests/oneri.test.js && node tests/faz3.test.js && node tests/yeni.test.js && node tests/sefler.test.js && node tests/v2.test.js && node tests/faz5.test.js && node tests/worker.test.js",
     "fiyat:test": "npx tsx scripts/fiyat-test.ts",
     "gemini:test": "npx tsx scripts/gemini-test.ts",
     "olcum": "npx tsx scripts/olcum/olc.ts",
     "benzer:uret": "python scripts/embeddinggemma/benzerler_uret.py",
     "guvenlik": "npm audit --omit=dev",
-    "guvenlik:ozet": "node scripts/audit-ozet.js"
+    "guvenlik:ozet": "node scripts/audit-ozet.js",
+    "build:pages": "node scripts/pages-derle.js",
+    "worker:dev": "wrangler dev --config worker/wrangler.toml --local --test-scheduled",
+    "worker:deploy": "wrangler deploy --config worker/wrangler.toml",
+    "worker:tip": "tsc -p worker/tsconfig.json",
+    "worker:test": "node tests/worker-yerel.test.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.4",
-    "@netlify/blobs": "^8.1.0",
-    "@netlify/functions": "^2.8.2",
     "@react-native-async-storage/async-storage": "2.1.2",
     "expo": "~52.0.0",
     "expo-asset": "~11.0.5",
@@ -47,9 +49,11 @@
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/react": "~18.3.12",
     "playwright-core": "^1.66.1",
-    "typescript": "~5.3.3"
+    "typescript": "~5.3.3",
+    "wrangler": "^4.177.0"
   },
   "private": true,
   "overrides": {

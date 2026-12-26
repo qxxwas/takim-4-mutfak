@@ -1,8 +1,8 @@
 // Eşleştirilen ürünlerin Migros sayfasından gerçekten okunup okunamadığını gösterir.
 // Kullanım (kendi bilgisayarında): npm run fiyat:test
-// Hiçbir şey kaydedilmez, Netlify'a bağlanmaz; yalnızca okuma sonucunu yazdırır.
+// Hiçbir şey kaydedilmez, Cloudflare'e bağlanmaz; yalnızca okuma sonucunu yazdırır.
 import eslesme from '../src/data/migros-eslesme.json';
-import { urunOku } from '../netlify/functions/_shared/migros';
+import { urunOku } from '../worker/src/migros';
 
 async function main() {
   const liste = (eslesme as { urunler: { malzemeId: string; url: string }[] }).urunler;

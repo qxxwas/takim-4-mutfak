@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { envYukle } from '../ortak/env';
-import { anahtarOku, etkinModel, geminiSaglayici } from '../../netlify/functions/_shared/gemini';
+import { anahtarOku, etkinModel, geminiSaglayici } from '../../worker/src/gemini';
 import { asistanYanitla, asistanYanitlaYedekli, varsayilanStok, AsistanHatasi, type AsistanCikti } from '../../src/ai/asistan';
 import { tarifBul } from '../../src/lib/tarifVeri';
 

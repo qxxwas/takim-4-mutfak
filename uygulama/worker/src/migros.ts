@@ -6,7 +6,7 @@
 //    ASLA çağrılmaz.
 //  - Bot koruması, captcha, 403/429 gibi engellerle karşılaşılırsa aşılmaya çalışılmaz; "alinamadi" döner.
 //  - Kendini açıkça tanıtan bir User-Agent kullanılır.
-import { birimFiyatHesapla, miktarAyristir, type Miktar } from '../../../src/lib/birim';
+import { birimFiyatHesapla, miktarAyristir, type Miktar } from '../../src/lib/birim';
 
 export const MIGROS_HOSTLAR = ['www.migros.com.tr', 'migros.com.tr'];
 const USER_AGENT = 'MutfaktaNeVar/1.0 (+universite-projesi; fiyat-karsilastirma; iletisim: proje sahibi)';
@@ -52,7 +52,15 @@ export function migrosUrlGecerliMi(url: string): boolean {
 // ── robots.txt (basit, "*" kullanıcı grubu için Disallow kuralları) ──────────
 let robotsOnbellek: { kurallar: string[]; zaman: number } | null = null;
 
-async function robotsKurallari(zamanAsimiMs = ZAMAN_ASIMI_MS): Promise<string[]> {
+// Eşzamanlı ürün okumaları tek robots.txt isteğini paylaşır (Cloudflare ücretsiz planda alt istek sayısı sınırlıdır).
+let robotsUcusta: Promise<string[]> | null = null;
+function robotsKurallari(zamanAsimiMs = ZAMAN_ASIMI_MS): Promise<string[]> {
+  if (robotsOnbellek && Date.now() - robotsOnbellek.zaman < 6 * 3600_000) return Promise.resolve(robotsOnbellek.kurallar);
+  robotsUcusta ??= robotsKurallariOku(zamanAsimiMs).finally(() => (robotsUcusta = null));
+  return robotsUcusta;
+}
+
+async function robotsKurallariOku(zamanAsimiMs = ZAMAN_ASIMI_MS): Promise<string[]> {
   if (robotsOnbellek && Date.now() - robotsOnbellek.zaman < 6 * 3600_000) return robotsOnbellek.kurallar;
   try {
     const r = await fetch('https://www.migros.com.tr/robots.txt', {
