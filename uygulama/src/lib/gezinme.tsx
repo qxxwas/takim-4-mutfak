@@ -1,11 +1,12 @@
 // Gezinme: kaydırınca dönüşen üst gezinme (logo, bağlantılar, tema, ana eylem) ve dar ekranlarda
 // kayan göstergeli alt sekme çubuğu. Ayrıca ekranların ortak kaydırma kabuğu (Sahne).
 import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform, Pressable, Text, View, useWindowDimensions, type ScrollViewProps } from 'react-native';
+import { Platform, Pressable, Text, View, type ScrollViewProps } from 'react-native';
+import { useWindowDimensions } from './pencere';
 import Animated, { Easing, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming, Extrapolation, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './ikon';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { GENIS_ALAN, YARICAP, YAZI, GOLGE } from './tema';
 import { useUygulama, type TemaTercihi } from './uygulama';

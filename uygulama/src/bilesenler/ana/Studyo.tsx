@@ -3,7 +3,8 @@
 // Masaüstünde %65 / %35; mobilde kiler üstte, tezgâh altta, ayrıca ekranın altında sabit kase çubuğu.
 // Kasedeki karıştırma yalnızca istek sürdüğü sürece döner; tabak, yanıt geldikten sonra oluşur (sahte ilerleme yok).
 import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type NativeSyntheticEvent, type TextInputKeyPressEventData } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import Animated, {
   Easing,
   FadeIn,
@@ -22,7 +23,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, GOLGE, YAZI } from '../../lib/tema';
 import { KATEGORI_BY_ID, MALZEME_ADLARI, TARIFLER, useUygulama } from '../../lib/uygulama';
 import { KATEGORILER as TARIF_KATEGORILERI } from '../../lib/tarifVeri';

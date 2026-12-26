@@ -1,8 +1,9 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import Reanimated, { FadeInDown } from 'react-native-reanimated';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, MAX_GENISLIK, KATEGORI_RENK_ACIK, YARICAP, YAZI, type Renkler } from '../../lib/tema';
 import { useBasmaAnim } from '../../lib/animasyon';
 import { Animated } from 'react-native';

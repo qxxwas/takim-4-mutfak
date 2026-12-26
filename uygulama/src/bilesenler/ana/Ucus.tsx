@@ -2,7 +2,8 @@
 // (stüdyodaki kasenin ağzı; mobilde alttaki kase çubuğu) yay çizerek uçar. Hiçbiri görünmüyorsa üst gezinmeye uçar.
 // Yalnızca transform + opacity kullanır; "hareketi azalt" açıkken uçuş yapılmaz.
 import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useHareketAzalt } from '../../lib/hareket';
 import { MalzemeGlif } from '../../gorsel/sahneler';

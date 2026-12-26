@@ -1,6 +1,7 @@
 // Hareket sistemi (Reanimated): kaydırmayla tetiklenen açılışlar, kelime kelime başlık, maske/perde açılışı,
 // mıknatıslı düğme, fare paralaksı, yay (spring) basma geri bildirimi. Hepsi transform + opacity tabanlıdır
 // ve "hareketi azalt" tercihinde anında son durumuna geçer.
+import { useBaglandi } from './pencere';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, {
@@ -25,7 +26,11 @@ export const WEB = Platform.OS === 'web';
 
 /** Sistem "hareketi azalt" tercihi (web: prefers-reduced-motion). */
 export function useHareketAzalt(): boolean {
-  return useReducedMotion();
+  const tercih = useReducedMotion();
+  // Sunucu çıktısı tercihi bilemez (false varsayar); tarayıcı ilk çizimde gerçek değeri okuyunca yapı farklılaşıp
+  // hydration hatası veriyordu. Bağlanana kadar false döner, sonra gerçek tercih uygulanır (animasyonlar durur).
+  const baglandi = useBaglandi();
+  return baglandi && tercih;
 }
 
 // ── Görünür olunca tetikleme ─────────────────────────────────────────────────

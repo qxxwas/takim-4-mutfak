@@ -22,6 +22,9 @@ function Kok() {
   const baslik = {
     headerStyle: { backgroundColor: R.arkaplan },
     headerShadowVisible: false,
+    // Sunucu çıktısında ekran genişliği 0'dır; kütüphane başlık kutusuna `genişlik - 32` (negatif) verip hydration
+    // uyuşmazlığı yaratıyordu. Üst sınırı sabit tutuyoruz.
+    headerTitleContainerStyle: { maxWidth: '100%' as const },
     headerTintColor: R.olive,
     headerTitleStyle: { color: R.murekkep, fontWeight: '700' as const, fontFamily: YAZI.baslik, fontSize: 20 },
     contentStyle: { backgroundColor: R.arkaplan },

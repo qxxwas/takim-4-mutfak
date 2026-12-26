@@ -5,7 +5,7 @@ import {
   StyleSheet, Animated, Platform, KeyboardAvoidingView,
 } from 'react-native';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useUygulama, useRenkler } from '../../lib/uygulama';
 import { useFab } from '../../lib/ui';

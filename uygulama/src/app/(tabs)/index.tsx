@@ -1,6 +1,7 @@
 // Ana sayfa (V2): sinematik yemek dünyaları vitrini → kompakt giriş → yapay zekâ tarif stüdyosu (kiler + kase) → tarif sonuçları → mutfağın bugünü → nasıl çalışır → alt bilgi.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, useWindowDimensions, type TextInput } from 'react-native';
+import { View, type TextInput } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import type Animated from 'react-native-reanimated';
 import { useLocalSearchParams } from 'expo-router';
 import { KATEGORI_BY_ID, MALZEME_ADLARI, TARIFLER, useUygulama } from '../../lib/uygulama';

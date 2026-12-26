@@ -1,7 +1,8 @@
 // Kompakt giriş: başlık + kısa açıklama + gerçek verilerden üç sayı. Hemen altında tarif stüdyosu başlar,
 // bu yüzden dikey boşluk bilerek az tutulur. Arka planda fareyi izleyen yumuşak ışık lekeleri.
 import { memo } from 'react';
-import { Platform, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { GENIS_ALAN, YAZI } from '../../lib/tema';
 import { useUygulama } from '../../lib/uygulama';
@@ -21,7 +22,8 @@ function HeroIc({ ozet }: { ozet: HeroOzet }) {
   const { width } = useWindowDimensions();
   const fare = useFareKonumu();
   const genis = width >= 980;
-  const icerik = Math.min(width - (genis ? 64 : 24), GENIS_ALAN);
+  // Sunucu çıktısında genişlik 0'dır: negatif yazı boyutu/ölçü üretmemek için alt sınır.
+  const icerik = Math.max(320, Math.min(width - (genis ? 64 : 24), GENIS_ALAN));
   // Başlık sol sütuna (%62) iki satırda sığacak biçimde ölçeklenir.
   const baslikBoy = genis ? Math.floor(Math.min(64, (icerik * 0.62) / (19 * 0.56))) : Math.floor(Math.min(40, (icerik - 8) / (17 * 0.6)));
 

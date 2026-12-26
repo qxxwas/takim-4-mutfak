@@ -1,10 +1,11 @@
 // Mutfağın durumu: kompakt "nabız" şeridi, farklı biçimli öneri kartları, uyarılar, eşit boyutlu israf ızgarası
 // ve editoryal grafik sütunları. Tüm değerler gerçek stok/fiyat/hareket verisinden gelir; hesaplanamayan değer 0 gösterilmez.
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import Animated from 'react-native-reanimated';
 import { Link, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, YAZI } from '../../lib/tema';
 import { useUygulama } from '../../lib/uygulama';
 import { kgYaz, tarihSaatTR, tl, yuzde } from '../../lib/bicim';

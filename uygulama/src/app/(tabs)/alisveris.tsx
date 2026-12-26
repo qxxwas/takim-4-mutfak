@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View, Text, Pressable, Modal, FlatList, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { MAX_GENISLIK, YARICAP, YAZI, type Renkler } from '../../lib/tema';
 import { Sahne } from '../../lib/gezinme';
 import { KATEGORI_BY_ID, TARIFLER, useUygulama } from '../../lib/uygulama';

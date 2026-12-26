@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View, Text, Pressable, TextInput, Modal, ScrollView, Animated } from 'react-native';
 import Reanimated from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { MAX_GENISLIK, YARICAP, YAZI, type Renkler } from '../../lib/tema';
 import { SayfaGecisi, useSahneBosluk, useSahneKaydirma } from '../../lib/gezinme';
 import { MalzemeGlif } from '../../gorsel/sahneler';

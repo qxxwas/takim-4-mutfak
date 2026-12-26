@@ -1,7 +1,7 @@
 import { useMemo, useRef, useEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, Animated, Linking, TextInput } from 'react-native';
 import { useLocalSearchParams, Link, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import benzerlerJson from '../../data/benzerler.json';
 import { GOLGE, MAX_GENISLIK, KATEGORI_RENK, ND, YARICAP, YAZI } from '../../lib/tema';
 import { KategoriTabagi } from '../../gorsel/parcalar';

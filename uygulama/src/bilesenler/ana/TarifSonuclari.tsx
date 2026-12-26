@@ -2,10 +2,11 @@
 // bu bölüm yalnızca yanıt geldikten sonra görünür.
 // Sonuç kartlarındaki her bilgi kayıtlı tarif verisinden veya kodla hesaplanmış maliyetten gelir.
 import { memo, useState } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, GOLGE, YARICAP, YAZI } from '../../lib/tema';
 import { TARIFLER, useUygulama } from '../../lib/uygulama';
 import { tl } from '../../lib/bicim';

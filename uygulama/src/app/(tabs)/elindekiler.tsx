@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View, Text, Pressable, Animated } from 'react-native';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../lib/ikon';
 import { MAX_GENISLIK, YARICAP, YAZI, type Renkler } from '../../lib/tema';
 import { Sahne } from '../../lib/gezinme';
 import { KategoriTabagi } from '../../gorsel/parcalar';

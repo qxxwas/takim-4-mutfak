@@ -1,6 +1,7 @@
 // Alt bilgi: büyük marka yazısı, yalnızca çalışan uygulama bağlantıları, tema seçimi ve veri notu.
 import { memo } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import { Link } from 'expo-router';
 import { GENIS_ALAN, YAZI } from '../../lib/tema';
 import { useUygulama, type TemaTercihi } from '../../lib/uygulama';

@@ -1,6 +1,7 @@
 // "Nasıl çalışır?": üç sahne, aralarında kaydırınca çizilen kesikli yol, her adımda farklı açılış.
 import { memo } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
+import { useWindowDimensions } from '../../lib/pencere';
 import Svg, { Path } from 'react-native-svg';
 import { GENIS_ALAN, YAZI } from '../../lib/tema';
 import { useUygulama } from '../../lib/uygulama';
