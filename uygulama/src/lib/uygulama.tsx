@@ -1,6 +1,6 @@
 // Uygulama durumu: stok, hareketler, fiyatlar (Migros + manuel), favoriler, satış fiyatları, tema, alışveriş seçimi.
 // Tüm ekranlar aynı kaynağı kullanır; böylece bir ekrandaki değişiklik diğerlerinde anında görünür.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Text, View, useColorScheme, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import veriJson from '../data/veri.json';
@@ -174,7 +174,6 @@ export function UygulamaSaglayici({ children }: { children: ReactNode }) {
         oku<Record<string, number>>(ANAHTAR.satis, {}),
         oku<AlisverisSecimi[]>(ANAHTAR.liste, []),
       ]);
-      setTemaTercihi(t === 'koyu' || t === 'sistem' ? t : 'acik');
       // Kayıtlı stok varsa ona dokunulmaz (yalnızca eski sürümden kalan sentetik fiyat alanı ayıklanır).
       let s0: StokKaydi[];
       if (hamStok === null) {
@@ -185,13 +184,18 @@ export function UygulamaSaglayici({ children }: { children: ReactNode }) {
         s0 = stokNormalize(hamStok);
         if (JSON.stringify(hamStok).includes('"kg_fiyat"')) await yaz(ANAHTAR.stok, s0);
       }
-      setStok(s0);
-      setHareketler(Array.isArray(h) ? h : []);
-      setManuel(Array.isArray(m) ? m.filter((x) => x && manuelNormalize(x) !== null) : []);
-      setFavoriler(Array.isArray(f) ? f : []);
-      setSatis(s && typeof s === 'object' ? s : {});
-      setSecimler(Array.isArray(l) ? l : []);
-      setHazir(true);
+      // Tüm durum tek bir geçiş (transition) içinde uygulanır: sayfa henüz hidrasyon aşamasındayken gelen bağlam güncellemesi
+      // React'in "Suspense sınırı hidrasyondan önce güncellendi" (#421) hatasına yol açıp sayfayı istemcide yeniden çizdirmesin.
+      startTransition(() => {
+        setTemaTercihi(t === 'koyu' || t === 'sistem' ? t : 'acik');
+        setStok(s0);
+        setHareketler(Array.isArray(h) ? h : []);
+        setManuel(Array.isArray(m) ? m.filter((x) => x && manuelNormalize(x) !== null) : []);
+        setFavoriler(Array.isArray(f) ? f : []);
+        setSatis(s && typeof s === 'object' ? s : {});
+        setSecimler(Array.isArray(l) ? l : []);
+        setHazir(true);
+      });
     })();
   }, []);
 
@@ -200,33 +204,38 @@ export function UygulamaSaglayici({ children }: { children: ReactNode }) {
   const fiyatYenile = useCallback(async () => {
     if (yenileniyor.current) return;
     yenileniyor.current = true;
-    setFiyatDurum((d) => ({ ...d, yukleniyor: true }));
+    // Açılışta durum zaten "yükleniyor"dur: aynı nesne döndürülürse bağlam değişmez (hidrasyon sırasında gereksiz güncelleme olmaz).
+    setFiyatDurum((d) => (d.yukleniyor ? d : { ...d, yukleniyor: true }));
     try {
       const r = await fetch(`${API}/api/fiyat`, { headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j = await r.json();
       if (!j || typeof j.fiyatlar !== 'object') throw new Error('Geçersiz yanıt');
-      setMigros(j.fiyatlar as FiyatHaritasi);
-      setFiyatDurum({
-        yukleniyor: false, hata: null, sonGuncelleme: j.sonGuncelleme ?? null, sonDeneme: j.sonDeneme ?? null,
-        bayat: !!j.bayat, eslesmeSayisi: j.eslesmeSayisi ?? 0, onbellekten: false, mesaj: j.mesaj ?? null,
+      startTransition(() => {
+        setMigros(j.fiyatlar as FiyatHaritasi);
+        setFiyatDurum({
+          yukleniyor: false, hata: null, sonGuncelleme: j.sonGuncelleme ?? null, sonDeneme: j.sonDeneme ?? null,
+          bayat: !!j.bayat, eslesmeSayisi: j.eslesmeSayisi ?? 0, onbellekten: false, mesaj: j.mesaj ?? null,
+        });
       });
       yaz(ANAHTAR.fiyatOnbellek, { veri: j, alindi: new Date().toISOString() });
     } catch {
       const o = await oku<{ veri?: { fiyatlar?: FiyatHaritasi; sonGuncelleme?: string | null; eslesmeSayisi?: number }; alindi?: string } | null>(ANAHTAR.fiyatOnbellek, null);
-      if (o?.veri?.fiyatlar) {
-        setMigros(o.veri.fiyatlar);
-        setFiyatDurum({
-          yukleniyor: false, hata: 'Sunucuya ulaşılamadı; son doğrulanan fiyatlar gösteriliyor.', sonGuncelleme: o.veri.sonGuncelleme ?? null,
-          sonDeneme: o.alindi ?? null, bayat: true, eslesmeSayisi: o.veri.eslesmeSayisi ?? 0, onbellekten: true, mesaj: null,
-        });
-      } else {
-        setMigros({});
-        setFiyatDurum({
-          yukleniyor: false, hata: 'Fiyat bilgisi alınamadı. Migros fiyatlarına şu an ulaşılamıyor; manuel fiyat girebilirsiniz.',
-          sonGuncelleme: null, sonDeneme: null, bayat: true, eslesmeSayisi: 0, onbellekten: false, mesaj: null,
-        });
-      }
+      startTransition(() => {
+        if (o?.veri?.fiyatlar) {
+          setMigros(o.veri.fiyatlar);
+          setFiyatDurum({
+            yukleniyor: false, hata: 'Sunucuya ulaşılamadı; son doğrulanan fiyatlar gösteriliyor.', sonGuncelleme: o.veri.sonGuncelleme ?? null,
+            sonDeneme: o.alindi ?? null, bayat: true, eslesmeSayisi: o.veri.eslesmeSayisi ?? 0, onbellekten: true, mesaj: null,
+          });
+        } else {
+          setMigros({});
+          setFiyatDurum({
+            yukleniyor: false, hata: 'Fiyat bilgisi alınamadı. Migros fiyatlarına şu an ulaşılamıyor; manuel fiyat girebilirsiniz.',
+            sonGuncelleme: null, sonDeneme: null, bayat: true, eslesmeSayisi: 0, onbellekten: false, mesaj: null,
+          });
+        }
+      });
     } finally {
       yenileniyor.current = false;
     }
