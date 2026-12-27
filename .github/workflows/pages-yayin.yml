@@ -38,8 +38,13 @@ jobs:
         run: node scripts/pages-derle.js
       - name: Pakette sır sızıntısı denetimi
         run: |
-          if grep -rIlE "AIza[0-9A-Za-z_-]{30,}|AQ\.Ab[0-9A-Za-z_-]{20,}|x-goog-api-key|GEMINI_API_KEY" site; then
+          # Gerçek anahtar kalıbı: V1 tanıtım sayfası dahil tüm pakette aranır.
+          if grep -rIlE "AIza[0-9A-Za-z_-]{30,}|AQ\.Ab[0-9A-Za-z_-]{20,}" site; then
             echo "::error::Derlenen pakette anahtar benzeri metin bulundu"; exit 1
+          fi
+          # V2 uygulama paketinde anahtar adı ve başlığı da bulunmamalı (V1 belgeleri yalnızca değişken adını anar).
+          if grep -rIlE "x-goog-api-key|GEMINI_API_KEY" site/app; then
+            echo "::error::Uygulama paketinde anahtar adı bulundu"; exit 1
           fi
       - name: gh-pages dalına yaz
         run: |

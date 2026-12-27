@@ -5,7 +5,7 @@
 // Yemek ve malzemeler alfa kanallı fotogerçekçi WebP varlıklarıdır (gorsel/kayit-v2.ts). Yemek fotoğrafı yoksa
 // genel tabak çizimi, malzeme fotoğrafı yoksa vektör çizim yedek olarak kullanılır; hiçbir ekran boş kalmaz.
 import { forwardRef, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, PanResponder, Platform, Pressable, Text, View } from 'react-native';
+import { Image, PanResponder, Platform, Pressable, Text, View, type PressableStateCallbackType } from 'react-native';
 import { useBaglandi, useWindowDimensions } from '../../lib/pencere';
 import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -513,7 +513,7 @@ function Secici({ aktif, git, ileri, geri, palet, genis, ilerleme, oynuyor, otom
       accessibilityLabel={yon === 1 ? 'Sonraki yemek dünyası' : 'Önceki yemek dünyası'}
       style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: palet.soluk, alignItems: 'center', justifyContent: 'center', backgroundColor: hovered ? palet.metin : 'transparent', transform: [{ scale: pressed ? 0.94 : 1 }] })}
     >
-      {({ hovered }: { hovered?: boolean }) => <Ionicons name={yon === 1 ? 'arrow-forward' : 'arrow-back'} size={18} color={hovered ? palet.zemin : palet.metin} />}
+      {({ hovered }: PressableStateCallbackType & { hovered?: boolean }) => <Ionicons name={yon === 1 ? 'arrow-forward' : 'arrow-back'} size={18} color={hovered ? palet.zemin : palet.metin} />}
     </Pressable>
   );
   return (
@@ -529,7 +529,7 @@ function Secici({ aktif, git, ileri, geri, palet, genis, ilerleme, oynuyor, otom
               accessibilityState={{ selected: on }}
               aria-selected={on}
               accessibilityLabel={`${d.ad} dünyası`}
-              style={({ hovered }: { hovered?: boolean }) => ({ flex: 1, paddingTop: 12, paddingBottom: 4, opacity: on ? 1 : hovered ? 0.9 : 0.62 })}
+              style={({ hovered }: PressableStateCallbackType & { hovered?: boolean }) => ({ flex: 1, paddingTop: 12, paddingBottom: 4, opacity: on ? 1 : hovered ? 0.9 : 0.62 })}
             >
               <View style={{ height: 2, backgroundColor: palet.soluk, opacity: 0.35, borderRadius: 1, overflow: 'hidden' }} />
               {on ? (
