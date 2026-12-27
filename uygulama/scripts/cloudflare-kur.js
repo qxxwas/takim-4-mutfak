@@ -37,6 +37,8 @@ const url = ((r.stdout + r.stderr).match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i)
 if (url) { fs.writeFileSync(path.join(kok, 'worker', 'worker-adresi.txt'), url + '\n'); console.log('Worker adresi: ' + url); }
 
 log('Gemini anahtarı: aşağıda SENDEN istenecek. Yeni anahtarı yapıştırıp Enter\'a bas (ekranda görünmez).');
+r = calistir(['secret', 'list', '--config', 'worker/wrangler.yerel.toml']);
+if (/GEMINI_API_KEY/.test(r.stdout || '')) { console.log('\n✓ GEMINI_API_KEY zaten tanımlı; yeniden sorulmuyor. Yenilemek istersen: npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.yerel.toml'); console.log('\nBitti. Adres: worker/worker-adresi.txt'); process.exit(0); }
 const s = calistir(['secret', 'put', 'GEMINI_API_KEY', '--config', 'worker/wrangler.yerel.toml'], { stdio: 'inherit' });
 console.log(s.status === 0 ? '\n✓ Anahtar tanımlandı.' : '\n✗ Anahtar tanımlanamadı; betiği yeniden çalıştırabilirsin.');
 console.log('\nBitti. Worker adresi worker/worker-adresi.txt dosyasında. Bana "kurulum tamam" yaz; gerçek testleri yapacağım.');

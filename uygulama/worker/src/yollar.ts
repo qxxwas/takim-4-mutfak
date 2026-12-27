@@ -2,7 +2,7 @@
 import { asistanYanitlaYedekli, secilenDogrula, filtreDogrula, hataMesaji, manuelDogrula, satisDogrula, stokDogrula } from '../../src/ai/asistan';
 import { KATALOG_DONUSUM } from '../../src/lib/tarifVeri';
 import { manuelBirlestir } from '../../src/lib/fiyatMotoru';
-import { bayatMi, durumOku, gecmisOku, ttlDakika, yenile } from './depo';
+import { bayatMi, durumOku, gecmisOku, tetikOku, tetikYaz, ttlDakika, yenile } from './depo';
 import { anahtarOku, etkinModel, geminiSaglayici, kesiciDurumu, YEDEK_MODEL } from './gemini';
 import { ortamOku } from './ortam';
 
@@ -81,6 +81,7 @@ export async function fiyatGet(url: URL): Promise<Response> {
       return json({ malzemeId: gecmisId, noktalar: await gecmisOku(gecmisId) }, 200, { 'Cache-Control': 'public, max-age=300' });
     }
     const d = await durumOku();
+    const tetik = await tetikOku().catch(() => null);
     const okunan = Object.values(d.fiyatlar).reduce((n, l) => n + l.length, 0);
     let mesaj: string | null = null;
     if (d.eslesmeSayisi === 0) mesaj = 'Henüz hiçbir malzeme bir Migros ürün sayfasıyla eşleştirilmedi. Fiyat bilgisi alınamadı.';
@@ -98,6 +99,7 @@ export async function fiyatGet(url: URL): Promise<Response> {
         sonDeneme: d.sonDeneme,
         eslesmeSayisi: d.eslesmeSayisi,
         ttlDakika: ttlDakika(),
+        sonTetik: tetik,
         bayat: bayatMi(d),
         hataOzeti: d.hataOzeti,
         kaynak: 'Migros ürün sayfaları (resmî API yok; yalnızca eşleştirilmiş ürün sayfaları okunur)',
@@ -114,5 +116,14 @@ export async function fiyatGet(url: URL): Promise<Response> {
 
 /** Zamanlanmış çalışma: her turda en fazla `yenilemePartisi()` ürün (en eski denenenden başlayarak). */
 export async function zamanlanmisYenile() {
-  return yenile({ tumu: true, butceMs: 20_000, urunZamanAsimiMs: 6000, eszamanli: 3, azamiUrun: yenilemePartisi() });
+  const t = new Date().toISOString();
+  await tetikYaz({ t }).catch(() => undefined); // cron tetiklendi (bitmeden kesilirse "bitti" alanı eksik kalır: CPU/zaman sınırı ipucu)
+  try {
+    const s = await yenile({ tumu: true, butceMs: 20_000, urunZamanAsimiMs: 6000, eszamanli: 3, azamiUrun: yenilemePartisi() });
+    await tetikYaz({ t, bitti: new Date().toISOString(), sonuc: `basarili=${s.basarili} basarisiz=${s.basarisiz} kalan=${s.kalan}` }).catch(() => undefined);
+    return s;
+  } catch (e) {
+    await tetikYaz({ t, bitti: new Date().toISOString(), sonuc: 'hata: ' + (e instanceof Error ? e.message : String(e)).slice(0, 200) }).catch(() => undefined);
+    throw e;
+  }
 }

@@ -103,6 +103,11 @@ export async function durumOku(): Promise<DepoDurumu> {
   };
 }
 
+/** Zamanlanmış çalışma tanısı: cron'un gerçekten tetiklendiğini ve nasıl bittiğini gösterir (tur başına 1-2 KV yazması). */
+export interface Tetik { t: string; bitti?: string; sonuc?: string }
+export const tetikYaz = (t: Tetik) => yazJson('tetik', t);
+export const tetikOku = () => okuJson<Tetik>('tetik');
+
 export async function gecmisOku(malzemeId: string): Promise<GecmisNokta[]> {
   return ((await okuJson<Record<string, GecmisNokta[]>>('gecmis')) ?? {})[malzemeId] ?? [];
 }

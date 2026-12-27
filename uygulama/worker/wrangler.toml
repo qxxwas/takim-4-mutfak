@@ -9,15 +9,15 @@ workers_dev = true
 # Yalnızca bu kaynaklardan tarayıcı istekleri kabul edilir (virgülle ayır). Kendi GitHub Pages adresini yaz.
 ALLOWED_ORIGINS = "https://qxxwas.github.io"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
-FIYAT_TTL_DAKIKA = "120"
-YENILEME_PARTI = "10"
+FIYAT_TTL_DAKIKA = "240"
+YENILEME_PARTI = "5"
 
 # KV: fiyat önbelleği. Kimliği şu komutla üret:  npx wrangler kv namespace create FIYAT_KV
 [[kv_namespaces]]
 binding = "FIYAT_KV"
 id = "BURAYA_KV_KIMLIGI"
 
-# Fiyat yenileme: her 10 dakikada en fazla 10 ürün (ücretsiz plan: 50 alt istek ve 10 ms CPU sınırı).
+# Fiyat yenileme: her 10 dakikada en fazla 5 ürün (ücretsiz plan: 50 alt istek ve 10 ms CPU sınırı).
 [triggers]
 crons = ["*/10 * * * *"]
 
