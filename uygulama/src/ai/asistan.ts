@@ -85,6 +85,10 @@ export interface AsistanCikti {
   yzHatasi?: string;
   /** Önerilen tariflerin kodla hesaplanmış gerekçeleri (kartlarda gösterilir) */
   gerekceler?: Record<string, Gerekce>;
+  /** Modele kaç kez soruldu (1 veya 2: ilk cevap doğrulamadan geçmezse bir kez yeniden yazdırılır) */
+  deneme?: number;
+  /** Doğrulamadan geçemeyen cevapların red kodları (yalnızca kod; model metni değil) */
+  reddNedenleri?: string[];
   /** Seçilen malzemeler/seçimlerle eşleşen hiçbir tarif yok (yapay zekâya hiç sorulmadı) */
   uygunYok?: boolean;
   /** Yerel sistem soruyu tarif/stok sorusu olarak anlayamadı (kapsam dışı olabilir); tarif gösterilmez */
@@ -674,7 +678,7 @@ export function tutarlarDogrulanabilir(cevap: string, baglam: string): boolean {
 export interface DenetimSonucu {
   ok: boolean;
   /** Reddedildiyse nedeni (günlük/test için; kullanıcıya gösterilmez) */
-  neden?: 'tutar' | 'besin_degeri' | 'sure' | 'malzeme' | 'alerjen_iddiasi';
+  neden?: 'tutar' | 'besin_degeri' | 'sure' | 'malzeme' | 'alerjen_iddiasi' | 'json' | 'bos_cevap';
   ayrinti?: string;
 }
 
@@ -773,39 +777,74 @@ Yalnızca şu JSON'u yaz, başka hiçbir şey yazma:
     .map((x) => `${x.malzeme}: ${String(Math.round(x.miktar_kg * 1000) / 1000).replace('.', ',')} kg${x.son_kullanma ? `, SKT ${x.son_kullanma}` : ''}`);
   const kullanici = `Kartlar (${baglam.length}):\n${baglamMetni}${stokSatirlari.length ? `\n\nStok (sorudaki malzemeler):\n${stokSatirlari.join('\n')}` : ''}\n\nSoru: ${girdi.soru}`;
 
-  const ham = await model(sistem, kullanici);
-  const ayrik = idsJsonCikar(ham);
-  if (!ayrik)
-    return {
-      cevap: 'Bu konuda yardımcı olamam; yalnızca tarif, stok, alerjen ve maliyet sorularını yanıtlayabilirim.',
-      kaynak: 'kod-yedek',
-    };
-
-  // Yalnızca bağlama giren adaylar kabul edilir (model arşivden rastgele kimlik uyduramaz); tekrarlar atılır.
-  const gecerli = [...new Set(ayrik.ids)].filter((id) => adaylar.some((a) => a.ozet.id === id)).slice(0, 3);
   const izinliAdlar = [
     ...adaylar.flatMap((a) => a.ozet.malzemeAdlari),
     ...stokSatirlari.map((x) => x.split(':')[0]),
     ...(girdi.secilenMalzemeler ?? []).map((id) => KATALOG_BY_ID[id]?.ad ?? ''),
   ];
-  const denetim = ayrik.cevap
-    ? modelCevabiDenetle(ayrik.cevap, baglamMetni, izinliAdlar, gecerli.map((id) => adaylar.find((a) => a.ozet.id === id)?.ozet.alerjenler ?? []), girdi.soru)
-    : { ok: false as const };
-  if (ayrik.cevap && denetim.ok) {
+
+  // Bir model cevabını aynı katı denetimden geçirir (gevşetme yok): kimlikler yalnızca bağlamdaki adaylardan, tutar/süre/malzeme/alerjen kartlardan doğrulanır.
+  const degerlendir = (ham: string) => {
+    const ayrik = idsJsonCikar(ham);
+    if (!ayrik) return { ayrik: null, gecerli: [] as string[], denetim: { ok: false as const, neden: 'json' } };
+    const gecerli = [...new Set(ayrik.ids)].filter((id) => adaylar.some((a) => a.ozet.id === id)).slice(0, 3);
+    const denetim: DenetimSonucu = ayrik.cevap
+      ? modelCevabiDenetle(ayrik.cevap, baglamMetni, izinliAdlar, gecerli.map((id) => adaylar.find((a) => a.ozet.id === id)?.ozet.alerjenler ?? []), girdi.soru)
+      : { ok: false as const, neden: 'bos_cevap' };
+    return { ayrik, gecerli, denetim };
+  };
+
+  // En fazla iki deneme: ilk cevap reddedilirse model, reddin nedeni söylenerek bir kez yeniden yazar. İkinci cevap da aynı denetimden geçer.
+  const reddler: string[] = [];
+  const t0 = Date.now();
+  let son = degerlendir(await model(sistem, kullanici));
+  let deneme = 1;
+  // Yeniden yazdırma yalnızca ilk çağrı hızlı döndüyse yapılır (istemci zaman aşımı 20 sn).
+  if (!son.denetim.ok && Date.now() - t0 < 9000) {
+    const d = son.denetim as { neden?: string; ayrinti?: string };
+    reddler.push(d.neden ?? 'bilinmiyor');
+    console.error('model cevabı reddedildi', d.neden);
+    const ipucu = REDDI_ACIKLA[d.neden ?? ''] ?? 'Cevabında kartlarda bulunmayan bir bilgi vardı.';
+    const duzeltme = `${kullanici}\n\nÖnceki cevabın uygulamanın doğrulamasından geçmedi: ${ipucu}${d.ayrinti ? ` (sorunlu ifade: "${String(d.ayrinti).slice(0, 40)}")` : ''} Yalnızca kartlardaki ve sorudaki bilgileri kullanarak, aynı JSON biçiminde yeniden yaz. Emin olmadığın bilgiyi yazma.`;
+    son = degerlendir(await model(sistem, duzeltme));
+    deneme = 2;
+    if (!son.denetim.ok) reddler.push((son.denetim as { neden?: string }).neden ?? 'bilinmiyor');
+  }
+  if (!son.denetim.ok && deneme === 1) reddler.push((son.denetim as { neden?: string }).neden ?? 'bilinmiyor');
+  const { ayrik, gecerli, denetim } = son;
+  if (ayrik?.cevap && denetim.ok) {
     // Model bazen kart kimliklerini ("t306") metne yazar; kullanıcı kimlik değil tarif adı görmeli.
     const okunur = ayrik.cevap.replace(/\bt\d{1,4}\b/g, (id) => tarifBul(id)?.ad ?? id);
-    return { cevap: okunur.slice(0, 1500), tarifIdleri: gecerli, kaynak: 'model', gerekceler: gerekceler(adaylar, gecerli) };
+    return { cevap: okunur.slice(0, 1500), tarifIdleri: gecerli, kaynak: 'model', gerekceler: gerekceler(adaylar, gecerli), deneme, ...(reddler.length ? { reddNedenleri: reddler } : {}) };
   }
-  // Model kartlarda olmayan bir bilgi (tutar, kalori, süre, malzeme, alerjen iddiası) yazdı: kodla üretilmiş kart cevabına dön.
-  if (!denetim.ok && 'neden' in denetim) console.error('model cevabı reddedildi', denetim.neden);
+  if (!ayrik && reddler.every((r) => r === 'json'))
+    return {
+      cevap: 'Bu konuda yardımcı olamam; yalnızca tarif, stok, alerjen ve maliyet sorularını yanıtlayabilirim.',
+      kaynak: 'kod-yedek',
+      deneme,
+      reddNedenleri: reddler,
+    };
+  // İki cevap da kartlarda olmayan bir bilgi içerdi: kodla üretilmiş kart cevabına dön (sahte yorum yok).
   const secili = hepsi.filter((t) => gecerli.includes(t.id));
   return {
     cevap: secili.length ? `Önerilen tarifler (kayıtlı kartlardan):\n\n${secili.map(kartSatiri).join('\n')}` : 'Sorunuzla eşleşen uygun tarif bulunamadı.',
     tarifIdleri: secili.map((t) => t.id),
     kaynak: 'kod-yedek',
     gerekceler: gerekceler(adaylar, secili.map((t) => t.id)),
+    deneme,
+    reddNedenleri: reddler,
   };
 }
+
+const REDDI_ACIKLA: Record<string, string> = {
+  tutar: 'cevapta kartlardaki p/a alanlarında olmayan bir TL tutarı vardı; tutarı yalnızca kartlardan aynen al, hesaplama yapma, değer "-" ise "fiyat bilgisi alınamadı" yaz.',
+  besin_degeri: 'cevapta kalori/besin değeri vardı; uygulamada böyle veri yok, yazma.',
+  sure: 'cevapta kartlardaki süreyle örtüşmeyen bir süre vardı; süreyi yalnızca kartlardaki dk değerinden aynen yaz, toplama yapma.',
+  malzeme: 'cevapta kartlarda, stokta veya soruda geçmeyen bir malzeme adı vardı; yalnızca kartlardaki malzemeleri an.',
+  alerjen_iddiasi: 'cevapta kartın alerjen alanıyla çelişen bir alerjen iddiası vardı; alerjen için yalnızca kartın alerjen alanını kullan.',
+  json: 'cevap geçerli JSON değildi.',
+  bos_cevap: 'JSON içinde "cevap" alanı boştu.',
+};
 
 export function hataMesaji(e: unknown): { mesaj: string; status: number } {
   if (e instanceof AsistanHatasi) return { mesaj: e.message, status: e.status };

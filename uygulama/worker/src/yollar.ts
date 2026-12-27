@@ -64,7 +64,7 @@ export async function sorPost(body: Record<string, unknown>): Promise<Response> 
       { soru, fiyatlar: birlesik, stok, satisFiyatlari: satisDogrula(body.satis), filtre: filtreDogrula(body.filtre), secilenMalzemeler: secilenDogrula(body.secilen) },
       geminiSaglayici
     );
-    return json({ cevap: sonuc.cevap, tarifIdleri: sonuc.tarifIdleri ?? [], kaynak: sonuc.kaynak, gerekceler: sonuc.gerekceler ?? {}, yzHatasi: sonuc.yzHatasi ?? null, uygunYok: sonuc.uygunYok ?? false, kapsamDisi: sonuc.kapsamDisi ?? false });
+    return json({ cevap: sonuc.cevap, tarifIdleri: sonuc.tarifIdleri ?? [], kaynak: sonuc.kaynak, gerekceler: sonuc.gerekceler ?? {}, yzHatasi: sonuc.yzHatasi ?? null, uygunYok: sonuc.uygunYok ?? false, kapsamDisi: sonuc.kapsamDisi ?? false, deneme: sonuc.deneme ?? 1, reddNedenleri: sonuc.reddNedenleri ?? [] });
   } catch (e) {
     const { mesaj, status } = hataMesaji(e);
     if (status >= 500) console.error('sor hatası', e instanceof Error ? e.message : e);

@@ -23,7 +23,7 @@ Sonuç: **26/26** başarılı
 | DOĞRULAMA | Bilinmeyen yol → 404 | ✓ |
 | DOĞRULAMA | Geçersiz geçmiş kimliği → 400 | ✓ |
 | DOĞRULAMA | POST /api/fiyat → 405 | ✓ |
-| FİYAT | İlk durum: 78 eşleşme, hiç fiyat yok, sahte fiyat yok, açıklayıcı mesaj var | ✓ |
+| FİYAT | İlk durum: tüm eşleşmeler, hiç fiyat yok, sahte fiyat yok, açıklayıcı mesaj var | ✓ |
 | CRON | Zamanlanmış çalışma tetiklendi ve en fazla 10 ürün denendi (parti sınırı) | ✓ |
 | CRON | Ağ yokken SAHTE fiyat yazılmadı (fiyatlar boş, mesaj hatayı söylüyor) | ✓ |
 | CRON | sonGuncelleme null (hiç başarılı okuma yok) | ✓ |

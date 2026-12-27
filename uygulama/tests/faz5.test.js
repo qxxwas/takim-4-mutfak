@@ -1,7 +1,7 @@
 // FAZ 5 — gerçek kullanıma hazırlık testleri.
 //
 // BU DOSYA İKİ AYRI GRUP İÇERİR VE RAPORDA AYRI GÖSTERİLİR:
-//   [VERİ]  Gerçek uygulama verisiyle (1000 tarif, 310 malzeme, 78 Migros eşleşmesi) yerel hesap ve tutarlılık testleri.
+//   [VERİ]  Gerçek uygulama verisiyle (1000 tarif, 310 malzeme, 78 Migros eşleşmesi: sayı dosyadan okunur) yerel hesap ve tutarlılık testleri.
 //           Ağ kullanmaz. Fiyat gerektiren hesaplarda "TEST DÜZENEĞİ" fiyatları kullanılır: bunlar yalnızca bu testte,
 //           hesap tutarlılığını ölçmek için üretilir; uygulamaya, pakete ya da arayüze HİÇBİR ZAMAN girmez.
 //   [SİMÜLASYON]  Gerçek ağ YOKTUR: fetch sahte bir işlevle değiştirilir (Gemini/Migros/sunucu hataları, zaman aşımı, kota).
@@ -62,11 +62,11 @@ const yakin = (x, y, e = 0.011) => Math.abs(x - y) <= e;
   console.error = (...x) => konsol.push(x.map(String).join(' '));
   const gercekFetch = global.fetch;
   try {
-    // ════════════════════════ [VERİ] 78 ürün eşleşmesi ════════════════════════
+    // ════════════════════════ [VERİ] ürün eşleşmesi ════════════════════════
     const G = 'VERİ · Migros eşleşmesi';
-    await dene(G, '78 kayıt var', () => eslesme.length === 78);
-    await dene(G, 'malzeme kimlikleri benzersiz ve katalogda var', () => new Set(eslesme.map((e) => e.malzemeId)).size === 78 && eslesme.every((e) => v.KATALOG_BY_ID[e.malzemeId]));
-    await dene(G, 'ürün adresleri benzersiz', () => new Set(eslesme.map((e) => e.url)).size === 78);
+    await dene(G, 'eşleşme sayısı >= 78 (yalnızca büyür)', () => eslesme.length >= 78);
+    await dene(G, 'malzeme kimlikleri benzersiz ve katalogda var', () => new Set(eslesme.map((e) => e.malzemeId)).size === eslesme.length && eslesme.every((e) => v.KATALOG_BY_ID[e.malzemeId]));
+    await dene(G, 'ürün adresleri benzersiz', () => new Set(eslesme.map((e) => e.url)).size === eslesme.length);
     await dene(G, 'tüm adresler geçerli www.migros.com.tr ürün sayfası (…-p-kod), arama sayfası yok', () => eslesme.every((e) => mg.migrosUrlGecerliMi(e.url) && new URL(e.url).hostname === 'www.migros.com.tr'));
     await dene(G, 'ml/adet birimli ürünlerde yoğunluk/adet ağırlığı sayısal ve pozitif', () => eslesme.every((e) => (e.yogunluk === undefined || e.yogunluk > 0) && (e.adetGram === undefined || e.adetGram > 0)));
     await dene(G, 'ml birimli kataloğu olan her eşleşmede yoğunluk bilgisi var (eşleşmede ya da katalogta)', () => {

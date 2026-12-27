@@ -2,6 +2,7 @@
 // ⚠ Bu bir YEREL SİMÜLASYONDUR: Gemini ve Migros'a giden ağ istekleri bu ortamda yoktur / engellidir.
 //   Gerçek Gemini ve gerçek Migros testi, Worker yayınlandıktan sonra scripts/gercek-api-testi.js ile yapılır.
 // Çalıştırma:  node tests/worker-yerel.test.js   (npm run worker:test)
+const eslesme = require('../src/data/migros-eslesme.json').urunler;
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -57,7 +58,7 @@ const post = (govde, baslik = {}, ham = false) => fetch(`${TABAN}/api/sor`, { me
 
     // ── Fiyat (henüz yenileme yok) ──
     r = await fetch(`${TABAN}/api/fiyat`); j = await r.json();
-    kontrol('FİYAT', 'İlk durum: 78 eşleşme, hiç fiyat yok, sahte fiyat yok, açıklayıcı mesaj var', r.status === 200 && j.eslesmeSayisi === 78 && Object.keys(j.fiyatlar).length === 0 && /hiç okunmadı/.test(j.mesaj ?? ''), JSON.stringify(j).slice(0, 200));
+    kontrol('FİYAT', 'İlk durum: tüm eşleşmeler, hiç fiyat yok, sahte fiyat yok, açıklayıcı mesaj var', r.status === 200 && j.eslesmeSayisi === eslesme.length && Object.keys(j.fiyatlar).length === 0 && /hiç okunmadı/.test(j.mesaj ?? ''), JSON.stringify(j).slice(0, 200));
 
     // ── Zamanlanmış yenileme (ağ yok → başarısızlık yolu) ──
     r = await fetch(`${TABAN}/cdn-cgi/handler/scheduled?cron=*/10+*+*+*+*`); await bekle(9000);

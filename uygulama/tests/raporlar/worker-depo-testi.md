@@ -4,10 +4,10 @@ Bellek içi KV ve taklit ağ kullanır; gerçek Migros/KV değildir.
 
 Sonuç: **9/9**
 
-- ✓ 78 eşleşme okunuyor
+- ✓ eşleşmeler okunuyor (>= 78)
 - ✓ Parti sınırı: tur başına en fazla azamiUrun ürün + 1 robots isteği (≤ 50 alt istek)
 - ✓ Tur başına en fazla 3 KV yazması (ücretsiz plan günlük yazma kotası)
-- ✓ Turlar dönüşümlü: 8 tur sonunda 78 ürünün hepsi denenmiş olur
+- ✓ Turlar dönüşümlü: tur sonunda tüm ürünlerin hepsi denenmiş olur
 - ✓ Başarısız okumada son doğrulanmış fiyat korunur ve "eski" işaretlenir; sahte değer yazılmaz
 - ✓ Hiç okunamayan üründe kayıt OLUŞMAZ (fiyat uydurulmaz)
 - ✓ Fiyat geçmişi: yalnızca fiyat değişince nokta eklenir

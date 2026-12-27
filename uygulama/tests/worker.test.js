@@ -24,48 +24,48 @@ global.fetch = async (u) => {
 
 (async () => {
   ortam.ortamKur({ FIYAT_TTL_DAKIKA: '120' });
-  await dene('78 eşleşme okunuyor', () => assert.strictEqual(eslesme.length, 78));
+  await dene('eşleşmeler okunuyor (>= 78)', () => assert.ok(eslesme.length >= 78));
   await dene('Parti sınırı: tur başına en fazla azamiUrun ürün + 1 robots isteği (≤ 50 alt istek)', async () => {
     const kv = kvOlustur(); depo.kvTestIcinKur(kv); istekler = [];
     const s = await depo.yenile({ tumu: true, azamiUrun: 10, eszamanli: 3, butceMs: 20000 });
     assert.strictEqual(s.basarili + s.basarisiz, 10); assert.ok(istekler.length <= 11, `istek=${istekler.length}`); assert.ok(istekler.length < 50);
-    assert.strictEqual(s.kalan, 68);
+    assert.strictEqual(s.kalan, eslesme.length - 10);
   });
   await dene('Tur başına en fazla 3 KV yazması (ücretsiz plan günlük yazma kotası)', async () => {
     const kv = kvOlustur(); depo.kvTestIcinKur(kv);
     await tur();
     assert.ok(kv.yazmaSayisi() <= 3, `yazma=${kv.yazmaSayisi()}`);
   });
-  await dene('Turlar dönüşümlü: 8 tur sonunda 78 ürünün hepsi denenmiş olur', async () => {
+  await dene('Turlar dönüşümlü: tur sonunda tüm ürünlerin hepsi denenmiş olur', async () => {
     const kv = kvOlustur(); depo.kvTestIcinKur(kv);
-    for (let i = 0; i < 8; i++) await tur();
+    for (let i = 0; i < Math.ceil(eslesme.length / 10) + 1; i++) await tur();
     const d = await depo.durumOku();
     const kayit = Object.values(d.fiyatlar).reduce((n, l) => n + l.length, 0);
-    assert.strictEqual(kayit, 78); assert.ok(d.sonGuncelleme); assert.strictEqual(d.bekleyen, 0);
+    assert.strictEqual(kayit, eslesme.length); assert.ok(d.sonGuncelleme); assert.strictEqual(d.bekleyen, 0);
   });
   await dene('Başarısız okumada son doğrulanmış fiyat korunur ve "eski" işaretlenir; sahte değer yazılmaz', async () => {
     const kv = kvOlustur(); depo.kvTestIcinKur(kv);
-    for (let i = 0; i < 8; i++) await tur();
+    for (let i = 0; i < Math.ceil(eslesme.length / 10) + 1; i++) await tur();
     sayfaYaniti = () => new Response('hata', { status: 503 });
-    for (let i = 0; i < 8; i++) await tur();
+    for (let i = 0; i < Math.ceil(eslesme.length / 10) + 1; i++) await tur();
     sayfaYaniti = () => new Response(sayfa(50), { status: 200 });
     const d = await depo.durumOku();
     const tum = Object.values(d.fiyatlar).flat();
-    assert.strictEqual(tum.length, 78); assert.ok(tum.every((k) => k.durum === 'eski' && k.paketFiyat === 50), 'eski işareti/değer');
+    assert.strictEqual(tum.length, eslesme.length); assert.ok(tum.every((k) => k.durum === 'eski' && k.paketFiyat === 50), 'eski işareti/değer');
     assert.ok(Object.keys(d.hataOzeti).length > 0);
   });
   await dene('Hiç okunamayan üründe kayıt OLUŞMAZ (fiyat uydurulmaz)', async () => {
     const kv = kvOlustur(); depo.kvTestIcinKur(kv); sayfaYaniti = () => new Response('hata', { status: 503 });
-    for (let i = 0; i < 8; i++) await tur();
+    for (let i = 0; i < Math.ceil(eslesme.length / 10) + 1; i++) await tur();
     sayfaYaniti = () => new Response(sayfa(50), { status: 200 });
     const d = await depo.durumOku(); assert.strictEqual(Object.keys(d.fiyatlar).length, 0); assert.strictEqual(d.sonGuncelleme, null);
   });
   await dene('Fiyat geçmişi: yalnızca fiyat değişince nokta eklenir', async () => {
     const kv = kvOlustur(); depo.kvTestIcinKur(kv);
-    for (let i = 0; i < 8; i++) await tur();
+    for (let i = 0; i < Math.ceil(eslesme.length / 10) + 1; i++) await tur();
     sayfaYaniti = () => new Response(sayfa(55), { status: 200 });
-    for (let i = 0; i < 8; i++) await tur();
-    for (let i = 0; i < 8; i++) await tur();
+    for (let i = 0; i < Math.ceil(eslesme.length / 10) + 1; i++) await tur();
+    for (let i = 0; i < Math.ceil(eslesme.length / 10) + 1; i++) await tur();
     sayfaYaniti = () => new Response(sayfa(50), { status: 200 });
     const id = eslesme[0].malzemeId; const g = await depo.gecmisOku(id);
     assert.deepStrictEqual(g.map((x) => x.fiyat), [50, 55]);

@@ -1,3 +1,9 @@
+## Gemini doğrulama başarısı ve fiyat kapsamı (2026-12-28)
+- Gemini yanıtı doğrulamadan geçemezse artık bir kez, reddin nedeni (tutar, besin değeri, süre, malzeme, alerjen, JSON) söylenerek yeniden yazdırılır. İkinci yanıt AYNI sıkı doğrulayıcıdan geçer; doğrulama kuralları gevşetilmedi. İlk çağrı 9 sn'den uzun sürdüyse yeniden deneme yapılmaz (zaman bütçesi).
+- `/api/sor` yanıtına tanılama alanları eklendi: `deneme` ve `reddNedenleri` (yalnızca kodlar, model metni yok). Böylece canlıda hangi kuralın reddettiği ölçülebilir.
+- Migros eşleşmeleri 78 → 89: mor soğan, taze zencefil, kereviz, sivri biber, dana kuşbaşı, kuzu eti, yufka, mayonez, lor peyniri, spagetti, kuru üzüm (yalnızca gerçek ürün sayfaları; fiyatı Worker'ın kendi ayrıştırıcısı okur, tahmini fiyat yok). Tam fiyatlanabilen tarif sayısı 254 → 312.
+- Testler: `tests/yenidenyazim.test.js`; eşleşme sayısı sabit 78 yerine dosyadan okunur.
+
 # Sürüm Notları
 
 ## 2026-12-14 — Final geliştirme (Faz 1–8)
