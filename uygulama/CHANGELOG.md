@@ -5,6 +5,7 @@
 - Kartlarda derinlik/eğim (yalnızca fareli cihazlarda), pişirme modunda halka zamanlayıcı, yönlü adım geçişi ve adım tekniğine göre vektör sahneler (gerçek adım metninden; genel yemek fotoğrafı kullanılmaz).
 - Performans: açılışta donanım ipucu + 90 karelik ölçümle 'tam/orta/düşük' kademe; yalnızca düşer. `?perf=dusuk|orta|tam` ile zorlanabilir. `prefers-reduced-motion` desteklenir.
 - Düzeltme: dar ekranda (320 px) alt menü etiketleri küçültüldü; 'kıyma' kelimesi doğrama sanılıyordu, düzeltildi.
+- Canlı testte bulunan hata: sonuç kartları web'de `entering`+`layout` birlikte kullanılınca `position:absolute`'ta takılıp birbirinin üstüne biniyordu. Açılış animasyonu paylaşılan değerle yeniden yazıldı.
 - Testler: `tests/sinema.test.js` (3613 gerçek tarif adımı üzerinde dahil).
 
 ## V2 yayın düzeltmeleri (2026-12-27)

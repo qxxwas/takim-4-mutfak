@@ -2,10 +2,10 @@
 // bu bölüm yalnızca yanıt geldikten sonra görünür.
 // Sonuç kartlarındaki her bilgi kayıtlı tarif verisinden veya kodla hesaplanmış maliyetten gelir.
 import type { UretimOlcumu } from '../../lib/sinema';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useWindowDimensions } from '../../lib/pencere';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, Keyframe, LinearTransition } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { Link } from 'expo-router';
 import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, GOLGE, YARICAP, YAZI } from '../../lib/tema';
@@ -92,21 +92,28 @@ export function hazirlanisAdimlari(metin: string): string[] {
  * Sonuç kartları tabaktan "dökülür": yukarıdan (tabağın olduğu yönden) küçük ve yatık gelir, yaylanarak açılır.
  * Her kart sırasına göre gecikir; animasyon yalnızca sonuçlar gerçekten geldiğinde, kartlar bağlandığında oynar.
  */
-const kartAcilisi = (sira: number) =>
-  new Keyframe({
-    0: { opacity: 0, transform: [{ perspective: 900 }, { translateY: -90 }, { scale: 0.55 }, { rotateX: '38deg' }, { rotate: sira % 2 ? '5deg' : '-5deg' }] },
-    55: { opacity: 1 },
-    100: { opacity: 1, transform: [{ perspective: 900 }, { translateY: 0 }, { scale: 1 }, { rotateX: '0deg' }, { rotate: '0deg' }], easing: Easing.out(Easing.back(1.15)) },
-  })
-    .delay(sira * 150)
-    .duration(680);
-
 function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket, ana }: { ana?: boolean; k: Kapsama; sira: number; maliyet?: TarifMaliyet; aiSecimi: boolean; porsiyon: number | null; gerekce?: Gerekce; etiket?: string }) {
   const { R, koyu, favoriler, favoriDegistir } = useUygulama();
   const [acik, setAcik] = useState(false);
   const { stil, basIni, basSon } = useYayBasma(0.985);
   const derinlik = useKartDerinlik(3.2);
   const azalt = useHareketAzalt();
+  // Açılış: yalnızca paylaşılan değerle (Reanimated 'entering' + 'layout' birlikte web'de elemanı absolute'ta takılı bırakıyordu).
+  const giris = useSharedValue(azalt ? 1 : 0);
+  useEffect(() => {
+    if (azalt) {
+      giris.value = 1;
+      return;
+    }
+    giris.value = withDelay(sira * 150, withTiming(1, { duration: 680, easing: Easing.out(Easing.back(1.15)) }));
+  }, []);
+  const girisSt = useAnimatedStyle(() => {
+    const v = giris.value;
+    return {
+      opacity: Math.min(1, v * 1.8),
+      transform: [{ perspective: 900 }, { translateY: (1 - v) * -90 }, { scale: 0.55 + 0.45 * v }, { rotateX: `${(1 - v) * 38}deg` }, { rotate: `${(1 - v) * (sira % 2 ? 5 : -5)}deg` }],
+    };
+  });
   const t = k.tarif;
   const favori = favoriler.includes(t.id);
   // Açıklama ve hazırlanış özet indekste yoktur; sonuç kartları az sayıda olduğu için ayrıntı hemen istenir (parça önbellekte paylaşılır).
@@ -115,7 +122,8 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket, ana
   const p = maliyet?.porsiyonBasi ?? null;
 
   return (
-    <Animated.View entering={azalt ? undefined : kartAcilisi(sira)} layout={LinearTransition.springify().damping(20)} style={{ flexGrow: 1, flexBasis: ana ? 620 : 320, maxWidth: '100%' }}>
+    <Animated.View layout={LinearTransition.springify().damping(20)} style={{ flexGrow: 1, flexBasis: ana ? 620 : 320, maxWidth: '100%' }}>
+     <Animated.View style={girisSt}>
      <Animated.View {...derinlik.handlers} style={derinlik.stil}>
       <Animated.View
         style={[
@@ -226,6 +234,7 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket, ana
           </View>
         </View>
       </Animated.View>
+     </Animated.View>
      </Animated.View>
     </Animated.View>
   );
