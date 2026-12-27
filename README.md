@@ -28,10 +28,10 @@ Bu uygulamayı Alanya’daki küçük lokanta ve kafe işletmecileri ile şefler
 
 ## Canlı Linkler
 
-| Bağlantı | Durum (14.12.2026) |
+| Bağlantı | Durum (27.12.2026) |
 |---|---|
-| Web uygulaması: https://mutfaktanevar.netlify.app | Arayüz yayında. Yapay zekâ (`/api/sor`) ve fiyat (`/api/fiyat`) işlevleri 404 veriyor, çünkü site sunucu işlevleri olmadan yayınlanmış. Düzeltme: `uygulama` klasöründen `netlify deploy --build` (bkz. `uygulama/TEST-DAGITIMI.md`). |
-| Tanıtım sayfası: `docs/index.html` (GitHub Pages) | Hazır. Yayın için: GitHub → Settings → Pages → Branch `main`, klasör `/docs`. |
+| Web uygulaması (V2): https://qxxwas.github.io/takim-4-mutfak/app/ | Yayında. GitHub Pages üzerinde; yapay zekâ ve fiyat işlevleri Cloudflare Worker'da (`https://mutfakta-ne-var-api.psgaming5467.workers.dev`). V1 tanıtım sayfasından erişilir. |
+| Tanıtım sayfası (V1): https://qxxwas.github.io/takim-4-mutfak/ | Yayında; `gh-pages` dalının kökünde V1 sayfası, `/app/` altında V2 uygulaması durur (GitHub Actions üretir). |
 | GitHub: https://github.com/qxxwas/takim-4-mutfak | Depo adresi git ayarından alındı. |
 | YouTube tanıtım videosu | **Henüz yok.** Video yüklenince tanıtım sayfasındaki "YouTube · yakında" düğmesi güncellenmeli. |
 | Android APK (EAS) | **Henüz derlenmedi.** |

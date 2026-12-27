@@ -84,7 +84,7 @@ footer a{color:#F7F1E7}
 <nav><div class="kap">
   <a class="marka" href="#"><img src="logo.svg" width="30" height="30" alt="">Mutfakta Ne Var?</a>
   <div class="bag"><a href="#ozellikler">Özellikler</a><a href="#kullanim">Kullanım</a><a href="#ekranlar">Ekranlar</a><a href="#yapay-zeka">Yapay zekâ</a><a href="#ekip">Ekip</a></div>
-  <a class="dugme ana" style="padding:10px 18px;font-size:14px" href="https://mutfaktanevar.netlify.app/">Uygulamaya git</a>
+  <a class="dugme ana" style="padding:10px 18px;font-size:14px" href="https://qxxwas.github.io/takim-4-mutfak/app/">Uygulamaya git</a>
 </div></nav>
 
 <header class="hero"><div class="kap">
@@ -94,7 +94,7 @@ footer a{color:#F7F1E7}
       <h1>Mutfağındakilerle <em class="v">harikalar</em> yarat.</h1>
       <p class="giris">Mutfakta Ne Var?, elindeki malzemeleri, stoğunu ve son kullanma tarihlerini dikkate alarak 1000 tarif arasından sana uygun olanları bulur. Porsiyon maliyetini kod hesaplar; yapay zekâ yalnızca seçer ve açıklar.</p>
       <div class="dugmeler">
-        <a class="dugme ana" href="https://mutfaktanevar.netlify.app/">Uygulamaya git →</a>
+        <a class="dugme ana" href="https://qxxwas.github.io/takim-4-mutfak/app/">Uygulamaya git →</a>
         <a class="dugme ikincil" href="https://github.com/qxxwas/takim-4-mutfak">GitHub</a>
         <span class="dugme pasif" title="Tanıtım videosu henüz yayınlanmadı">YouTube · yakında</span>
       </div>
@@ -149,7 +149,7 @@ footer a{color:#F7F1E7}
 <section id="ekranlar" style="padding-top:0"><div class="kap">
   <div class="ust">Ekran görüntüleri</div>
   <h2>Gerçek uygulamadan</h2>
-  <p class="alt">Görüntüler 14 Aralık 2026'da yayındaki siteden (mutfaktanevar.netlify.app) alındı. O tarihte fiyat ve yapay zekâ sunucu işlevleri yayında olmadığı için ekranlarda "Fiyat bilgisi alınamadı" uyarısı görünüyor.</p>
+  <p class="alt">Görüntüler 14 Aralık 2026'da yayındaki ilk sürümden (V1) alındı. O tarihte fiyat ve yapay zekâ sunucu işlevleri yayında olmadığı için ekranlarda "Fiyat bilgisi alınamadı" uyarısı görünüyor. Güncel V2 uygulaması için "Uygulamaya git" düğmesini kullan.</p>
   <div class="galeri">
     <figure><img src="img/ana-masaustu.jpg" alt="Ana sayfa: kiler ve tarif stüdyosu" loading="lazy"><figcaption>Ana sayfa: kiler ve tarif stüdyosu</figcaption></figure>
     <figure><img src="img/tarifler-masaustu.jpg" alt="Tarifler: 1000 tarif, tür ve süre filtreleri" loading="lazy"><figcaption>Tarifler: 1000 tarif, tür ve süre filtreleri</figcaption></figure>
@@ -168,7 +168,7 @@ footer a{color:#F7F1E7}
     <div><b>1 · Seçim</b>Kasedeki malzemeler, stok, son kullanma tarihleri ve tercihler.</div>
     <div><b>2 · Uyum puanı</b>1000 tarif kodla puanlanır; seçtiğin malzemeyi hiç kullanmayan tarif elenir.</div>
     <div><b>3 · 24 aday</b>En uyumlu adaylar maliyet ve stok bilgisiyle sunucuya gider.</div>
-    <div><b>4 · Gemini</b>Netlify sunucu işlevi, anahtarı gizli tutarak gemini-3.5-flash-lite'a sorar.</div>
+    <div><b>4 · Gemini</b>Cloudflare Worker, anahtarı gizli tutarak gemini-3.5-flash-lite'a sorar.</div>
     <div><b>5 · Denetim</b>Yanıttaki tarif kimlikleri ve TL tutarları kodla doğrulanır; uymayan yanıt reddedilir.</div>
   </div>
   <div class="iki">
@@ -190,7 +190,7 @@ footer a{color:#F7F1E7}
   <div class="ust">Teknolojiler</div>
   <h2>Ücretsiz araçlarla</h2>
   <div class="etiketler">
-    <span>Expo SDK 52</span><span>React Native 0.76 + React Native Web</span><span>expo-router 4</span><span>TypeScript</span><span>Reanimated 3</span><span>react-native-svg (çizimler)</span><span>Netlify (barındırma + sunucu işlevleri + Blobs)</span><span>Gemini API · gemini-3.5-flash-lite (ücretsiz katman)</span><span>EmbeddingGemma 2 (google/embeddinggemma-2)</span><span>Migros ürün sayfaları (fiyat)</span><span>AsyncStorage (cihazda veri)</span>
+    <span>Expo SDK 52</span><span>React Native 0.76 + React Native Web</span><span>expo-router 4</span><span>TypeScript</span><span>Reanimated 3</span><span>react-native-svg (çizimler)</span><span>GitHub Pages (barındırma) + GitHub Actions</span><span>Cloudflare Workers + KV (sunucu işlevleri)</span><span>Gemini API · gemini-3.5-flash-lite (ücretsiz katman)</span><span>EmbeddingGemma 2 (google/embeddinggemma-2)</span><span>Migros ürün sayfaları (fiyat)</span><span>AsyncStorage (cihazda veri)</span>
   </div>
 </div></section>
 
@@ -210,7 +210,7 @@ footer a{color:#F7F1E7}
 
 <footer><div class="kap">
   <span>© 2026 Takım 4 · Alanya Üniversitesi</span>
-  <span><a href="https://mutfaktanevar.netlify.app/">Uygulama</a> · <a href="https://github.com/qxxwas/takim-4-mutfak">GitHub</a> · YouTube (yakında)</span>
+  <span><a href="https://qxxwas.github.io/takim-4-mutfak/app/">Uygulama</a> · <a href="https://github.com/qxxwas/takim-4-mutfak">GitHub</a> · YouTube (yakında)</span>
 </div></footer>
 </body>
 </html>

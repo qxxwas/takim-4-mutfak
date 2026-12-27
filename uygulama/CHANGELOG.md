@@ -1,3 +1,8 @@
+## V2 yayın düzeltmeleri (2026-12-27)
+- CI: `Vitrin.tsx` Pressable `hovered` tipleri düzeltildi (temiz `npm ci`'de tsc hatası); sır taraması kapsamı netleştirildi.
+- Hydration #421 kalıcı olarak giderildi: statik çıktıda yalnızca arka plan vardır, ekranlar bağlandıktan sonra istemcide çizilir (60 ana sayfa yüklemesinde 0 hata).
+- V1 tanıtım sayfası ve README'deki Netlify bağlantıları V2 adresiyle (https://qxxwas.github.io/takim-4-mutfak/app/) değiştirildi.
+
 ## V2 Altyapı geçişi — Cloudflare Workers + GitHub Pages + GitHub Actions
 - Netlify kullanımdan kalktı: sunucu işlevleri `worker/` altında Cloudflare Worker olarak yeniden yazıldı (`/api/sor`, `/api/fiyat`, zamanlanmış fiyat yenileme); eski dosyalar `arsiv/netlify-eski/` içinde.
 - Fiyat önbelleği Netlify Blobs yerine Cloudflare KV; yenileme parça parça (10 dk'da ≤10 ürün) ve en çok 3 KV yazması/tur.

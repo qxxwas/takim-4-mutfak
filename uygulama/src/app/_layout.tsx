@@ -1,11 +1,16 @@
 import { DefaultTheme, DarkTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 import { UygulamaSaglayici, useUygulama } from '../lib/uygulama';
 import { YAZI } from '../lib/tema';
+import { useBaglandi } from '../lib/pencere';
 
 function Kok() {
   const { R, koyu } = useUygulama();
+  // Hydration #421 (Suspense sınırı hidrasyon bitmeden güncelleme aldı) kalıcı çözümü: statik çıktıda yalnızca boş arka plan
+  // vardır; ekranlar bağlandıktan sonra istemcide sıfırdan çizilir. Böylece hidrasyon bekleyen hiçbir ekran sınırı olmaz.
+  const baglandi = useBaglandi();
   const temel = koyu ? DarkTheme : DefaultTheme;
   const tema = {
     ...temel,
@@ -29,6 +34,7 @@ function Kok() {
     headerTitleStyle: { color: R.murekkep, fontWeight: '700' as const, fontFamily: YAZI.baslik, fontSize: 20 },
     contentStyle: { backgroundColor: R.arkaplan },
   };
+  if (!baglandi) return <View style={{ flex: 1, backgroundColor: R.arkaplan }} />;
   return (
     <ThemeProvider value={tema}>
       <Stack>
