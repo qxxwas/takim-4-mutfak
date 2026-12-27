@@ -320,7 +320,7 @@ function AltCubuk({ state, descriptors, git, rozet, alt }: { state: SekmeProps['
                   </View>
                 ) : null}
               </View>
-              <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: aktif ? '800' : '600', color: aktif ? '#F3EDE2' : 'rgba(243,237,226,0.62)', fontFamily: YAZI.govde }}>{etiket}</Text>
+              <Text numberOfLines={1} style={{ fontSize: genislik > 0 && genislik < 330 ? 9 : 10, letterSpacing: genislik > 0 && genislik < 330 ? -0.2 : 0, fontWeight: aktif ? '800' : '600', color: aktif ? '#F3EDE2' : 'rgba(243,237,226,0.62)', fontFamily: YAZI.govde }}>{etiket}</Text>
             </Pressable>
           );
         })}

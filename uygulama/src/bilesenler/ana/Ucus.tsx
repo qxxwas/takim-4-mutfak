@@ -28,10 +28,12 @@ export function olc(ref: { current: View | null }): Promise<Kutu | null> {
 type HedefRef = { current: View | null };
 type Ctx = {
   uc: (id: string, kaynak: Kutu | null) => void;
+  /** Kaseden çıkarılan malzeme: kasenin ağzından kilerdeki karosuna geri uçar (karo görünmüyorsa uçuş yapılmaz). */
+  geriUc: (id: string, karo: Kutu | null) => void;
   /** Uçuş hedefi kaydeder; öncelik büyük olan (görünürse) seçilir. Dönen işlev kaydı siler. */
   hedefKaydet: (ref: HedefRef, oncelik?: number) => () => void;
 };
-const UcusCtx = createContext<Ctx>({ uc: () => undefined, hedefKaydet: () => () => undefined });
+const UcusCtx = createContext<Ctx>({ uc: () => undefined, geriUc: () => undefined, hedefKaydet: () => () => undefined });
 export const useUcus = () => useContext(UcusCtx);
 
 /**
@@ -54,7 +56,7 @@ const BOS_DEGER = { value: 0 } as SharedValue<number>;
 const SurukleCtx = createContext<SurukleCtxTip>({ basla: () => undefined, tasi: () => undefined, birak: () => undefined, iptal: () => undefined, birakKaydet: () => () => undefined, ustunde: BOS_DEGER, tasiniyor: BOS_DEGER });
 export const useSurukle = () => useContext(SurukleCtx);
 
-type Ucan = { anahtar: string; id: string; k: Kutu; h: Kutu };
+type Ucan = { anahtar: string; id: string; k: Kutu; h: Kutu; geri?: boolean };
 /** Aynı anda havada olabilecek en fazla parça. Hızlı art arda seçimlerde en eski uçuşlar düşer, animasyonlar birikmez. */
 export const AZAMI_UCUS = 4;
 let ucusSayac = 0;
@@ -176,10 +178,25 @@ export function UcusSaglayici({ children }: { children: ReactNode }) {
     },
     [azalt, width, height]
   );
+  const geriUc = useCallback(
+    async (id: string, karo: Kutu | null) => {
+      if (azalt || !karo || karo.y + karo.h < 0 || karo.y > height) return;
+      const [olcumler, o] = await Promise.all([Promise.all(hedefler.current.map((x) => olc(x.ref))), olc(kok)]);
+      const kaynak = olcumler.find((k) => k && k.y + k.h > 40 && k.y < height - 20) ?? null;
+      if (!kaynak) return;
+      const ox = o?.x ?? 0;
+      const oy = o?.y ?? 0;
+      const g = Math.max(30, karo.w);
+      const k = { x: kaynak.x + kaynak.w / 2 - g / 2 - ox, y: kaynak.y + kaynak.h / 2 - g / 2 - oy, w: g, h: g };
+      const anahtar = `${id}-geri-${++ucusSayac}`;
+      setUcanlar((u) => [...u.slice(-(AZAMI_UCUS - 1)), { anahtar, id, k, h: { ...karo, x: karo.x - ox, y: karo.y - oy }, geri: true }]);
+    },
+    [azalt, height]
+  );
   const bitti = useCallback((anahtar: string) => setUcanlar((u) => u.filter((x) => x.anahtar !== anahtar)), []);
 
   // Bağlam değeri kararlıdır: uçuş başlayıp bittiğinde kiler ve tezgâh yeniden çizilmez.
-  const deger = useMemo(() => ({ uc, hedefKaydet }), [uc, hedefKaydet]);
+  const deger = useMemo(() => ({ uc, geriUc, hedefKaydet }), [uc, geriUc, hedefKaydet]);
   return (
     <UcusCtx.Provider value={deger}>
       <SurukleCtx.Provider value={surukleDeger}>
@@ -203,6 +220,7 @@ const UcanParca = memo(function UcanParca({ u, bitti }: { u: Ucan; bitti: (a: st
   const dx = u.h.x + u.h.w / 2 - (u.k.x + u.k.w / 2);
   const dy = u.h.y + u.h.h / 2 - (u.k.y + u.k.h / 2);
   const kavis = Math.min(180, 60 + Math.abs(dx) * 0.25);
+  const sonOlcek = u.geri ? Math.max(0.3, u.h.w / boyut) : 0.35;
   useEffect(() => {
     t.value = withTiming(1, { duration: 760, easing: Easing.bezier(0.45, 0, 0.2, 1) }, (son) => {
       if (son) runOnJS(bitti)(u.anahtar);
@@ -215,8 +233,8 @@ const UcanParca = memo(function UcanParca({ u, bitti }: { u: Ucan; bitti: (a: st
       transform: [
         { translateX: dx * v },
         { translateY: dy * v - Math.sin(Math.PI * v) * kavis },
-        { rotate: `${v * 300}deg` },
-        { scale: interpolate(v, [0, 0.2, 1], [1, 1.25, 0.35]) },
+        { rotate: `${v * (u.geri ? -240 : 300)}deg` },
+        { scale: interpolate(v, [0, 0.2, 1], u.geri ? [0.8, 1.15, sonOlcek] : [1, 1.25, 0.35]) },
       ],
     };
   });

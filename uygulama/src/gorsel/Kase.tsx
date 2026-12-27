@@ -3,7 +3,7 @@
 // Malzemeler ön gövdenin ARKASINDA çizildiği için kasenin içinde birikmiş gibi görünür.
 // Aşamalar gerçek işlem durumunu izler: 'karistiriliyor' istek sürdükçe döner (süre/yüzde uydurulmaz),
 // 'tabak' yanıt geldikten sonra oynar ve bitince onTabakHazir çağrılır.
-import { memo, useEffect, useMemo, type RefObject } from 'react';
+import { memo, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { View } from 'react-native';
 import Animated, {
   Easing,
@@ -21,6 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useHareketAzalt, YAY } from '../lib/hareket';
+import { darbeItme } from '../lib/sinema';
 import { MalzemeGlif, Buhar } from './sahneler';
 import { Tabak, type TabakTuru } from './parcalar';
 
@@ -92,6 +93,14 @@ function KaseIc({
   const donus = useSharedValue(0); // 0→1: kase çekilir, tabak gelir
   const salla = useSharedValue(0);
   const nefes = useSharedValue(0);
+  // Çarpışma: bir parça yere değince çevresindeki parçalar kısa süre itilir. En son 4 darbe izlenir (yuvarlak sırayla).
+  const d0 = useSharedValue(0), d1 = useSharedValue(0), d2 = useSharedValue(0), d3 = useSharedValue(0);
+  const x0s = useSharedValue(0), x1s = useSharedValue(0), x2s = useSharedValue(0), x3s = useSharedValue(0);
+  const y0s = useSharedValue(0), y1s = useSharedValue(0), y2s = useSharedValue(0), y3s = useSharedValue(0);
+  const s0 = useSharedValue(-1), s1 = useSharedValue(-1), s2 = useSharedValue(-1), s3 = useSharedValue(-1);
+  const darbe = useMemo(() => ({ p: [d0, d1, d2, d3], x: [x0s, x1s, x2s, x3s], y: [y0s, y1s, y2s, y3s], sahip: [s0, s1, s2, s3] }), []);
+  const darbeSayac = useRef(0);
+  const oncekiListe = useRef<string[]>([]);
 
   useEffect(() => {
     if (azalt) {
@@ -127,6 +136,22 @@ function KaseIc({
       if (asama === 'hata') salla.value = withSequence(withTiming(1, { duration: 70 }), withTiming(-1, { duration: 90 }), withTiming(0.6, { duration: 80 }), withTiming(0, { duration: 90 }));
     }
   }, [asama, azalt]);
+
+  useEffect(() => {
+    const gorunenIdler = malzemeler.slice(0, KASE_KAPASITE);
+    const yeniler = gorunenIdler.map((m, sira) => ({ m, sira })).filter((x) => !oncekiListe.current.includes(x.m));
+    oncekiListe.current = gorunenIdler;
+    if (azalt || !oncekiListe.current.length) return;
+    for (const { m, sira } of yeniler) {
+      const k = darbeSayac.current++ % 4;
+      const gecikme = yeniGelenler?.has(m) ? 560 : 40;
+      darbe.x[k].value = YUVALAR[sira].x * olcek;
+      darbe.y[k].value = YUVALAR[sira].y * olcek;
+      darbe.sahip[k].value = sira;
+      darbe.p[k].value = 0;
+      darbe.p[k].value = withDelay(gecikme + 430, withTiming(1, { duration: 560, easing: Easing.out(Easing.quad) }));
+    }
+  }, [malzemeler, azalt]);
 
   const kaseSt = useAnimatedStyle(() => ({
     opacity: interpolate(donus.value, [0, 0.5], [1, 0], Extrapolation.CLAMP),
@@ -181,6 +206,7 @@ function KaseIc({
             gecikme={azalt ? 0 : yeniGelenler?.has(m) ? 560 : 40}
             azalt={azalt}
             toplam={gorunen.length}
+            darbe={darbe}
           />
         ))}
 
@@ -285,6 +311,7 @@ const KaseParca = memo(function KaseParca({
   gecikme,
   azalt,
   toplam,
+  darbe,
 }: {
   id: string;
   sira: number;
@@ -296,6 +323,7 @@ const KaseParca = memo(function KaseParca({
   gecikme: number;
   azalt: boolean;
   toplam: number;
+  darbe: { p: SharedValue<number>[]; x: SharedValue<number>[]; y: SharedValue<number>[]; sahip: SharedValue<number>[] };
 }) {
   const h = useMemo(() => karma(id), [id]);
   const yuva = YUVALAR[sira];
@@ -349,11 +377,22 @@ const KaseParca = memo(function KaseParca({
     const sy = q <= 1 ? q : q <= 2 ? 2 - q : q <= 3 ? (q - 2) * 0.32 : (4 - q) * 0.32;
     const zip = -g * 0.24 * sy;
     const dusTur = (h % 2 ? 1 : -1) * (1 - dus.value) * 150;
+    // Komşu parçaların yere değişinden gelen itmeler (yalnızca yığın halindeyken)
+    let itx = 0;
+    let ity = 0;
+    for (let q = 0; q < 4; q++) {
+      if (darbe.sahip[q].value === sira) continue;
+      const it = darbeItme(px.value + g / 2 - darbe.x[q].value, py.value + g / 2 - darbe.y[q].value, darbe.p[q].value, g * 0.3, g * 2.4);
+      itx += it.x;
+      ity += it.y;
+    }
+    itx *= 1 - mod.value;
+    ity *= 1 - mod.value;
     return {
       opacity: interpolate(dus.value, [0, 0.12], [0, 1], Extrapolation.CLAMP) * (1 - birles.value * 0.9),
       transform: [
-        { translateX: x },
-        { translateY: y + inis + zip },
+        { translateX: x + itx },
+        { translateY: y + inis + zip + ity },
         { rotate: `${aci0 + dusTur + mod.value * karis.value * 360 + birles.value * 180}deg` },
         { scaleX: (0.78 + dus.value * 0.22) * (1 - birles.value * 0.7) * (1 + sikis.value * 0.12) },
         { scaleY: (0.78 + dus.value * 0.22) * (1 - birles.value * 0.7) * (1 - sikis.value * 0.16) },

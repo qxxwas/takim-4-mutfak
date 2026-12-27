@@ -1,16 +1,17 @@
 // Tarif stüdyosunun sonuçları. Bekleme animasyonu stüdyodaki kasede oynar (gerçek istek durumuna bağlı);
 // bu bölüm yalnızca yanıt geldikten sonra görünür.
 // Sonuç kartlarındaki her bilgi kayıtlı tarif verisinden veya kodla hesaplanmış maliyetten gelir.
+import type { UretimOlcumu } from '../../lib/sinema';
 import { memo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useWindowDimensions } from '../../lib/pencere';
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, Keyframe, LinearTransition } from 'react-native-reanimated';
 import { Link } from 'expo-router';
 import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, GOLGE, YARICAP, YAZI } from '../../lib/tema';
 import { KATEGORI_BY_ID, TARIFLER, useUygulama } from '../../lib/uygulama';
 import { tl } from '../../lib/bicim';
-import { KelimeKelime, useYayBasma } from '../../lib/hareket';
+import { KelimeKelime, useHareketAzalt, useKartDerinlik, useYayBasma } from '../../lib/hareket';
 import { HataBandi, Ust } from '../../lib/ui';
 import { Image } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -35,7 +36,7 @@ export const BOS_SECENEK: StudyoSecenek = { porsiyon: null, azamiSure: null, kat
 
 export type Uretim =
   | { durum: 'bos' }
-  | { durum: 'yukleniyor'; malzemeler: string[]; secenek: StudyoSecenek; baslangic: number }
+  | { durum: 'yukleniyor'; malzemeler: string[]; secenek: StudyoSecenek; baslangic: number; olcum: UretimOlcumu }
   | {
       durum: 'tamam';
       malzemeler: string[];
@@ -46,6 +47,8 @@ export type Uretim =
       aiIdleri: string[];
       gerekceler: Record<string, Gerekce>;
       hata: string | null;
+      /** Gerçek ölçülen aşama süreleri (arşiv taraması, istek, doğrulama) */
+      olcum: UretimOlcumu;
     };
 
 /** Seçimlere (süre/tür) uyan tarif mi? */
@@ -85,10 +88,25 @@ export function hazirlanisAdimlari(metin: string): string[] {
     .map((x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1));
 }
 
+/**
+ * Sonuç kartları tabaktan "dökülür": yukarıdan (tabağın olduğu yönden) küçük ve yatık gelir, yaylanarak açılır.
+ * Her kart sırasına göre gecikir; animasyon yalnızca sonuçlar gerçekten geldiğinde, kartlar bağlandığında oynar.
+ */
+const kartAcilisi = (sira: number) =>
+  new Keyframe({
+    0: { opacity: 0, transform: [{ perspective: 900 }, { translateY: -90 }, { scale: 0.55 }, { rotateX: '38deg' }, { rotate: sira % 2 ? '5deg' : '-5deg' }] },
+    55: { opacity: 1 },
+    100: { opacity: 1, transform: [{ perspective: 900 }, { translateY: 0 }, { scale: 1 }, { rotateX: '0deg' }, { rotate: '0deg' }], easing: Easing.out(Easing.back(1.15)) },
+  })
+    .delay(sira * 150)
+    .duration(680);
+
 function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket, ana }: { ana?: boolean; k: Kapsama; sira: number; maliyet?: TarifMaliyet; aiSecimi: boolean; porsiyon: number | null; gerekce?: Gerekce; etiket?: string }) {
   const { R, koyu, favoriler, favoriDegistir } = useUygulama();
   const [acik, setAcik] = useState(false);
   const { stil, basIni, basSon } = useYayBasma(0.985);
+  const derinlik = useKartDerinlik(3.2);
+  const azalt = useHareketAzalt();
   const t = k.tarif;
   const favori = favoriler.includes(t.id);
   // Açıklama ve hazırlanış özet indekste yoktur; sonuç kartları az sayıda olduğu için ayrıntı hemen istenir (parça önbellekte paylaşılır).
@@ -97,7 +115,8 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket, ana
   const p = maliyet?.porsiyonBasi ?? null;
 
   return (
-    <Animated.View entering={FadeInDown.delay(sira * 130).springify().damping(18)} layout={LinearTransition.springify().damping(20)} style={{ flexGrow: 1, flexBasis: ana ? 620 : 320, maxWidth: '100%' }}>
+    <Animated.View entering={azalt ? undefined : kartAcilisi(sira)} layout={LinearTransition.springify().damping(20)} style={{ flexGrow: 1, flexBasis: ana ? 620 : 320, maxWidth: '100%' }}>
+     <Animated.View {...derinlik.handlers} style={derinlik.stil}>
       <Animated.View
         style={[
           { backgroundColor: R.yuzey, overflow: 'hidden', borderWidth: 1, borderColor: R.tan, ...GOLGE.orta },
@@ -207,6 +226,7 @@ function SonucKarti({ k, sira, maliyet, aiSecimi, porsiyon, gerekce, etiket, ana
           </View>
         </View>
       </Animated.View>
+     </Animated.View>
     </Animated.View>
   );
 }

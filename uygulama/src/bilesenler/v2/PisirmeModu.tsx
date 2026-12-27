@@ -5,13 +5,61 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, Vibration, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight, FadeOut, cancelAnimation, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Circle } from 'react-native-svg';
+import { AdimSahnesi } from './AdimSahnesi';
+import { kategoriTuru } from '../../gorsel/parcalar';
+import { adimMalzemeleri, adimTeknigi } from '../../lib/sinema';
 import { Ionicons } from '../../lib/ikon';
 import { useWindowDimensions } from '../../lib/pencere';
 import { YARICAP, YAZI } from '../../lib/tema';
 import { useUygulama } from '../../lib/uygulama';
 import { useHareketAzalt, WEB } from '../../lib/hareket';
 import { surelerOku, sureYaz } from '../../lib/sureOku';
+
+const HalkaDaire = Animated.createAnimatedComponent(Circle);
+
+/**
+ * Dairesel zamanlayıcı: halka kalan süreyi gösterir ve gerçek bitişe doğru DOĞRUSAL (60 FPS) azalır.
+ * Çalışırken bitiş zamanından, duraklatılmışken kalan süreden hesaplanır; yapay ilerleme yoktur.
+ */
+function HalkaZamanlayici({ toplamMs, bitis, kalanMs, bitti, boyut = 58, renk, iz, children }: { toplamMs: number; bitis: number | null; kalanMs: number; bitti: boolean; boyut?: number; renk: string; iz: string; children?: React.ReactNode }) {
+  const azalt = useHareketAzalt();
+  const v = useSharedValue(0); // 0: dolu halka, 1: boş
+  const r = boyut / 2 - 4;
+  const C = 2 * Math.PI * r;
+  useEffect(() => {
+    cancelAnimation(v);
+    const kalan = bitti ? 0 : bitis !== null ? Math.max(0, bitis - Date.now()) : kalanMs;
+    const gecen = toplamMs ? 1 - kalan / toplamMs : 1;
+    v.value = Math.min(1, Math.max(0, gecen));
+    if (!azalt && !bitti && bitis !== null && kalan > 0) v.value = withTiming(1, { duration: kalan, easing: Easing.linear });
+  }, [bitis, bitti, kalanMs, toplamMs, azalt]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: C * v.value }));
+  return (
+    <View style={{ width: boyut, height: boyut, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={boyut} height={boyut} style={{ position: 'absolute' }}>
+        <Circle cx={boyut / 2} cy={boyut / 2} r={r} stroke={iz} strokeWidth={5} fill="none" />
+        <HalkaDaire cx={boyut / 2} cy={boyut / 2} r={r} stroke={renk} strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray={C} animatedProps={props} rotation={-90} origin={`${boyut / 2}, ${boyut / 2}`} />
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
+/** İlerleme parçası: dolum 300 ms'de yumuşakça akar. */
+function IlerlemeParcasi({ dolu, aktif, onPress, etiket, renkDolu, renkAktif }: { dolu: boolean; aktif: boolean; onPress: () => void; etiket: string; renkDolu: string; renkAktif: string }) {
+  const v = useSharedValue(dolu ? 1 : 0);
+  useEffect(() => {
+    v.value = withTiming(dolu ? 1 : 0, { duration: 300, easing: Easing.out(Easing.cubic) });
+  }, [dolu]);
+  const dolgu = useAnimatedStyle(() => ({ width: `${v.value * 100}%` as `${number}%` }));
+  return (
+    <Pressable onPress={onPress} hitSlop={6} accessibilityLabel={etiket} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: aktif && !dolu ? renkAktif : 'rgba(255,255,255,0.18)', overflow: 'hidden' }}>
+      <Animated.View style={[{ height: '100%', borderRadius: 3, backgroundColor: renkDolu }, dolgu]} />
+    </Pressable>
+  );
+}
 
 export interface PisirmeMalzeme {
   ad: string;
@@ -64,12 +112,13 @@ function DugmeK({ ikon, etiket, onPress, kapali, dolgu }: { ikon: React.Componen
   );
 }
 
-export function PisirmeModu({ gorunur, ad, adimlar, malzemeler, porsiyon, onKapat, onPisir }: { gorunur: boolean; ad: string; adimlar: string[]; malzemeler: PisirmeMalzeme[]; porsiyon: number; onKapat: () => void; onPisir: () => void }) {
+export function PisirmeModu({ gorunur, ad, adimlar, malzemeler, porsiyon, onKapat, onPisir, tarifMalzemeleri = [], kategori = 'Ana Yemek' }: { gorunur: boolean; ad: string; adimlar: string[]; malzemeler: PisirmeMalzeme[]; porsiyon: number; onKapat: () => void; onPisir: () => void; tarifMalzemeleri?: { malzemeId: string; ad: string }[]; kategori?: string }) {
   const { R } = useUygulama();
   const azalt = useHareketAzalt();
   const { width } = useWindowDimensions();
   const genis = width >= 820;
   const [adim, setAdim] = useState(0);
+  const [yon, setYon] = useState<1 | -1>(1);
   const [cekmece, setCekmece] = useState(false);
   const [zl, setZl] = useState<Zamanlayici[]>([]);
   const [simdi, setSimdi] = useState(0);
@@ -115,8 +164,18 @@ export function PisirmeModu({ gorunur, ad, adimlar, malzemeler, porsiyon, onKapa
     setZl((l) => l.map((z) => (z.id !== id || z.bitti ? z : z.bitis !== null ? { ...z, kalanMs: Math.max(0, z.bitis - Date.now()), bitis: null } : { ...z, bitis: Date.now() + z.kalanMs })));
   const sil = (id: number) => setZl((l) => l.filter((z) => z.id !== id));
 
-  const ileri = useCallback(() => setAdim((a) => Math.min(toplam, a + 1)), [toplam]);
-  const geri = useCallback(() => setAdim((a) => Math.max(0, a - 1)), []);
+  const ileri = useCallback(() => {
+    setYon(1);
+    setAdim((a) => Math.min(toplam, a + 1));
+  }, [toplam]);
+  const geri = useCallback(() => {
+    setYon(-1);
+    setAdim((a) => Math.max(0, a - 1));
+  }, []);
+  const git = useCallback((i: number) => {
+    setYon(i >= adim ? 1 : -1);
+    setAdim(i);
+  }, [adim]);
   useEffect(() => {
     if (!gorunur || !WEB || typeof window === 'undefined') return;
     const k = (e: KeyboardEvent) => {
@@ -132,6 +191,9 @@ export function PisirmeModu({ gorunur, ad, adimlar, malzemeler, porsiyon, onKapa
 
   const metin = adimlar[adim] ?? '';
   const sureler = useMemo(() => surelerOku(metin), [metin]);
+  const teknik = useMemo(() => adimTeknigi(metin), [metin]);
+  const adimMalz = useMemo(() => adimMalzemeleri(metin, tarifMalzemeleri), [metin, tarifMalzemeleri]);
+  const derece = useMemo(() => (metin.match(/(\d{2,3})\s*(?:°\s*C|derece)/iu)?.[1] ? `${metin.match(/(\d{2,3})\s*(?:°\s*C|derece)/iu)![1]}°C` : null), [metin]);
   const yuzde = toplam ? Math.min(100, Math.round((adim / toplam) * 100)) : 0;
   const ZEMIN = '#17110C';
   const KREM = '#FBF3E4';
@@ -155,7 +217,7 @@ export function PisirmeModu({ gorunur, ad, adimlar, malzemeler, porsiyon, onKapa
           </View>
           <View accessibilityRole="progressbar" accessibilityLabel={`Adım ${Math.min(adim + 1, toplam)} / ${toplam}`} style={{ flexDirection: 'row', gap: 4 }}>
             {adimlar.map((_, i) => (
-              <Pressable key={i} onPress={() => setAdim(i)} hitSlop={6} accessibilityLabel={`${i + 1}. adıma git`} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < adim ? R.terracotta : i === adim && !bitisEkrani ? R.terracottaAcik : 'rgba(255,255,255,0.18)' }} />
+              <IlerlemeParcasi key={i} dolu={i < adim} aktif={i === adim && !bitisEkrani} onPress={() => git(i)} etiket={`${i + 1}. adıma git`} renkDolu={R.terracotta} renkAktif={R.terracottaAcik} />
             ))}
           </View>
         </View>
@@ -172,8 +234,11 @@ export function PisirmeModu({ gorunur, ad, adimlar, malzemeler, porsiyon, onKapa
                 </View>
               </Animated.View>
             ) : (
-              <Animated.View key={adim} entering={azalt ? undefined : FadeInDown.duration(320)} style={{ gap: 18 }}>
-                <Text style={{ fontFamily: YAZI.gosteri, fontSize: genis ? 92 : 64, lineHeight: genis ? 96 : 66, color: R.terracotta }}>{adim + 1}<Text style={{ fontSize: genis ? 28 : 20, color: 'rgba(251,243,228,0.4)', fontFamily: YAZI.govde }}> / {toplam}</Text></Text>
+              <Animated.View key={adim} entering={azalt ? undefined : (yon === 1 ? FadeInRight : FadeInLeft).duration(380).easing(Easing.out(Easing.cubic))} style={{ gap: 18 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                  <Text style={{ fontFamily: YAZI.gosteri, fontSize: genis ? 92 : 64, lineHeight: genis ? 96 : 66, color: R.terracotta }}>{adim + 1}<Text style={{ fontSize: genis ? 28 : 20, color: 'rgba(251,243,228,0.4)', fontFamily: YAZI.govde }}> / {toplam}</Text></Text>
+                  <AdimSahnesi teknik={teknik} malzemeIdleri={adimMalz} derece={derece} boyut={genis ? 210 : 128} tur={kategoriTuru(kategori)} />
+                </View>
                 <Text style={{ fontSize: genis ? 32 : 24, lineHeight: genis ? 45 : 35, color: KREM, fontFamily: YAZI.govde, fontWeight: '500' }}>{metin}</Text>
                 {sureler.length ? (
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -211,8 +276,9 @@ export function PisirmeModu({ gorunur, ad, adimlar, malzemeler, porsiyon, onKapa
             const oran = z.toplamMs ? 1 - kalan / z.toplamMs : 1;
             return (
               <View key={z.id} accessibilityLiveRegion={z.bitti ? 'assertive' : 'none'} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: YARICAP.l, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: z.bitti ? R.terracotta : 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
-                {!z.bitti ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.round(oran * 100)}%`, backgroundColor: 'rgba(233,162,31,0.22)' }} /> : null}
-                <Ionicons name={z.bitti ? 'alarm' : 'timer-outline'} size={22} color="#FFFFFF" />
+                <HalkaZamanlayici toplamMs={z.toplamMs} bitis={z.bitis} kalanMs={z.kalanMs} bitti={z.bitti} renk={z.bitti ? '#FFFFFF' : R.safran} iz="rgba(255,255,255,0.18)">
+                  <Ionicons name={z.bitti ? 'alarm' : 'timer-outline'} size={20} color="#FFFFFF" />
+                </HalkaZamanlayici>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1, color: 'rgba(255,255,255,0.75)', fontFamily: YAZI.govde }}>{z.etiket.toLocaleUpperCase('tr')}{z.bitti ? ' · SÜRE DOLDU' : z.bitis === null ? ' · DURAKLATILDI' : ''}</Text>
                   <Text style={{ fontFamily: YAZI.gosteri, fontSize: 28, lineHeight: 32, color: '#FFFFFF' }}>{z.bitti ? '00:00' : sureYaz(kalan)}</Text>

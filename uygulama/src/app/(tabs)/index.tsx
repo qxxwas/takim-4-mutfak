@@ -1,4 +1,5 @@
 // Ana sayfa (V2): sinematik yemek dünyaları vitrini → kompakt giriş → yapay zekâ tarif stüdyosu (kiler + kase) → tarif sonuçları → mutfağın bugünü → nasıl çalışır → alt bilgi.
+import type { UretimOlcumu } from '../../lib/sinema';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, type TextInput } from 'react-native';
 import { useWindowDimensions } from '../../lib/pencere';
@@ -25,7 +26,6 @@ import { API_TABANI, BICIMSIZ_YANIT, sorGonder, sorYanitiGecerli, sunucuHataMesa
 
 const API = API_TABANI;
 /** Kasedeki karıştırmanın göz kırpması gibi görünmemesi için en kısa gösterim süresi (sahte ilerleme değildir; yüzde/adım gösterilmez). */
-const EN_KISA_BEKLEME_MS = 1200;
 const MALZEME_SAYISI = Object.keys(MALZEME_ADLARI).length;
 
 type ApiYanit = { cevap?: string; hata?: string; tarifIdleri?: string[]; kaynak?: 'model' | 'kod' | 'kod-yedek' | 'algoritma'; gerekceler?: Record<string, Gerekce>; yzHatasi?: string | null; uygunYok?: boolean };
@@ -115,7 +115,12 @@ export default function AnaEkran() {
     const sec = { ...secenek };
     const t0 = Date.now();
     kaydirildi.current = false;
-    setUretim({ durum: 'yukleniyor', malzemeler, secenek: sec, baslangic: t0 });
+    // Aşama 1 (gerçek yerel iş): arşivde seçilen malzemelerden en az birini içeren tarifleri say.
+    const a0 = performance.now();
+    const secilenKume = new Set(malzemeler);
+    const aday = TARIFLER.reduce((n, t) => (t.malzemeler.some((m) => secilenKume.has(m.malzemeId)) ? n + 1 : n), 0);
+    let olcum: UretimOlcumu = { aday, taranan: TARIFLER.length, arsivMs: performance.now() - a0 };
+    setUretim({ durum: 'yukleniyor', malzemeler, secenek: sec, baslangic: t0, olcum });
     // Mobilde kase görünür alana gelir: karıştırma ve tabağa dönüşüm orada izlenir.
     if (!genis) setTimeout(kaseyeGit, 60);
     const adlar = malzemeler.map((id) => MALZEME_ADLARI[id]);
@@ -133,22 +138,26 @@ export default function AnaEkran() {
     let hata: string | null = null;
     try {
       // Aynı seçim 5 dk içinde önbellekten gelir; Gemini kotası boşuna harcanmaz. Sunucu en geç ~10 sn'de yanıt verir.
+      const i0 = performance.now();
       const res = await sorGonder({ soru, stok: stokGonder, manuel, satis: satisFiyatlari, filtre, secilen: malzemeler }, 20_000);
+      olcum = { ...olcum, istekMs: performance.now() - i0, onbellekten: !!res.onbellekten };
+      setUretim((u) => (u.durum === 'yukleniyor' && u.baslangic === t0 ? { ...u, olcum } : u));
+      const d0 = performance.now();
       veri = res.veri as ApiYanit;
       if (!res.ok) hata = sunucuHataMesaji(res.status, veri.hata);
       else if (veri.hata) hata = veri.hata;
       else if (!sorYanitiGecerli(veri)) hata = BICIMSIZ_YANIT;
+      olcum = { ...olcum, dogrulamaMs: performance.now() - d0 };
     } catch (e) {
       const m = e instanceof Error ? `${e.name} ${e.message}` : '';
       hata = /abort/i.test(m) ? 'İstek 20 saniyede yanıtlanmadı.' : 'Sunucuya bağlanılamadı; internet bağlantını kontrol et.';
+      olcum = { ...olcum, istekMs: olcum.istekMs ?? performance.now() - a0, dogrulamaMs: olcum.dogrulamaMs ?? 0 };
     }
     // Sunucuya hiç ulaşılamadıysa öneriler cihazda aynı algoritmayla sıralanır (yapay zekâ yorumu üretilmez).
     if (hata) {
       const yerel = algoritmikYanit({ soru, fiyatlar, stok: stokGonder, filtre, secilenMalzemeler: malzemeler, satisFiyatlari }, hata);
       veri = { cevap: '', kaynak: 'algoritma', tarifIdleri: yerel.tarifIdleri, gerekceler: yerel.gerekceler, yzHatasi: hata };
     }
-    const kalan = EN_KISA_BEKLEME_MS - (Date.now() - t0);
-    if (kalan > 0) await new Promise((r) => setTimeout(r, kalan));
     const algoritma = veri.kaynak === 'algoritma';
     setUretim({
       durum: 'tamam',
@@ -160,6 +169,7 @@ export default function AnaEkran() {
       aiIdleri: (veri.tarifIdleri ?? []).filter((id) => TARIFLER.some((t) => t.id === id)),
       gerekceler: veri.gerekceler ?? {},
       hata: algoritma ? veri.yzHatasi ?? 'Yapay zekâ yanıtı alınamadı.' : null,
+      olcum,
     });
   };
 

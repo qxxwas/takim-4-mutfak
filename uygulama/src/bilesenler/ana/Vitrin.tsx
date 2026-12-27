@@ -7,7 +7,7 @@
 import { forwardRef, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, PanResponder, Platform, Pressable, Text, View, type PressableStateCallbackType } from 'react-native';
 import { useBaglandi, useWindowDimensions } from '../../lib/pencere';
-import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withRepeat, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Asset } from 'expo-asset';
 import { Link } from 'expo-router';
@@ -22,6 +22,8 @@ import { MALZEME_CIZIMLERI } from '../../gorsel/malzemeler';
 import { TARIF_FOTOGRAFLARI } from '../../gorsel/kayit';
 import { V2_MALZEME_FOTOGRAFLARI, V2_TARIF_FOTOGRAFLARI, V2_VITRIN_MALZEMELERI } from '../../gorsel/kayit-v2';
 import { Tabak, kategoriTuru } from '../../gorsel/parcalar';
+import { efektButcesi, usePerf, type PerfSeviye } from '../../lib/performans';
+import { sicakMi } from '../../lib/sinema';
 
 const OTOMATIK_MS = 8000;
 const GECIS_MS = 1150;
@@ -57,6 +59,7 @@ export function Vitrin() {
   const kaydirma = useContext(KaydirmaCtx);
   const fare = useFareKonumu();
   const baglandi = useBaglandi();
+  const perf = usePerf();
   const genis = width >= 900;
   const kenar = genis ? 16 : 8;
   // İlk (statik) çizimde genişlik 0 gelebilir: negatif ölçü üretmemek için alt sınır.
@@ -66,6 +69,8 @@ export function Vitrin() {
   const [olcuY, setOlcuY] = useState(760);
   const sahneY = genis ? sahneYGenis : olcuY;
 
+  // Kaydırma ilerlemesi (0: vitrin tam görünür, 1: vitrin ekrandan çıktı): tabak ve malzemeler stüdyoya doğru akar.
+  const akis = useDerivedValue(() => (kaydirma ? Math.min(1, Math.max(0, kaydirma.scrollY.value / sahneY)) : 0), [sahneY]);
   const [aktif, setAktif] = useState(0);
   const [onceki, setOnceki] = useState<number | null>(null);
   const [yon, setYon] = useState(1);
@@ -225,13 +230,14 @@ export function Vitrin() {
         style={{ height: genis ? sahneY : undefined, minHeight: genis ? undefined : ustAlan + 300, borderRadius: genis ? 34 : 26, overflow: 'hidden', backgroundColor: p.zemin }}
       >
         {onceki !== null ? (
-          <SahneKatmani key={`k${onceki}`} ozet={OZETLER[onceki]} palet={koyu ? OZETLER[onceki].dunya.koyu : OZETLER[onceki].dunya.acik} rol="cikis" gecis={gecis} yon={yon} fare={fare} azalt={azalt} g={sahneG} y={sahneY} cap={tabakCap} cx={tabakX} cy={tabakY} koyu={koyu} />
+          <SahneKatmani key={`k${onceki}`} ozet={OZETLER[onceki]} palet={koyu ? OZETLER[onceki].dunya.koyu : OZETLER[onceki].dunya.acik} rol="cikis" gecis={gecis} yon={yon} fare={fare} azalt={azalt} akis={akis} perf={perf} g={sahneG} y={sahneY} cap={tabakCap} cx={tabakX} cy={tabakY} koyu={koyu} />
         ) : null}
-        <SahneKatmani key={`k${aktif}`} ozet={o} palet={p} rol="giris" gecis={gecis} yon={yon} fare={fare} azalt={azalt} g={sahneG} y={sahneY} cap={tabakCap} cx={tabakX} cy={tabakY} koyu={koyu} />
+        <SahneKatmani key={`k${aktif}`} ozet={o} palet={p} rol="giris" gecis={gecis} yon={yon} fare={fare} azalt={azalt} akis={akis} perf={perf} g={sahneG} y={sahneY} cap={tabakCap} cx={tabakX} cy={tabakY} koyu={koyu} />
 
         {!genis ? (
           <Pressable onPress={ileri} accessibilityRole="button" accessibilityLabel="Sonraki yemek dünyası" style={{ position: 'absolute', left: 0, top: 0, width: sahneG, height: ustAlan }} />
         ) : null}
+        <StudyoyaBaglanti akis={akis} />
         <Metinler ozet={yo} palet={yp} yazi={yazi} genis={genis} sahneG={sahneG} sahneY={sahneY} indeks={yaziIndeks} ustAlan={ustAlan} />
 
         <Secici aktif={aktif} git={git} ileri={ileri} geri={geri} palet={p} genis={genis} ilerleme={ilerleme} oynuyor={oynuyor} otomatik={otomatik} otomatikDegistir={() => setOtomatik((v) => !v)} azalt={azalt} />
@@ -241,12 +247,14 @@ export function Vitrin() {
 }
 
 /** Bir dünyanın görsel katmanı: zemin, ışık, yemek fotoğrafı, süzülen malzemeler. Giriş/çıkış aynı paylaşılan değerle sürülür. */
-const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, fare, azalt, g, y, cap, cx, cy, koyu }: {
-  ozet: DunyaOzeti; palet: DunyaPalet; rol: 'giris' | 'cikis'; gecis: SharedValue<number>; yon: number; fare: Fare; azalt: boolean;
+const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, fare, azalt, akis, perf, g, y, cap, cx, cy, koyu }: {
+  ozet: DunyaOzeti; palet: DunyaPalet; rol: 'giris' | 'cikis'; gecis: SharedValue<number>; yon: number; fare: Fare; azalt: boolean; akis: SharedValue<number>; perf: PerfSeviye;
   g: number; y: number; cap: number; cx: number; cy: number; koyu: boolean;
 }) {
   const giris = rol === 'giris';
   const id = `${ozet.dunya.id}-${rol}`;
+  const butce = efektButcesi(perf);
+  const sicak = sicakMi(ozet.vitrin.kategori);
   const kap = useAnimatedStyle(() => ({
     opacity: giris ? interpolate(gecis.value, [0, 0.55], [0, 1], 'clamp') : interpolate(gecis.value, [0.25, 0.9], [1, 0], 'clamp'),
   }));
@@ -261,10 +269,14 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
     return {
       opacity: giris ? interpolate(t, [0.1, 0.65], [0, 1], 'clamp') : interpolate(t, [0, 0.5], [1, 0], 'clamp'),
       transform: [
+        // Hafif 3B perspektif: tabak fareye/parmağa doğru eğilir (rotateX yukarı-aşağı, rotateY sağa-sola).
+        { perspective: 1100 },
+        { rotateX: `${butce.egim ? fare.fy.value * -5 : 0}deg` },
+        { rotateY: `${butce.egim ? fare.fx.value * 7 : 0}deg` },
         { translateX: isaret * k * cap * (giris ? 0.5 : 0.32) + fare.fx.value * 12 },
-        { translateY: k * cap * 0.05 + fare.fy.value * 9 + interpolate(n, [0, 1], [-3, 3]) },
+        { translateY: k * cap * 0.05 + fare.fy.value * 9 + interpolate(n, [0, 1], [-3, 3]) + akis.value * cap * 0.16 },
         { rotate: `${isaret * k * (giris ? 16 : 9) + interpolate(n, [0, 1], [-1.6, 1.6])}deg` },
-        { scale: (giris ? 1 - k * 0.2 : 1 + k * 0.1) * interpolate(n, [0, 1], [0.99, 1.015]) },
+        { scale: (giris ? 1 - k * 0.2 : 1 + k * 0.1) * interpolate(n, [0, 1], [0.99, 1.015]) * (1 - akis.value * 0.1) },
       ],
     };
   });
@@ -275,14 +287,25 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
       { scale: giris ? interpolate(gecis.value, [0, 1], [0.75, 1]) : interpolate(gecis.value, [0, 1], [1, 1.1]) },
     ],
   }));
+  // Temas gölgesi: ışık imlece ters yönde kaydığı için gölge imleçle aynı yöne düşer; kaydırdıkça tabak uzaklaşır, gölge yayılıp solar.
+  const golgeSt = useAnimatedStyle(() => ({
+    opacity: (koyu ? 0.34 : 0.2) * (1 - akis.value * 0.6) * (giris ? interpolate(gecis.value, [0.1, 0.65], [0, 1], 'clamp') : interpolate(gecis.value, [0, 0.5], [1, 0], 'clamp')),
+    transform: [
+      { translateX: fare.fx.value * cap * 0.045 },
+      { translateY: akis.value * cap * 0.2 + fare.fy.value * 4 },
+      { scaleX: 1 + akis.value * 0.25 - Math.abs(fare.fx.value) * 0.04 },
+    ],
+  }));
+  const sahneSt = useAnimatedStyle(() => ({ transform: [{ translateY: akis.value * y * 0.12 }] }));
   const foto = V2_TARIF_FOTOGRAFLARI[ozet.vitrin.id] ?? TARIF_FOTOGRAFLARI[ozet.vitrin.id];
   const foto_boy = Math.round(cap * 1.16);
   // Malzeme listesi: paketteki vitrin listesi (varsa), yoksa arşivden hesaplanan gerçek ana malzemeler.
-  const malzemeIdleri = V2_VITRIN_MALZEMELERI[ozet.vitrin.id] ?? ozet.malzemeler;
+  const malzemeIdleri = (V2_VITRIN_MALZEMELERI[ozet.vitrin.id] ?? ozet.malzemeler).slice(0, butce.suzenMalzeme);
+  const durgun = azalt || perf === 'dusuk'; // düşük kademede malzemeler süzülmez (yerinde durur)
   const yuvaDerinlik = (i: number) => YUVALAR[i % YUVALAR.length].d;
 
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: g, height: y }, kap]}>
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: g, height: y }, kap, sahneSt]}>
       {/* Zemin: iki tonlu derinlik + köşe gölgesi */}
       <Svg width={g} height={y} style={{ position: 'absolute' }}>
         <Defs>
@@ -307,7 +330,20 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
         </Svg>
       </Animated.View>
       {/* Uzaktaki malzemeler: yemeğin arkasında */}
-      {malzemeIdleri.map((mid, i) => (yuvaDerinlik(i) < 1 ? <Suzen key={mid} mid={mid} i={i} giris={giris} gecis={gecis} fare={fare} cap={cap} cx={cx} cy={cy} g={g} azalt={azalt} /> : null))}
+      {malzemeIdleri.map((mid, i) => (yuvaDerinlik(i) < 1 ? <Suzen key={mid} mid={mid} i={i} giris={giris} gecis={gecis} fare={fare} cap={cap} cx={cx} cy={cy} g={g} azalt={durgun} akis={akis} /> : null))}
+      {butce.golge ? (
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: cx - cap * 0.5, top: cy + cap * 0.4, width: cap, height: cap * 0.2 }, golgeSt]}>
+          <Svg width={cap} height={cap * 0.2}>
+            <Defs>
+              <RadialGradient id={`g-${id}`} cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor="#000000" stopOpacity={0.9} />
+                <Stop offset="1" stopColor="#000000" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Ellipse cx={cap / 2} cy={cap * 0.1} rx={cap * 0.5} ry={cap * 0.1} fill={`url(#g-${id})`} />
+          </Svg>
+        </Animated.View>
+      ) : null}
       {/* Yemek: contain, kırpma yok; fotoğrafta zaten kendi gölgesi var */}
       <Animated.View style={[{ position: 'absolute', left: cx - foto_boy / 2, top: cy - foto_boy / 2, width: foto_boy, height: foto_boy }, tabak]}>
         {foto ? (
@@ -318,8 +354,10 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
           </View>
         )}
       </Animated.View>
+      {/* Buhar: yalnızca sıcak servis edilen kategorilerde (çorba, ana yemek, pilav, makarna, hamur işi) */}
+      {sicak && !azalt && butce.buhar > 0 ? <VitrinBuhar kimlik={id} adet={butce.buhar} cx={cx} cy={cy} cap={cap} fare={fare} koyu={koyu} gecis={gecis} giris={giris} /> : null}
       {/* Yakındaki malzemeler: yemeğin önünde */}
-      {malzemeIdleri.map((mid, i) => (yuvaDerinlik(i) >= 1 ? <Suzen key={mid} mid={mid} i={i} giris={giris} gecis={gecis} fare={fare} cap={cap} cx={cx} cy={cy} g={g} azalt={azalt} /> : null))}
+      {malzemeIdleri.map((mid, i) => (yuvaDerinlik(i) >= 1 ? <Suzen key={mid} mid={mid} i={i} giris={giris} gecis={gecis} fare={fare} cap={cap} cx={cx} cy={cy} g={g} azalt={durgun} akis={akis} /> : null))}
     </Animated.View>
   );
 });
@@ -329,7 +367,7 @@ const SahneKatmani = memo(function SahneKatmani({ ozet, palet, rol, gecis, yon, 
  * fare/parmağa derinliğiyle orantılı tepki verir, geçişte dışarıdan uçarak girer/çıkar.
  * Periyotlar kimlikten kararlı hesaplanır: SSR ile istemci aynı, malzemeler birbirinden bağımsızdır.
  */
-function Suzen({ mid, i, giris, gecis, fare, cap, cx, cy, g, azalt }: { mid: string; i: number; giris: boolean; gecis: SharedValue<number>; fare: Fare; cap: number; cx: number; cy: number; g: number; azalt: boolean }) {
+function Suzen({ mid, i, giris, gecis, fare, cap, cx, cy, g, azalt, akis }: { mid: string; i: number; giris: boolean; gecis: SharedValue<number>; fare: Fare; cap: number; cx: number; cy: number; g: number; azalt: boolean; akis: SharedValue<number> }) {
   const yuva = YUVALAR[i % YUVALAR.length];
   const kaynak = V2_MALZEME_FOTOGRAFLARI[mid];
   const Cizim = kaynak ? null : MALZEME_CIZIMLERI[mid];
@@ -372,11 +410,12 @@ function Suzen({ mid, i, giris, gecis, fare, cap, cx, cy, g, azalt }: { mid: str
     const gen = (10 + (i % 3) * 4) * yuva.d * olcek;
     const yuk = (9 + ((i + 1) % 3) * 4) * yuva.d * olcek;
     return {
-      opacity: (1 - k) * (yuva.d < 1 ? 0.92 : 1),
+      opacity: (1 - k) * (yuva.d < 1 ? 0.92 : 1) * (1 - akis.value * 0.55),
       transform: [
         { translateX: disX * uzak + fare.fx.value * yuva.d * 24 * olcek + interpolate(px.value, [0, 1], [-gen, gen]) },
-        { translateY: disY * uzak + fare.fy.value * yuva.d * 17 * olcek + interpolate(py.value, [0, 1], [-yuk, yuk]) },
-        { rotate: `${yonDon * don.value * 360 + k * (giris ? -120 : 120)}deg` },
+        // Kaydırdıkça malzemeler derinliklerine göre aşağıya, tarif stüdyosunun kasesine doğru akar.
+        { translateY: disY * uzak + fare.fy.value * yuva.d * 17 * olcek + interpolate(py.value, [0, 1], [-yuk, yuk]) + akis.value * cap * 0.55 * yuva.d },
+        { rotate: `${yonDon * don.value * 360 + k * (giris ? -120 : 120) + akis.value * 90 * yonDon}deg` },
         { scale: 1 - k * 0.4 },
       ],
     };
@@ -553,5 +592,79 @@ function Secici({ aktif, git, ileri, geri, palet, genis, ilerleme, oynuyor, otom
       <Ok yon={-1} />
       <Ok yon={1} />
     </View>
+  );
+}
+
+/**
+ * Sıcak yemeğin üstünde yükselen yarı saydam buhar. Her dalga kendi periyodunda yükselir, yanlara salınır, genişleyip solar;
+ * fare/parmak yönüne hafifçe savrulur. Yalnızca transform + opacity: ana iş parçacığını yormaz.
+ */
+function VitrinBuhar({ kimlik, adet, cx, cy, cap, fare, koyu, gecis, giris }: { kimlik: string; adet: number; cx: number; cy: number; cap: number; fare: Fare; koyu: boolean; gecis: SharedValue<number>; giris: boolean }) {
+  const dalgalar = useMemo(() => Array.from({ length: adet }, (_, i) => i), [adet]);
+  return (
+    <>
+      {dalgalar.map((i) => (
+        <BuharDalgasi key={i} i={i} n={adet} kimlik={kimlik} cx={cx} cy={cy} cap={cap} fare={fare} koyu={koyu} gecis={gecis} giris={giris} />
+      ))}
+    </>
+  );
+}
+
+function BuharDalgasi({ i, n, kimlik, cx, cy, cap, fare, koyu, gecis, giris }: { i: number; n: number; kimlik: string; cx: number; cy: number; cap: number; fare: Fare; koyu: boolean; gecis: SharedValue<number>; giris: boolean }) {
+  const t = useSharedValue(0);
+  const sure = 5600 + i * 830;
+  const gen = cap * (0.3 + (i % 2) * 0.08);
+  const yuk = cap * 0.48;
+  const x0 = cx + (((i * 0.41) % 1) - 0.5) * cap * 0.46;
+  useEffect(() => {
+    t.value = withDelay(Math.round((i * sure) / n), withRepeat(withTiming(1, { duration: sure, easing: Easing.linear }), -1, false));
+    return () => cancelAnimation(t);
+  }, []);
+  const st = useAnimatedStyle(() => {
+    const v = t.value;
+    const katman = giris ? interpolate(gecis.value, [0.2, 0.8], [0, 1], 'clamp') : interpolate(gecis.value, [0, 0.5], [1, 0], 'clamp');
+    return {
+      opacity: interpolate(v, [0, 0.2, 0.6, 1], [0, koyu ? 0.5 : 0.62, 0.3, 0]) * katman,
+      transform: [
+        { translateX: Math.sin(v * Math.PI * 2 + i * 1.9) * cap * 0.035 * (0.4 + v) + fare.fx.value * cap * 0.024 * v },
+        { translateY: -v * cap * 0.46 },
+        { scaleX: 0.5 + v * 0.95 },
+        { scaleY: 0.7 + v * 0.75 },
+      ],
+    };
+  });
+  const gid = `bh-${kimlik}-${i}`;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: x0 - gen / 2, top: cy - cap * 0.30 - yuk / 2, width: gen, height: yuk }, st]}>
+      <Svg width={gen} height={yuk}>
+        <Defs>
+          <RadialGradient id={gid} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.95} />
+            <Stop offset="0.55" stopColor="#FFFAF2" stopOpacity={0.5} />
+            <Stop offset="1" stopColor="#FFFAF2" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx={gen / 2} cy={yuk / 2} rx={gen / 2} ry={yuk / 2} fill={`url(#${gid})`} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+/** Vitrinin alt kenarı: kaydırdıkça sayfa zeminine erir, tarif stüdyosuna kesintisiz bağlanır. */
+function StudyoyaBaglanti({ akis }: { akis: SharedValue<number> }) {
+  const { R } = useUygulama();
+  const st = useAnimatedStyle(() => ({ opacity: akis.value * 0.9 }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 160 }, st]}>
+      <Svg width="100%" height="100%" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id="stdy-bag" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={R.arkaplan} stopOpacity={0} />
+            <Stop offset="1" stopColor={R.arkaplan} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#stdy-bag)" />
+      </Svg>
+    </Animated.View>
   );
 }

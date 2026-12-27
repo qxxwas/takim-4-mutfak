@@ -233,6 +233,44 @@ export function useYayBasma(olcek = 0.965) {
   };
 }
 
+/**
+ * Kart derinliği (yalnızca fare olan web): kart imlece doğru 3B eğilir, hafifçe yükselir; içindeki görsel ters yönde kayarak
+ * derinlik verir (paralaks), gölge katmanı belirginleşir. Dokunmatikte ve "hareketi azalt" açıkken etkisizdir.
+ */
+export function useKartDerinlik(genlik = 4.5) {
+  const azalt = useHareketAzalt();
+  const rx = useSharedValue(0);
+  const ry = useSharedValue(0);
+  const yuk = useSharedValue(0);
+  const stil = useAnimatedStyle(() => ({
+    transform: [{ perspective: 900 }, { rotateX: `${rx.value}deg` }, { rotateY: `${ry.value}deg` }, { translateY: -yuk.value * 4 }, { scale: 1 + yuk.value * 0.012 }],
+  }));
+  const gorsel = useAnimatedStyle(() => ({ transform: [{ translateX: ry.value * -1.6 }, { translateY: rx.value * 1.6 }, { scale: 1 + yuk.value * 0.05 }] }));
+  const golge = useAnimatedStyle(() => ({ opacity: yuk.value * 0.22, transform: [{ translateY: 10 + yuk.value * 8 }] }));
+  const fare = WEB && !azalt;
+  const handlers = fare
+    ? {
+        onPointerMove: (e: any) => {
+          if (e.pointerType && e.pointerType !== 'mouse') return;
+          const el = e.currentTarget as HTMLElement | undefined;
+          if (!el?.getBoundingClientRect) return;
+          const r = el.getBoundingClientRect();
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+          ry.value = withSpring(nx * genlik, YAY_YUMUSAK);
+          rx.value = withSpring(-ny * genlik, YAY_YUMUSAK);
+          yuk.value = withSpring(1, YAY_YUMUSAK);
+        },
+        onPointerLeave: () => {
+          rx.value = withSpring(0, YAY_YUMUSAK);
+          ry.value = withSpring(0, YAY_YUMUSAK);
+          yuk.value = withSpring(0, YAY_YUMUSAK);
+        },
+      }
+    : {};
+  return { stil, gorsel, golge, handlers, azalt };
+}
+
 // ── Mıknatıslı düğme (yalnızca fare olan web) ──────────────────────────────────
 export function useMiknatis(guc = 0.28) {
   const ref = useRef<View>(null);

@@ -405,6 +405,8 @@ export default function TarifDetayEkrani() {
         malzemeler={m.kalemler.map((k) => ({ ad: k.ad, miktar: olcuYaz(k.malzemeId, k.gram) }))}
         onKapat={() => setPisirmeAcik(false)}
         onPisir={pisir}
+        tarifMalzemeleri={tarif.malzemeler.map((x) => ({ malzemeId: x.malzemeId, ad: x.ad }))}
+        kategori={tarif.kategori}
       />
     </ScrollView>
   );

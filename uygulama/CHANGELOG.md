@@ -1,3 +1,12 @@
+## Sinematik deneyim güncellemesi (2026-12-27)
+- Vitrin: çok katmanlı fare paralaksı, tabakta hafif 3B eğim, tabağın altında gerçek zamanlı temas gölgesi, kaydırmada stüdyoya akan geçiş; sıcak yemek kategorilerinde (çorba, ana yemek, pilav, makarna, hamur işi) yarı saydam buhar.
+- Kase: malzeme kaseye düşünce komşu malzemeler çarpışma itmesi alır; çıkarılan malzeme kaseden kilere dönüş uçuşuyla gider. Sürükle-bırak ve dokunma korundu.
+- Tarif oluşturma: yapay bekleme (1,2 sn) kaldırıldı. Aşama listesi yalnızca gerçekten ölçülen süreleri gösterir (arşiv taraması, istek, doğrulama). Sonuç kartları tabaktan açılır.
+- Kartlarda derinlik/eğim (yalnızca fareli cihazlarda), pişirme modunda halka zamanlayıcı, yönlü adım geçişi ve adım tekniğine göre vektör sahneler (gerçek adım metninden; genel yemek fotoğrafı kullanılmaz).
+- Performans: açılışta donanım ipucu + 90 karelik ölçümle 'tam/orta/düşük' kademe; yalnızca düşer. `?perf=dusuk|orta|tam` ile zorlanabilir. `prefers-reduced-motion` desteklenir.
+- Düzeltme: dar ekranda (320 px) alt menü etiketleri küçültüldü; 'kıyma' kelimesi doğrama sanılıyordu, düzeltildi.
+- Testler: `tests/sinema.test.js` (3613 gerçek tarif adımı üzerinde dahil).
+
 ## V2 yayın düzeltmeleri (2026-12-27)
 - CI: `Vitrin.tsx` Pressable `hovered` tipleri düzeltildi (temiz `npm ci`'de tsc hatası); sır taraması kapsamı netleştirildi.
 - Hydration #421 kalıcı olarak giderildi: statik çıktıda yalnızca arka plan vardır, ekranlar bağlandıktan sonra istemcide çizilir (60 ana sayfa yüklemesinde 0 hata).

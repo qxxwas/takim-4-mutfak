@@ -3,7 +3,7 @@
 // Masaüstünde %65 / %35; mobilde kiler üstte, tezgâh altta, ayrıca ekranın altında sabit kase çubuğu.
 // Kasedeki karıştırma yalnızca istek sürdüğü sürece döner; tabak, yanıt geldikten sonra oluşur (sahte ilerleme yok).
 import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { PanResponder, Pressable, ScrollView, Text, TextInput, View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from 'react-native';
+import { ActivityIndicator, PanResponder, Pressable, ScrollView, Text, TextInput, View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useWindowDimensions } from '../../lib/pencere';
 import Animated, {
@@ -34,6 +34,7 @@ import { Kase, KASE_KAPASITE, type KaseAsamasi, type KaseRenk } from '../../gors
 import { kategoriTuru } from '../../gorsel/parcalar';
 import { KAT_RENK, MALZEME_KATEGORILERI, TUM_MALZEMELER, norm, useSktYaklasan, useStoktakiler, type Ayarla, type Malzeme } from './MalzemeSecici';
 import { olc, useSurukle, useUcus } from './Ucus';
+import { asamaListesi } from '../../lib/sinema';
 import { PisirmeKatmani, TezgahZemin } from './TezgahSahnesi';
 import { secenegeUygun, type StudyoSecenek, type Uretim } from './TarifSonuclari';
 
@@ -77,6 +78,7 @@ export const TarifStudyosu = memo(forwardRef<TextInput, StudyoProps>(function Ta
   const yukleniyorRef = useRef(yukleniyor);
   yukleniyorRef.current = yukleniyor;
   const { setSecili } = p;
+  const { geriUc } = useUcus();
 
   // Kararlı işlevler: kilerdeki karolar memo'ludur; işlev kimliği değişmezse yalnızca seçimi değişen karo yeniden çizilir.
   const ekle = useCallback(
@@ -92,9 +94,11 @@ export const TarifStudyosu = memo(forwardRef<TextInput, StudyoProps>(function Ta
     (id: string) => {
       if (yukleniyorRef.current) return;
       yeniGelenler.delete(id);
+      // Geri dönüş animasyonu: malzeme kasenin ağzından kilerdeki karosuna uçar (karo ekranda değilse yalnızca çıkar).
+      void olc({ current: KARO_GLIF.get(id)?.current ?? null }).then((kutu) => geriUc(id, kutu));
       setSecili((s) => s.filter((x) => x !== id));
     },
-    [setSecili, yeniGelenler]
+    [setSecili, yeniGelenler, geriUc]
   );
 
   const panelYukseklik = Math.max(600, Math.min(720, height - 150));
@@ -350,6 +354,30 @@ const Kiler = memo(forwardRef<TextInput, { genis: boolean; secili: string[]; ekl
   );
 }));
 
+/** Tarif oluşturma aşamaları: tamamlanan işlemde ölçülen süre, süren işlemde dönen gösterge. */
+function UretimAsamalari({ satirlar, acikRenk }: { satirlar: ReturnType<typeof asamaListesi>; acikRenk: boolean }) {
+  const { R } = useUygulama();
+  const ana = acikRenk ? '#FBEBD3' : R.metin;
+  const soluk = acikRenk ? 'rgba(251,235,211,0.7)' : R.soluk;
+  return (
+    <View accessibilityRole="list" style={{ gap: 6, alignSelf: 'stretch', paddingHorizontal: 4 }}>
+      {satirlar.map((x) => (
+        <Animated.View key={x.ad} accessibilityRole="text" layout={LinearTransition.duration(200)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: x.durum === 'bekliyor' ? 0.5 : 1 }}>
+          {x.durum === 'bitti' ? (
+            <Ionicons name="checkmark-circle" size={16} color={acikRenk ? '#F4C35A' : R.basari} />
+          ) : x.durum === 'suruyor' ? (
+            <ActivityIndicator size="small" color={acikRenk ? '#F4C35A' : R.terracotta} style={{ width: 16, height: 16, transform: [{ scale: 0.7 }] }} />
+          ) : (
+            <Ionicons name="ellipse-outline" size={16} color={soluk} />
+          )}
+          <Text style={{ flex: 1, fontSize: 12.5, fontWeight: x.durum === 'suruyor' ? '800' : '600', color: ana, fontFamily: YAZI.govde }}>{x.etiket}</Text>
+          {x.ayrinti ? <Text style={{ fontSize: 12, fontWeight: '700', color: soluk, fontFamily: YAZI.govde }}>{x.ayrinti}</Text> : null}
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
 function Lejant({ renk, metin }: { renk: string; metin: string }) {
   const { R } = useUygulama();
   return (
@@ -589,6 +617,9 @@ function useKaroSurukle(id: string, glif: RefObject<View>, devreDisi: boolean, o
 }
 
 /** Tek malzeme karosu. memo: yalnızca kendi seçimi/stok durumu/boyutu değişince yeniden çizilir. */
+/** Kilerdeki karoların malzeme çizimi referansları (kaseden çıkarılan malzemenin geri uçuş hedefi). */
+const KARO_GLIF = new Map<string, RefObject<View>>();
+
 const Karo = memo(function Karo({
   m,
   boyut,
@@ -619,6 +650,12 @@ const Karo = memo(function Karo({
   const [giris] = useState(() => !GIRISI_OYNADI.has(m.id));
   useEffect(() => {
     GIRISI_OYNADI.add(m.id);
+  }, [m.id]);
+  useEffect(() => {
+    KARO_GLIF.set(m.id, glif);
+    return () => {
+      if (KARO_GLIF.get(m.id) === glif) KARO_GLIF.delete(m.id);
+    };
   }, [m.id]);
   const kalk = useAnimatedStyle(() => ({ transform: [{ translateY: -h.value * 4 }, { scale: s.value }] }));
   const salla = useAnimatedStyle(() => ({ transform: [{ rotate: `${h.value * -9}deg` }, { scale: 1 + h.value * 0.1 }] }));
@@ -811,6 +848,11 @@ function Tezgah({
       </View>
 
       {yukleniyor ? <PisirmeKatmani boyut={kaseBoyut} /> : null}
+
+      {/* Gerçek aşamalar: her satır gerçekten ölçülen bir işlemdir (süreler uydurma değildir) */}
+      {(yukleniyor || asama === 'tabak' || asama === 'hata') && uretim.durum !== 'bos' ? (
+        <UretimAsamalari satirlar={asamaListesi(uretim.olcum, !yukleniyor)} acikRenk={yukleniyor} />
+      ) : null}
 
       {/* Durum (ekran okuyucular için canlı bölge) */}
       <View style={{ alignItems: 'center', gap: 8, marginTop: -6 }}>

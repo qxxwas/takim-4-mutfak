@@ -6,6 +6,7 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '../../lib/ikon';
 import { GENIS_ALAN, MAX_GENISLIK, KATEGORI_RENK_ACIK, YARICAP, YAZI, type Renkler } from '../../lib/tema';
 import { useBasmaAnim } from '../../lib/animasyon';
+import { useKartDerinlik } from '../../lib/hareket';
 import { Animated } from 'react-native';
 import { TARIFLER, useUygulama } from '../../lib/uygulama';
 import { useTumEslesmeler } from '../../lib/eslesmeler';
@@ -44,17 +45,22 @@ export function TarifKarti({ e, favori, favoriDegistir, sira }: { e: EslesmeSonu
   const s = useStil(stiller);
   const { R, koyu } = useUygulama();
   const { skala, basIni, basSon } = useBasmaAnim();
+  const derinlik = useKartDerinlik();
   const t = e.tarif as (typeof TARIFLER)[number];
   const foto = V2_TARIF_FOTOGRAFLARI[t.id];
   const zemin = koyu ? R.yuzey2 : KATEGORI_RENK_ACIK[t.kategori] ?? R.yuzey2;
   const fiyat = e.maliyet.porsiyonBasi;
   return (
     <Reanimated.View entering={FadeInDown.delay(Math.min(sira, 8) * 60).springify().damping(18)} style={{ flex: 1 }}>
+    <Reanimated.View {...derinlik.handlers} style={[{ flex: 1 }, derinlik.stil]}>
+    <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', left: 12, right: 12, top: 0, bottom: 0, borderRadius: 24, backgroundColor: '#000000' }, derinlik.golge, { zIndex: -1 }]} />
     <Link href={`/tarif/${t.id}`} asChild>
       <Pressable onPressIn={basIni} onPressOut={basSon} accessibilityRole="link" accessibilityLabel={`${t.ad} tarifi`}>
         <Animated.View style={[s.kart, { transform: [{ scale: skala }] }]}>
           <View style={[s.foto, { backgroundColor: zemin, width: 118 }]}>
-            {foto ? <Image source={foto} resizeMode="contain" accessibilityIgnoresInvertColors style={{ width: 108, height: 108 }} /> : <KategoriTabagi kategori={t.kategori} boyut={84} koyu={koyu} />}
+            <Reanimated.View style={derinlik.gorsel}>
+              {foto ? <Image source={foto} resizeMode="contain" accessibilityIgnoresInvertColors style={{ width: 108, height: 108 }} /> : <KategoriTabagi kategori={t.kategori} boyut={84} koyu={koyu} />}
+            </Reanimated.View>
           </View>
           <View style={s.govde}>
             <View style={s.satir}>
@@ -87,6 +93,7 @@ export function TarifKarti({ e, favori, favoriDegistir, sira }: { e: EslesmeSonu
         </Animated.View>
       </Pressable>
     </Link>
+    </Reanimated.View>
     </Reanimated.View>
   );
 }

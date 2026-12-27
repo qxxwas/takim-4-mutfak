@@ -502,7 +502,7 @@ console.log('YENİ MODÜL TESTLERİ GEÇTİ');
   assert.ok(/IntersectionObserver/.test(studyo) && /rootMargin: '700px/.test(studyo), 'Kiler blokları görünürlüğe göre çizilmeli (web)');
   assert.ok(!/onPress=\{async \(glif\)/.test(studyo), 'Karo başına satır içi async işlev olmamalı');
   const ucus = oku('src/bilesenler/ana/Ucus.tsx');
-  assert.ok(/useMemo\(\(\) => \(\{ uc, hedefKaydet \}\)/.test(ucus), 'Uçuş bağlam değeri kararlı olmalı');
+  assert.ok(/useMemo\(\(\) => \(\{ uc, geriUc, hedefKaydet \}\)/.test(ucus), 'Uçuş bağlam değeri kararlı olmalı');
   const azami = Number((ucus.match(/AZAMI_UCUS = (\d+)/) || [])[1]);
   assert.ok(azami >= 1 && azami <= 6, 'Aynı anda en fazla 6 uçuş');
   assert.ok(/slice\(-\(AZAMI_UCUS - 1\)\)/.test(ucus), 'Uçuş kuyruğu sınırlanmalı');

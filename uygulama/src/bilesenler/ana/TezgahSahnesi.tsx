@@ -3,6 +3,7 @@
  * Zemin dokuları programla üretilmiş (assets/v2/tezgah); hiçbir fotoğraf veya veri uydurulmaz.
  * Yalnızca transform/opacity canlandırılır; hareketi azalt tercihinde her şey duruk kalır.
  */
+import { efektButcesi, usePerf } from '../../lib/performans';
 import { memo, useMemo } from 'react';
 import { Image, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, interpolate, useAnimatedStyle } from 'react-native-reanimated';
@@ -64,7 +65,9 @@ export const PisirmeKatmani = memo(function PisirmeKatmani({ boyut }: { boyut: n
   const azalt = useHareketAzalt();
   const t = useDongu(2200);
   const isik = useAnimatedStyle(() => ({ opacity: interpolate(t.value, [0, 0.5, 1], [0.45, 0.85, 0.45]), transform: [{ scale: interpolate(t.value, [0, 0.5, 1], [0.94, 1.06, 0.94]) }] }));
-  const kors = useMemo(() => Array.from({ length: KOR_SAYISI }, (_, i) => i), []);
+  const perf = usePerf();
+  const butce = efektButcesi(perf);
+  const kors = useMemo(() => Array.from({ length: Math.min(KOR_SAYISI, butce.kivilcim) }, (_, i) => i), [butce.kivilcim]);
   return (
     <Animated.View pointerEvents="none" entering={FadeIn.duration(420)} exiting={FadeOut.duration(320)} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', overflow: 'hidden' }}>
       <Animated.View style={[{ position: 'absolute', top: 40 + boyut * 0.5 - boyut * 0.8, width: boyut * 1.6, height: boyut * 1.6 }, azalt ? { opacity: 0.55 } : isik]}>
@@ -79,9 +82,9 @@ export const PisirmeKatmani = memo(function PisirmeKatmani({ boyut }: { boyut: n
           <Rect x="0" y="0" width="100" height="100" fill="url(#isik)" />
         </Svg>
       </Animated.View>
-      {!azalt ? (
+      {!azalt && perf !== 'dusuk' ? (
         <View style={{ position: 'absolute', top: 40, width: boyut, height: boyut }}>
-          {[28, 46, 64].map((x, i) => (
+          {[28, 46, 64].slice(0, perf === 'orta' ? 2 : 3).map((x, i) => (
             <Buhar key={x} x={x} y={42 - i * 3} boyut={boyut * 0.34} renk="#F6EEDD" gecikme={i * 520} sure={2600 + i * 300} />
           ))}
           {kors.map((i) => (
