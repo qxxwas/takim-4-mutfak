@@ -34,3 +34,5 @@ expo-env.d.ts
 site/
 worker/.wrangler/
 worker/.wrangler-test-durum/
+worker/wrangler.yerel.toml
+worker/worker-adresi.txt
