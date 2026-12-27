@@ -2,6 +2,7 @@
 - Gemini yanıtı doğrulamadan geçemezse artık bir kez, reddin nedeni (tutar, besin değeri, süre, malzeme, alerjen, JSON) söylenerek yeniden yazdırılır. İkinci yanıt AYNI sıkı doğrulayıcıdan geçer; doğrulama kuralları gevşetilmedi. İlk çağrı 9 sn'den uzun sürdüyse yeniden deneme yapılmaz (zaman bütçesi).
 - `/api/sor` yanıtına tanılama alanları eklendi: `deneme` ve `reddNedenleri` (yalnızca kodlar, model metni yok). Böylece canlıda hangi kuralın reddettiği ölçülebilir.
 - Migros eşleşmeleri 78 → 89: mor soğan, taze zencefil, kereviz, sivri biber, dana kuşbaşı, kuzu eti, yufka, mayonez, lor peyniri, spagetti, kuru üzüm (yalnızca gerçek ürün sayfaları; fiyatı Worker'ın kendi ayrıştırıcısı okur, tahmini fiyat yok). Tam fiyatlanabilen tarif sayısı 254 → 312.
+- Eşleşmeler 89 → 101 (tarifte en çok geçen fiyatsız malzemelerden): pudra şekeri, hindistan cevizi sütü, tatlı toz biber, tofu, ekmek, beyaz lahana, elma, portakal, fındık, kiraz domates, roka, hindi füme. Tam fiyatlanabilen tarif: 365. 101 ürün x 5 ürün/10 dk = ~210 dk tur, TTL 240 dk içinde kalır; ücretsiz plan ayarları değişmedi.
 - Testler: `tests/yenidenyazim.test.js`; eşleşme sayısı sabit 78 yerine dosyadan okunur.
 
 # Sürüm Notları
