@@ -3,6 +3,7 @@
 - `/api/sor` yanıtına tanılama alanları eklendi: `deneme` ve `reddNedenleri` (yalnızca kodlar, model metni yok). Böylece canlıda hangi kuralın reddettiği ölçülebilir.
 - Migros eşleşmeleri 78 → 89: mor soğan, taze zencefil, kereviz, sivri biber, dana kuşbaşı, kuzu eti, yufka, mayonez, lor peyniri, spagetti, kuru üzüm (yalnızca gerçek ürün sayfaları; fiyatı Worker'ın kendi ayrıştırıcısı okur, tahmini fiyat yok). Tam fiyatlanabilen tarif sayısı 254 → 312.
 - Eşleşmeler 89 → 101 (tarifte en çok geçen fiyatsız malzemelerden): pudra şekeri, hindistan cevizi sütü, tatlı toz biber, tofu, ekmek, beyaz lahana, elma, portakal, fındık, kiraz domates, roka, hindi füme. Tam fiyatlanabilen tarif: 365. 101 ürün x 5 ürün/10 dk = ~210 dk tur, TTL 240 dk içinde kalır; ücretsiz plan ayarları değişmedi.
+- Canlı tanı: reddedilen yanıtların tamamı `malzeme` kuralındandı; tanılama koduna reddeden katalog malzemesinin adı eklendi (`malzeme:<ad>`), doğrulama gevşetilmedi.
 - Testler: `tests/yenidenyazim.test.js`; eşleşme sayısı sabit 78 yerine dosyadan okunur.
 
 # Sürüm Notları

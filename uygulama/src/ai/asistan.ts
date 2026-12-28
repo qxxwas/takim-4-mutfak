@@ -730,6 +730,12 @@ export function modelCevabiDenetle(
   return { ok: true };
 }
 
+/** Tanılama kodu: neden; 'malzeme' reddinde katalogdaki malzeme adı eklenir (model metni değil, kendi kataloğumuz). */
+function reddKodu(d: { neden?: string; ayrinti?: string }): string {
+  const n = d.neden ?? 'bilinmiyor';
+  return n === 'malzeme' && d.ayrinti ? `malzeme:${String(d.ayrinti).slice(0, 30)}` : n;
+}
+
 // ── Ana akış ─────────────────────────────────────────────────────────────────
 export async function asistanYanitla(girdi: AsistanGirdi, model: ModelSaglayici): Promise<AsistanCikti> {
   const kod = kodlaYanitla(girdi);
@@ -802,15 +808,15 @@ Yalnızca şu JSON'u yaz, başka hiçbir şey yazma:
   // Yeniden yazdırma yalnızca ilk çağrı hızlı döndüyse yapılır (istemci zaman aşımı 20 sn).
   if (!son.denetim.ok && Date.now() - t0 < 9000) {
     const d = son.denetim as { neden?: string; ayrinti?: string };
-    reddler.push(d.neden ?? 'bilinmiyor');
+    reddler.push(reddKodu(d));
     console.error('model cevabı reddedildi', d.neden);
     const ipucu = REDDI_ACIKLA[d.neden ?? ''] ?? 'Cevabında kartlarda bulunmayan bir bilgi vardı.';
     const duzeltme = `${kullanici}\n\nÖnceki cevabın uygulamanın doğrulamasından geçmedi: ${ipucu}${d.ayrinti ? ` (sorunlu ifade: "${String(d.ayrinti).slice(0, 40)}")` : ''} Yalnızca kartlardaki ve sorudaki bilgileri kullanarak, aynı JSON biçiminde yeniden yaz. Emin olmadığın bilgiyi yazma.`;
     son = degerlendir(await model(sistem, duzeltme));
     deneme = 2;
-    if (!son.denetim.ok) reddler.push((son.denetim as { neden?: string }).neden ?? 'bilinmiyor');
+    if (!son.denetim.ok) reddler.push(reddKodu(son.denetim as { neden?: string; ayrinti?: string }));
   }
-  if (!son.denetim.ok && deneme === 1) reddler.push((son.denetim as { neden?: string }).neden ?? 'bilinmiyor');
+  if (!son.denetim.ok && deneme === 1) reddler.push(reddKodu(son.denetim as { neden?: string; ayrinti?: string }));
   const { ayrik, gecerli, denetim } = son;
   if (ayrik?.cevap && denetim.ok) {
     // Model bazen kart kimliklerini ("t306") metne yazar; kullanıcı kimlik değil tarif adı görmeli.
